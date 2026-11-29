@@ -1,0 +1,35 @@
+# 設定與密鑰
+config/settings.yaml
+.env
+*.pem
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+venv/
+.venv/
+env/
+.env/
+dist/
+build/
+*.egg-info/
+
+# 資料與日誌
+data/
+logs/
+*.log
+*.csv
+*.parquet
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
