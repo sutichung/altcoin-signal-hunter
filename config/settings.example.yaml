@@ -1,0 +1,53 @@
+# 山寨幣訊號獵手 - 設定範例
+# 複製此檔為 settings.yaml 並填入實際值
+
+exchange:
+  name: binance          # binance / bybit / okx
+  api_key: ""            # 建議使用唯讀 API Key
+  api_secret: ""
+  testnet: false
+
+# 要掃描的幣種（建議先從流動性高的開始）
+symbols:
+  - SOL/USDT
+  - AVAX/USDT
+  - SUI/USDT
+  - NEAR/USDT
+  - LINK/USDT
+  - DOT/USDT
+  - ATOM/USDT
+  - INJ/USDT
+  - TIA/USDT
+  - ARB/USDT
+
+timeframes:
+  - 1h
+  - 4h
+  - 1d
+
+# 訊號引擎參數
+signal:
+  min_score: 65          # 最低信心分數才輸出訊號 (0-100)
+  require_confluence: 3  # 至少幾個因子同時確認
+  funding_filter: true   # 是否啟用資金費率過濾
+  max_funding_long: 0.001  # 多單時 funding 過高就跳過 (年化約 36%)
+  min_funding_short: -0.0005
+
+# 風險管理
+risk:
+  risk_per_trade: 0.01   # 每筆風險佔帳戶 1%
+  min_rr: 1.5            # 最低風險報酬比
+  atr_multiplier_sl: 1.5 # 止損 = ATR * 此倍數
+  atr_multiplier_tp: 3.0 # 止盈 = ATR * 此倍數
+  max_open_positions: 5
+
+# 通知（可選）
+notify:
+  telegram_bot_token: ""
+  telegram_chat_id: ""
+  discord_webhook: ""
+
+# 日誌
+logging:
+  level: INFO
+  file: logs/hunter.log
