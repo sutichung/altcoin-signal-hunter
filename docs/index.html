@@ -518,6 +518,49 @@ body{padding-bottom:calc(82px + max(env(safe-area-inset-bottom,0px),var(--bottom
 .badge.excluded{background:var(--panel2);color:var(--muted)}
 [hidden]{display:none!important}
 @media(max-width:640px){.market-tabs button{font-size:14px;padding:10px 2px}}
+
+/* device-responsive-v1：自動偵測手機/平板/電腦（JS 依寬度+觸控加 html[data-device]，CSS 斷點同步生效，旋轉/縮放即時切換） */
+html{overflow-x:hidden}
+img,svg,canvas,table{max-width:100%}
+.grid>.card,.layers>.layer,.two>*,.mygrid>*,.reco-grid>*{min-width:0}
+/* 手機 ≤640px：單欄、大觸控、底部導覽 */
+@media(max-width:640px){
+ .wrap{padding-left:12px;padding-right:12px}
+ .grid,.layers,.two,.mygrid,.reco-grid{grid-template-columns:1fr!important}
+ .overview{grid-template-columns:repeat(2,1fr)}
+ .tw-meta{grid-template-columns:repeat(2,1fr)}
+ .market-tabs{grid-template-columns:repeat(2,1fr)}
+ .toolbar .controls{grid-template-columns:1fr}
+ button,input,select{min-height:48px}
+ .bottomnav{display:grid}
+}
+/* 平板 641–1024px：雙欄 */
+@media(min-width:641px) and (max-width:1024px){
+ .wrap{max-width:960px;padding-left:20px;padding-right:20px}
+ .grid,.layers,.two,.mygrid{grid-template-columns:repeat(2,1fr)!important}
+ .reco-grid{grid-template-columns:1fr}
+ .overview{grid-template-columns:repeat(3,1fr)}
+ .tw-meta{grid-template-columns:repeat(3,1fr)}
+ .market-tabs{grid-template-columns:repeat(4,1fr)}
+ button,input,select{min-height:44px}
+}
+/* 電腦 ≥1025px：多欄、加寬容器、隱藏手機底部導覽 */
+@media(min-width:1025px){
+ .wrap{max-width:1280px;padding-left:24px;padding-right:24px}
+ .grid{grid-template-columns:repeat(3,1fr)!important}
+ .layers{grid-template-columns:repeat(3,1fr)}
+ .two,.mygrid{grid-template-columns:repeat(2,1fr)}
+ .reco-grid{grid-template-columns:7fr 5fr}
+ .overview{grid-template-columns:repeat(6,1fr)}
+ .bottomnav{display:none!important}
+ body{padding-bottom:0}
+}
+@media(min-width:1600px){
+ .wrap{max-width:1440px}
+ .grid{grid-template-columns:repeat(4,1fr)!important}
+}
+/* 觸控裝置（平板/手機）加大點擊區，滑鼠裝置維持精簡 */
+@media(pointer:coarse){button,input,select,summary{min-height:44px}}
 </style>
 </head>
 <body>
@@ -3714,5 +3757,20 @@ priceLoop();
 </script>
 <script src="push-config.js"></script>
 <script src="push.js"></script>
+<script>
+/* device-responsive-v1：自動偵測裝置類型，旋轉/視窗縮放即時更新 */
+(function(){
+ function detect(){
+  var w=window.innerWidth||document.documentElement.clientWidth;
+  var coarse=window.matchMedia&&window.matchMedia("(pointer:coarse)").matches;
+  var d=w<=640?"phone":(w<=1024?"tablet":"desktop");
+  document.documentElement.setAttribute("data-device",d);
+  document.documentElement.setAttribute("data-touch",coarse?"1":"0");
+ }
+ detect();
+ var t;window.addEventListener("resize",function(){clearTimeout(t);t=setTimeout(detect,120);});
+ window.addEventListener("orientationchange",function(){setTimeout(detect,150);});
+})();
+</script>
 </body>
 </html>
