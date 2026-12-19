@@ -1593,7 +1593,7 @@ function buildPool(tickers, instruments) {
 const EXCHANGES = ["OKX", "Binance", "Gate", "MEXC"];
 async function fetchRaw(url) {
   const ctrl = new AbortController;
-  const timer = setTimeout(() => ctrl.abort(), 12000);
+  const timer = setTimeout(() => ctrl.abort(), 8000);
   try {
     const r = await fetch(url, { signal: ctrl.signal, headers: { accept: "application/json" } });
     if (!r.ok)
@@ -2941,26 +2941,36 @@ async function scanMarketBatch(market){
   }
   state.progress[market]={done:sc.cursor,total:sc.pool.length,cycle:sc.cycle,scanning:true,poolInfo:sc.poolInfo};
   renderProgress();
-  var batch=sc.pool.slice(sc.cursor,sc.cursor+36);
-  for(var g=0;g<batch.length;g+=12){
+  /* 手機防卡：12 檔平行×每檔最多約 8 個請求會塞爆 iOS 連線與 OKX 限流，進度整組不動像當機。
+     依裝置降併發（手機4/平板6/電腦8），門檻與即時價不變，只是排隊方式不同。 */
+  var groupSize=window.innerWidth<=640?4:(window.innerWidth<=1024?6:8);
+  var batch=sc.pool.slice(sc.cursor,sc.cursor+groupSize*3);
+  for(var g=0;g<batch.length;g+=groupSize){
     if(gen!==state.gen||state.paused)return;
     /* 每組 12 檔分析前重新抓即時行情，不拿整批開始時的舊價分析後面的幣；
        行情與 BTC regime 平行抓，不串行等待（regime 有 60 秒快取） */
-    var fetched=await Promise.all([getMarket(market,false,900,5000),getBtcRegime()]);
+    var fetched=await Promise.all([getMarket(market,false,2500,10000),getBtcRegime()]);
     var marketData=fetched[0],btcRegime=fetched[1];
     if(window.__dhOnBtcRegime)window.__dhOnBtcRegime(btcRegime);
     if(gen!==state.gen||state.paused)return;
-    var group=batch.slice(g,g+12);
-    var settled=await Promise.all(group.map(function(item){return analyzeOne(item,market,marketData,btcRegime);}));
+    var group=batch.slice(g,g+groupSize);
+    var baseDone=sc.cursor,finished=0;
+    var settled=await Promise.all(group.map(function(item){
+      return analyzeOne(item,market,marketData,btcRegime).then(function(r){
+        finished++; /* 逐檔更新進度，不等整組完成，畫面不會看起來卡住 */
+        state.progress[market]={done:baseDone+finished,total:sc.pool.length,cycle:sc.cycle,scanning:true,poolInfo:sc.poolInfo};
+        renderProgress();return r;
+      });
+    }));
     settled.forEach(applyDirectionLock); /* 方向鎖閘門：合格才上鎖/續鎖，反向降觀察 */
     sc.results.push.apply(sc.results,settled);
     sc.cursor+=group.length;
     /* 每個幣一掃完立刻以即時分析取代舊卡，不等整輪掃完才換面板 */
     mergeBoard(market,settled);
-    if(Date.now()-state.lastMergeRender>2000){state.lastMergeRender=Date.now();renderCrypto();}
+    if(Date.now()-state.lastMergeRender>(window.innerWidth<=640?4000:2000)){state.lastMergeRender=Date.now();renderCrypto();}
     state.progress[market]={done:sc.cursor,total:sc.pool.length,cycle:sc.cycle,scanning:sc.cursor<sc.pool.length,poolInfo:sc.poolInfo};
     renderProgress();
-    if(g+12<batch.length)await delay(120);
+    if(g+groupSize<batch.length)await delay(60);
   }
   if(sc.cursor>=sc.pool.length){
     var results=sortItems(sc.results);
@@ -3115,11 +3125,12 @@ function revalidateLive(){
 async function priceLoop(){
   var tick=0;
   while(true){
-    await delay(1000);
+    var isPhone=window.innerWidth<=640;
+    await delay(isPhone?2000:1000);
     if(state.paused||document.hidden||state.marketTab==="tw")continue;
     tick++;
     try{
-      var res=await Promise.all([getExchangeTickers("OKX","spot",false,900),getExchangeTickers("OKX","perp",false,900)]);
+      var res=await Promise.all([getExchangeTickers("OKX","spot",false,isPhone?1800:900),getExchangeTickers("OKX","perp",false,isPhone?1800:900)]);
       var changed=false;
       ["spot","perp"].forEach(function(m,idx){
         var map=res[idx];if(!map)return;
@@ -3130,7 +3141,7 @@ async function priceLoop(){
         });
       });
       /* OKX 沒有的幣（Binance/Gate/MEXC 來源）每 5 秒用原交易所即時價補齊，一樣逐秒檢查 */
-      if(tick%5===0){
+      if(tick%(isPhone?8:5)===0){
         var others=await Promise.all(["Binance","Gate","MEXC"].map(function(ex){
           return Promise.all([getExchangeTickers(ex,"spot",false,5000),getExchangeTickers(ex,"perp",false,5000)]);
         }));
