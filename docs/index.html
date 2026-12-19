@@ -151,6 +151,17 @@ details.settings summary::-webkit-details-marker{display:none}
 .reason ul{margin:0;padding-left:17px}.reason .counter{color:var(--muted)}
 .compact-reason summary{cursor:pointer;font-size:12.5px;font-weight:700;color:var(--muted);padding:5px 0;list-style:none}
 .compact-reason summary::-webkit-details-marker{display:none}
+.thinking{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.thinking h4{margin:0 0 7px;font-size:12px;color:var(--muted)}
+.think-steps{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+@media(max-width:560px){.think-steps{grid-template-columns:1fr}}
+.think-step{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:7px 9px;font-size:12.5px;line-height:1.55}
+.think-step b{display:block;font-size:11px;color:var(--muted);margin-bottom:1px}
+.think-step.conclusion{grid-column:1/-1;border-color:var(--accent)}
+.reco-summary{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 10px}
+.reco-summary span{font-size:12px;font-weight:700;background:var(--panel);border:1px solid var(--line);border-radius:99px;padding:4px 10px;color:var(--muted)}
+.reco-summary b{color:var(--ink)}
+.rlevels{display:block;font-size:11.5px;color:var(--muted);margin-top:2px}
 .risk-note{background:var(--short-bg);color:var(--short);border-radius:9px;padding:8px 11px;font-size:13px;font-weight:700}
 .observe-note{background:var(--panel2);border-radius:9px;padding:9px 11px;font-size:13px;line-height:1.65;color:var(--muted)}
 .trend-note{border:1px solid var(--accent);border-radius:9px;padding:9px 11px;font-size:13px;line-height:1.65}
@@ -189,7 +200,7 @@ body{padding-bottom:calc(64px + env(safe-area-inset-bottom,0px))}
 </style>
 </head>
 <body>
-<header class="topbar"><div class="wrap"><div class="logo" aria-hidden="true">C</div><h1>cheng 數據獵手</h1><span class="ver mono">v1219-2148</span></div></header>
+<header class="topbar"><div class="wrap"><div class="logo" aria-hidden="true">C</div><h1>cheng 數據獵手</h1><span class="ver mono">v1219-2330</span></div></header>
 
 <div class="statusbar">
 <div class="wrap status-row">
@@ -232,7 +243,7 @@ body{padding-bottom:calc(64px + env(safe-area-inset-bottom,0px))}
 <section class="reco" id="reco" aria-label="推薦訊號面板">
 <div class="reco-head">
 <h2>推薦訊號</h2>
-<span class="reco-badge">S++ 最高</span>
+<span class="reco-badge">免帳號完整版 · S++ 最高</span>
 </div>
 <div id="recoPanel"><div class="reco-empty">第一輪掃描進行中，推薦產生後顯示在這裡…</div></div>
 </section>
@@ -2823,6 +2834,42 @@ function whalePanelHTML(i){
     +(rows.length?'<div>'+rows.map(esc).join("；")+'</div>':"")
     +'</div>';
 }
+
+/* 思考引擎面板（會員版優點搬到公開版，免帳號）：只用既有分析欄位組
+   五步思考鏈，不新增分數、不放寬門檻；缺資料誠實標示，不補假。 */
+function thinkingHTML(i){
+  var steps=[];
+  if(i.code){ /* 台股 */
+    var inst=i.instNet==null?"法人資料缺失":("三大法人 "+lotsText(i.instNet)+(i.foreignNet!=null?" · 外資 "+lotsText(i.foreignNet):"")+(i.trustNet!=null?" · 投信 "+lotsText(i.trustNet):""));
+    steps.push(["1 籌碼面",inst]);
+    steps.push(["2 趨勢與量價","分數 "+i.score+" / 門檻 "+i.threshold+(i.rsi!=null?" · RSI "+i.rsi.toFixed(0):"")+(i.ma20!=null?" · MA20 "+fmtTw(i.ma20):"")+" · 成交值 "+(i.tradeValue/1e8).toFixed(1)+" 億"]);
+    steps.push(["3 基本面",(i.revYoY!=null?"營收年增 "+fmtPct(i.revYoY):"營收年增缺失")+(i.pe!=null?" · 本益比 "+i.pe.toFixed(1):"")+(i.yieldPct!=null?" · 殖利率 "+i.yieldPct.toFixed(2)+"%":"")]);
+    var twConf=(i.flags&&i.flags.length)?("警示旗標："+i.flags.join("、")):"無警示旗標";
+    steps.push(["4 衝突檢查",twConf+((i.counter&&i.counter.length)?"；反方證據 "+i.counter.length+" 項":"；無反方證據")]);
+    steps.push(["5 結論",i.status==="buy"?("合格買點 "+(i.grade||"")+" 級：買入 "+fmtTw(i.entryLow)+" – "+fmtTw(i.entryHigh)+"，止損 "+fmtTw(i.sl)+"，TP1 "+fmtTw(i.tp1)+"，TP2 "+fmtTw(i.tp2)+"。信心未校準（n=0），不宣稱勝率。")
+      :("只觀察不給買點"+(i.missing&&i.missing.length?"，還缺："+i.missing[0]:"")+"。證據不足不硬湊。")]);
+  }else{
+    var regimeTxt=i.marketRegime==="long"?"BTC 4H 偏多":i.marketRegime==="short"?"BTC 4H 偏空":"BTC 4H 無法判定（fail-closed）";
+    regimeTxt+=i.regimeAligned?" · 本幣順勢（原門檻）":i.counterRegime?" · 本幣逆勢（門檻 +15 分，需雙確認）":"";
+    if(i.dirLock)regimeTxt+=" · 方向鎖定"+dirName(i.dirLock.dir)+"至 "+taipeiTime(i.dirLock.lockedUntil);
+    steps.push(["1 市場環境",regimeTxt+" · "+(i.regime||"—")]);
+    steps.push(["2 多週期與趨勢",(i.mtfLabel||"多週期資料缺失")+(i.adx!=null?" · ADX "+i.adx.toFixed(0):"")+(i.rsi!=null?" · RSI "+i.rsi.toFixed(0):"")]);
+    var deriv="量能 "+(i.volRatio!=null?i.volRatio.toFixed(2)+"x":"—");
+    if(i.fundingRate!=null)deriv+=" · 資金費率 "+(i.fundingRate*100).toFixed(4)+"%/8h";
+    if(i.oiChangePct!=null)deriv+=" · OI 6h "+fmtPct(i.oiChangePct);
+    deriv+=" · 大戶 "+(i.whaleLabel?i.whaleLabel+"（指標 "+(i.whaleScore>=0?"+":"")+i.whaleScore+"，推估非真實倉位）":"數據缺失，不補假");
+    steps.push(["3 量能・衍生品・大戶",deriv]);
+    var conf=(i.conflicts&&i.conflicts.length)?i.conflicts.join("；"):"無重大證據衝突";
+    if(i.divergence)conf+="；"+i.divergence;
+    steps.push(["4 衝突檢查",conf+((i.counter&&i.counter.length)?"（反方證據 "+i.counter.length+" 項，見下方）":"")]);
+    steps.push(["5 結論",i.status!=="watch"
+      ?("合格"+(i.status==="long"?(i.market==="spot"?"買點":"做多"):"做空")+" "+(i.grade||"")+" 級：分數 "+i.score+" / ±"+i.threshold+"，進場 "+fmt(i.entryLow)+" – "+fmt(i.entryHigh)+"，止損 "+fmt(i.sl)+"，TP1 "+fmt(i.tp1)+"，TP2 "+fmt(i.tp2)+"。信心未校準（n=0），不宣稱勝率。")
+      :("只觀察不給價位：分數 "+i.score+" / ±"+i.threshold+(i.missing&&i.missing.length?"，還缺："+i.missing[0]:"")+"。證據不足不硬湊。")]);
+  }
+  return '<div class="thinking"><h4>思考引擎</h4><div class="think-steps">'
+    +steps.map(function(st,idx){return '<div class="think-step'+(idx===steps.length-1?" conclusion":"")+'"><b>'+esc(st[0])+'</b>'+esc(st[1])+'</div>';}).join("")
+    +'</div></div>';
+}
 function reasoningHTML(i,compact){
   var html="";
   if(i.status==="watch"&&i.watchReason)
@@ -2852,8 +2899,9 @@ function cardHTML(i){
       +(i.score>=0?"left:50%;width:"+(i.score/2)+"%":"right:50%;width:"+(-i.score/2)+"%")
       +';background:'+(i.score>=0?"var(--long)":"var(--short)")+'"></i></div><b class="mono">'+i.score+'</b></div>'
     +levelsHTML(i)+metaHTML(i)
-    +(qualified?whalePanelHTML(i):"")
-    +reasoningHTML(i,!qualified)
+    +whalePanelHTML(i)
+    +thinkingHTML(i)
+    +reasoningHTML(i,false)
     +(i.invalidation?'<div class="invalidate"><b>失效條件：</b>'+esc(i.invalidation)+'</div>':"")
     +(qualified?'<div class="actions"><button type="button" class="btn" data-copy="'+i.market+":"+i.sym+'">複製訊號文字</button></div>':"")
     +'</article>';
@@ -2870,7 +2918,7 @@ function featuredHTML(i){
     +'<div class="meta" style="margin:10px 0"><span class="mkt '+(i.market==="perp"?"perp":"")+'">'+(i.market==="perp"?"合約永續":"現貨")+'</span>'
     +dirBadge(i)+gradeBadge(i)+regimeBadge(i)+lockBadge(i)+portfolioBadge(i)+whaleBadge(i)
     +'<span class="entry-state '+(inZone?"in":"out")+'">'+(inZone?"即時價在進場區間":nearZone?"即時價接近進場區間":"即時價離開進場區間，不追價")+'</span></div>'
-    +sparkSVG(i.closes,i.dir)+levelsHTML(i)+metaHTML(i)+whalePanelHTML(i)+reasoningHTML(i,false)
+    +sparkSVG(i.closes,i.dir)+levelsHTML(i)+metaHTML(i)+whalePanelHTML(i)+thinkingHTML(i)+reasoningHTML(i,false)
     +(i.invalidation?'<div class="invalidate"><b>失效條件：</b>'+esc(i.invalidation)+'</div>':"")
     +'<div class="actions" style="display:flex;gap:8px;margin-top:12px"><button type="button" class="btn primary" style="flex:1" data-copy="'+i.market+":"+i.sym+'">複製訊號文字</button></div>'
     +'</div>';
@@ -2968,7 +3016,7 @@ function renderReco(items,qualified){
   var trend=items.filter(function(i){return i.trendStart;});
   var trendHTML=trend.length
     ?'<div class="trend-panel"><h3>趨勢啟動（提醒，非合格推薦）</h3><p class="sub2">趨勢已同向形成但證據未達門檻，不給價位；先看還缺什麼。</p>'
-      +trend.slice(0,8).map(function(i){
+      +trend.map(function(i){
         return '<div class="near-row"><span class="nsym">'+esc(i.sym)+'</span><span class="mkt '+(i.market==="perp"?"perp":"")+'">'+marketLabel(i.market)+'</span>'
           +dirBadge(i)+'<span class="mono">'+i.score+' 分</span><span class="nreason">'+esc((i.missing||[])[0]||i.watchReason||"")+'</span></div>';
       }).join("")+"</div>"
@@ -2979,14 +3027,22 @@ function renderReco(items,qualified){
     return;
   }
   var featured=qualified.find(function(i){return i.market+":"+i.sym===state.featuredKey;})||qualified[0];
+  var gradeCnt={};qualified.forEach(function(i){gradeCnt[i.grade||"B"]=(gradeCnt[i.grade||"B"]||0)+1;});
+  var summary='<div class="reco-summary">'
+    +["S++","S+","S","A","B"].filter(function(g){return gradeCnt[g];}).map(function(g){return "<span>"+g+" <b>"+gradeCnt[g]+"</b></span>";}).join("")
+    +"<span>做多／買點 <b>"+qualified.filter(function(i){return i.status==="long";}).length+"</b></span>"
+    +"<span>做空 <b>"+qualified.filter(function(i){return i.status==="short";}).length+"</b></span>"
+    +"<span>順勢 <b>"+qualified.filter(function(i){return i.regimeAligned;}).length+"</b></span>"
+    +"<span>逆勢雙確認 <b>"+qualified.filter(function(i){return i.counterRegime;}).length+"</b></span></div>";
   var list='<div class="reco-list"><h3>合格推薦（'+qualified.length+' 檔，順勢優先・依分級排序）</h3>'
     +qualified.map(function(i){
       var key=i.market+":"+i.sym;
       return '<button type="button" class="reco-row" data-reco="'+key+'" aria-pressed="'+(featured===i)+'">'
-        +'<span><span class="rsym">'+esc(i.sym)+'</span> '+gradeBadge(i)+'<span class="rmeta" style="display:block">'+marketLabel(i.market)+' · '+(i.status==="long"?(i.market==="spot"?"買點":"做多"):"做空")+(i.regimeAligned?" · 順勢":i.counterRegime?" · 逆勢已過雙確認":"")+(i.dirLock?" · 方向鎖定"+dirName(i.dir):"")+' · <span class="mono" data-price-key="'+i.market+":"+i.sym+'" data-price-val="'+livePrice(i)+'">'+fmt(livePrice(i))+'</span></span></span>'
+        +'<span><span class="rsym">'+esc(i.sym)+'</span> '+gradeBadge(i)+'<span class="rmeta" style="display:block">'+marketLabel(i.market)+' · '+(i.status==="long"?(i.market==="spot"?"買點":"做多"):"做空")+(i.regimeAligned?" · 順勢":i.counterRegime?" · 逆勢已過雙確認":"")+(i.dirLock?" · 方向鎖定"+dirName(i.dir):"")+' · <span class="mono" data-price-key="'+i.market+":"+i.sym+'" data-price-val="'+livePrice(i)+'">'+fmt(livePrice(i))+'</span></span>'
+        +'<span class="rlevels mono">進場 '+fmt(i.entryLow)+' – '+fmt(i.entryHigh)+' · 止損 '+fmt(i.sl)+' · TP1 '+fmt(i.tp1)+' · TP2 '+fmt(i.tp2)+'</span></span>'
         +'<span class="rscore mono">'+i.score+'<small>評分</small></span></button>';
     }).join("")+"</div>";
-  panel.innerHTML='<div class="reco-grid">'+featuredHTML(featured)+list+"</div>"+trendHTML;
+  panel.innerHTML=summary+'<div class="reco-grid">'+featuredHTML(featured)+list+"</div>"+trendHTML;
   panel.querySelectorAll("[data-reco]").forEach(function(btn){
     btn.addEventListener("click",function(){state.featuredKey=btn.getAttribute("data-reco");renderCrypto();});
   });
@@ -3005,11 +3061,12 @@ function renderCards(items){
   if(!list.length){
     box.innerHTML='<div class="empty">'+(allCryptoItems().length?"沒有符合篩選的幣種。":"掃描中：抓取四交易所 K 線、計算證據與評分…")+"</div>";
   }else{
-    box.innerHTML=list.slice(0,state.limit).map(cardHTML).join("");
+    var showAll=state.filter==="qualified"||state.filter==="long"||state.filter==="short";
+    box.innerHTML=(showAll?list:list.slice(0,state.limit)).map(cardHTML).join("");
     bindCopy(box);
   }
   var more=$("moreBtn");
-  more.hidden=list.length<=state.limit;
+  more.hidden=showAll||list.length<=state.limit;
   more.textContent="顯示更多幣卡（還有 "+(list.length-state.limit)+" 檔）";
 }
 function signalText(i){
@@ -3026,6 +3083,8 @@ function signalText(i){
   if(i.marketRegime&&i.marketRegime!=="unknown")lines.push("市場調整：BTC 4H "+(i.marketRegime==="long"?"偏多":"偏空")+"，本訊號"+(i.regimeAligned?"順勢優先（原門檻）":"逆勢（門檻 +15 分，已過買賣流＋訂單簿雙確認與量能）"));
   if(i.dirLock)lines.push("方向鎖："+i.sym+" 方向鎖定"+dirName(i.dir)+"至 "+taipeiTime(i.dirLock.lockedUntil)+"（4 小時內反向訊號降觀察，方向不翻）");
   if(i.whaleLabel)lines.push("大戶推估："+i.whaleLabel+"（指標 "+(i.whaleScore>=0?"+":"")+i.whaleScore+"，公開數據推估非真實倉位）");
+  if(i.conflicts&&i.conflicts.length)lines.push("衝突檢查："+i.conflicts.join("；"));
+  lines.push("思考結論："+(i.grade||"")+" 級，分數 "+i.score+" / ±"+i.threshold+"，"+(i.regimeAligned?"順勢":i.counterRegime?"逆勢雙確認":"市場中性")+"，信心未校準（n=0）不宣稱勝率。");
   if(i.invalidation)lines.push("失效條件："+i.invalidation);
   lines.push("證據夠才出手，不夠就觀察。不保證獲利，非投資建議。");
   return lines.join("\n");
@@ -3118,14 +3177,14 @@ function twCardHTML(i){
   if(ev.length||counter.length){
     var inner='<div class="reason"><h4>理由鏈（證據）</h4><ul>'+ev.map(function(e){return "<li>"+esc(e)+"</li>";}).join("")+"</ul>"
       +(counter.length?'<h4 style="margin-top:8px">反方證據</h4><ul class="counter">'+counter.map(function(e){return "<li>"+esc(e)+"</li>";}).join("")+"</ul>":"")+"</div>";
-    reason+=qualified?inner:'<details class="compact-reason"><summary>看理由鏈與反方證據</summary>'+inner+"</details>";
+    reason+=inner;
   }
   return '<article class="'+cls+'">'
     +'<div class="card-head"><div><div class="sym">'+esc(i.code)+' '+esc(i.name)+'<small>上市 · '+esc(i.sector)+(i.deepChecked?" · 已深檢":" · 快篩")+'</small></div></div>'
     +'<div class="pricebox"><div class="price mono">'+fmtTw(i.price)+'</div>'
     +'<div class="chg mono '+(i.chgPct>=0?"up":"down")+'">'+fmtPct(i.chgPct)+'</div></div></div>'
     +'<div class="meta">'+badge+gradeBadge(i)+flags+'</div>'
-    +levels+'<div class="meta">'+meta.join("")+"</div>"+reason
+    +levels+'<div class="meta">'+meta.join("")+"</div>"+thinkingHTML(i)+reason
     +(qualified?'<div class="actions"><button type="button" class="btn" data-twcopy="'+i.code+'">複製買點文字</button></div>':"")
     +'</article>';
 }
