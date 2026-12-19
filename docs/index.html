@@ -69,6 +69,18 @@ border:2px solid #3d4a63;display:grid;place-items:center;font-weight:900;font-si
 .btn{border:1px solid var(--line);background:var(--panel2);color:var(--ink);border-radius:10px;padding:8px 16px;font-weight:700}
 .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
 .fee{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted)}
+
+.watch-panel{flex:1 1 100%;border:1px solid var(--line);border-radius:12px;background:var(--panel2);padding:12px;display:flex;flex-direction:column;gap:10px}
+.watch-panel h3{margin:0;font-size:15px}
+.watch-panel .sub{margin:0}
+.watch-add{display:flex;gap:8px;flex-wrap:wrap}
+.watch-add input{flex:1 1 160px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);padding:8px 12px;font-size:16px;text-transform:uppercase}
+.watch-chips{display:flex;gap:8px;flex-wrap:wrap}
+.watch-chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--accent);color:var(--ink);background:var(--panel);border-radius:999px;padding:6px 8px 6px 12px;font-weight:800}
+.watch-chip button{border:0;background:transparent;color:var(--muted);min-height:28px;padding:0 4px;font-weight:900}
+.watch-toggles{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px}
+.watch-toggles label{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--panel)}
+.watch-toggles input{width:20px;height:20px;flex:none}
 .fee input{width:88px;border:1px solid var(--line);border-radius:8px;background:var(--panel2);color:var(--ink);padding:6px 8px}
 
 /* overview */
@@ -649,6 +661,22 @@ img,svg,canvas,table{max-width:100%}
 <button type="button" class="btn" id="soundBtn" aria-pressed="false">新推薦提醒音：關</button>
 <button type="button" class="btn" id="pushBtn" aria-pressed="false">開啟合格訊號推播</button>
 <p class="pool-info" id="pushStatus" role="status"></p>
+<div class="watch-panel" aria-label="關注幣推播設定">
+<h3>關注幣推播</h3>
+<p class="sub">選你想關注的幣：BTC 多空方向變化、關注幣出現合格訊號、關注幣方向翻轉時推播給你。先按上方開啟推播；頁面開著即時通知，App 關閉靠後台掃描發送（約 4 小時一輪，不是秒級）。</p>
+<div class="watch-add">
+<input id="watchInput" type="text" placeholder="輸入幣種，如 INIT、PEPE、SOL" aria-label="新增關注幣種" autocomplete="off">
+<button type="button" class="btn primary" id="watchAddBtn">加入關注</button>
+</div>
+<div class="watch-chips" id="watchChips" aria-live="polite"></div>
+<div class="watch-toggles">
+<label><input type="checkbox" id="watchBtcToggle"> BTC 多空方向變化推播</label>
+<label><input type="checkbox" id="watchQualifiedToggle"> 關注幣合格訊號推播</label>
+<label><input type="checkbox" id="watchDirToggle"> 關注幣方向變化推播</label>
+<label><input type="checkbox" id="watchAllToggle"> 全部幣合格訊號推播</label>
+</div>
+<p class="pool-info" id="watchStatus" role="status"></p>
+</div>
 </div>
 </section>
 
@@ -2920,6 +2948,7 @@ async function scanMarketBatch(market){
        行情與 BTC regime 平行抓，不串行等待（regime 有 60 秒快取） */
     var fetched=await Promise.all([getMarket(market,false,900,5000),getBtcRegime()]);
     var marketData=fetched[0],btcRegime=fetched[1];
+    if(window.__dhOnBtcRegime)window.__dhOnBtcRegime(btcRegime);
     if(gen!==state.gen||state.paused)return;
     var group=batch.slice(g,g+12);
     var settled=await Promise.all(group.map(function(item){return analyzeOne(item,market,marketData,btcRegime);}));
@@ -2988,6 +3017,7 @@ async function analyzeOne(item,marketType,marketData,btcRegime){
   }
 }
 function checkNewQualified(market,items){
+  if(window.__dhOnWatchScan)window.__dhOnWatchScan(market,items);
   var qualified=items.filter(function(i){return i.status!=="watch";});
   var keys=qualified.map(function(i){return market+":"+i.sym+":"+i.status;});
   if(state.prevQualifiedByMarket[market]){

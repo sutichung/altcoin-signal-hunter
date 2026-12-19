@@ -9,6 +9,12 @@ create table if not exists public.push_subscriptions (
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
+-- 關注幣推播偏好（使用者在網站選的幣與開關，發送端依此過濾）
+alter table public.push_subscriptions add column if not exists watch_coins text[] not null default '{}';
+alter table public.push_subscriptions add column if not exists notify_btc boolean not null default true;
+alter table public.push_subscriptions add column if not exists notify_watch_qualified boolean not null default true;
+alter table public.push_subscriptions add column if not exists notify_watch_dir boolean not null default true;
+alter table public.push_subscriptions add column if not exists notify_all_qualified boolean not null default true;
 alter table public.push_subscriptions enable row level security;
 
 drop policy if exists "anon insert push subscription" on public.push_subscriptions;
@@ -19,8 +25,11 @@ create policy "anon update push subscription"
   on public.push_subscriptions for update to anon using (true) with check (true);
 -- 注意：沒有 select/delete policy，anon 讀不到任何訂閱。
 
-create or replace function public.get_push_subscriptions(sender_token text)
-returns table(endpoint text, p256dh text, auth text)
+drop function if exists public.get_push_subscriptions(text);
+create function public.get_push_subscriptions(sender_token text)
+returns table(endpoint text, p256dh text, auth text, watch_coins text[],
+              notify_btc boolean, notify_watch_qualified boolean,
+              notify_watch_dir boolean, notify_all_qualified boolean)
 language plpgsql security definer set search_path = public, extensions
 as $$
 begin
@@ -28,7 +37,9 @@ begin
      '64063977163165673a9d851165b229061fb448d0fe2e23f8776bacff8c526757' then
     raise exception 'invalid sender token';
   end if;
-  return query select s.endpoint, s.p256dh, s.auth from public.push_subscriptions s;
+  return query select s.endpoint, s.p256dh, s.auth, s.watch_coins, s.notify_btc,
+    s.notify_watch_qualified, s.notify_watch_dir, s.notify_all_qualified
+    from public.push_subscriptions s;
 end $$;
 
 create or replace function public.delete_push_subscription(sender_token text, sub_endpoint text)

@@ -24,3 +24,19 @@ Supabase SQL Editor 整份貼上 `push-setup.sql` 按 Run（建訂閱表與發�
 - Supabase 免費專案閒置約 7 天會暫停，暫停期間訂閱寫入/發送會失敗，Restore 後恢復。
 - 推播只通知「新合格訊號」，0 合格不吵；同一幣同方向 72 小時內不重複。
 - 通知是提醒不是下單指令，進場前仍須看即時價位；不保證獲利。
+
+## 關注幣推播（2026-12-19 新增）
+- 網站「關注幣推播」面板：輸入幣種加入關注（上限 30 檔，預設 BTC），
+  四個開關：BTC 多空方向變化／關注幣合格訊號／關注幣方向變化／全部幣合格訊號。
+- 偏好存手機 localStorage，並同步到 Supabase 訂閱列
+  （`watch_coins`、`notify_btc`、`notify_watch_qualified`、`notify_watch_dir`、
+  `notify_all_qualified`）；改設定即自動同步（需已開啟推播訂閱）。
+- 頁面開著：掃描當下即時本機通知。BTC 以 4H regime（EMA12/50 已收盤）翻向為準；
+  關注幣方向以合約評分方向翻轉且 |score|>=20 為準（遲滯防飄）；第一次只建基準不吵。
+- App 關閉：後台 `~/workspace/push-sender/watch_alerts.mjs`
+  （可帶 `--scan-json <整合掃描器 JSON>`）偵測 BTC 翻向／新合格／方向翻轉，
+  經 `send_push.mjs --type btc|watch-qualified|watch-dir|all-qualified --sym <幣>`
+  依訂閱偏好過濾發送；合格 72 小時去重。由約 4 小時自動通知掃描呼叫，不是秒級。
+- 一次性後台步驟不變：Supabase SQL Editor 整份跑更新後的 `push-setup.sql`
+  （含關注欄位；已跑過舊版的整份重跑即可，冪等）。未跑之前關注偏好只存本機、
+  頁面開著的通知可用，關閉 App 的真推播不會送達。
