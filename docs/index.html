@@ -197,10 +197,36 @@ body{padding-bottom:calc(64px + env(safe-area-inset-bottom,0px))}
 .toast{position:fixed;left:50%;bottom:84px;transform:translate(-50%,16px);background:var(--ink);color:var(--bg);border-radius:10px;padding:10px 16px;font-size:13.5px;font-weight:700;opacity:0;visibility:hidden;pointer-events:none;transition:.25s;z-index:50;max-width:92vw;text-align:center}
 .toast:empty{display:none}.toast.show{opacity:1;visibility:visible;transform:translate(-50%,0)}
 @media(prefers-reduced-motion:reduce){.dot.live{animation:none}.progress-fill,.toast{transition:none}}
+
+/* Apple-style polish v1219-2334 */
+:root{--bg:#f5f5f7;--panel:rgba(255,255,255,.72);--panel2:rgba(245,245,247,.8);--ink:#1d1d1f;--muted:#6e6e73;--line:rgba(0,0,0,.08);--accent:#0071e3;--r:20px}
+@media(prefers-color-scheme:dark){:root{--bg:#000;--panel:rgba(28,28,30,.72);--panel2:rgba(44,44,46,.8);--ink:#f5f5f7;--muted:#a1a1a6;--line:rgba(255,255,255,.12);--accent:#2997ff}}
+html{scroll-behavior:smooth}
+body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro TC","PingFang TC","Noto Sans TC",sans-serif;letter-spacing:-.01em;background:radial-gradient(1000px 500px at 20% -10%,rgba(0,113,227,.14),transparent 60%),radial-gradient(900px 500px at 90% 0,rgba(175,82,222,.12),transparent 60%),var(--bg);background-attachment:fixed}
+.topbar,.statusbar,.bottomnav{backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);background:var(--panel)}
+.topbar .wrap{height:60px}.topbar h1{font-size:21px;font-weight:700;letter-spacing:-.02em}
+.logo{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,#0071e3,#42a5f5);color:#fff;box-shadow:0 4px 14px rgba(0,113,227,.35)}
+.panel,.reco-list,.featured,.trend-panel,.card,.overview,.toolbar,.market-tabs,.empty,.loading,.reco-empty{backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);box-shadow:0 8px 30px rgba(0,0,0,.06);border-radius:20px}
+.card,.reco-row,.btn,.filters button,.market-tabs button,.seg button{transition:transform .25s cubic-bezier(.25,.8,.25,1),box-shadow .25s,background .25s,color .25s}
+.card:hover,.reco-row:hover{transform:translateY(-2px);box-shadow:0 14px 36px rgba(0,0,0,.10)}
+.btn:active,.filters button:active,.market-tabs button:active{transform:scale(.96)}
+.btn{border-radius:980px;padding:8px 16px}.btn.primary{box-shadow:0 4px 14px rgba(0,113,227,.35)}
+.market-tabs{border-radius:16px;padding:5px}.market-tabs button{border-radius:12px}
+.market-tabs button[aria-selected="true"],.filters button[aria-pressed="true"],.seg button[aria-pressed="true"]{background:var(--accent);color:#fff;border-color:transparent;box-shadow:0 4px 12px rgba(0,113,227,.3)}
+.reco-head h2{font-size:28px;font-weight:700;letter-spacing:-.03em}
+.sym{letter-spacing:-.02em}.featured .sym{font-size:32px}
+.level,.thinking,.whale-panel,.think-step,.reco-row,.searchrow input,.watch-add input{border-radius:14px}
+.badge{border-radius:980px;padding:5px 11px}
+.filters button{border-radius:980px}
+.bottomnav{margin:10px;border-radius:24px;border:1px solid var(--line);box-shadow:0 12px 36px rgba(0,0,0,.14);left:10px;right:10px;bottom:env(safe-area-inset-bottom,0px)}
+.toast{border-radius:980px;backdrop-filter:blur(20px);box-shadow:0 12px 32px rgba(0,0,0,.2)}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.reco,.overview,.toolbar,.grid .card{animation:rise .5s cubic-bezier(.25,.8,.25,1) both}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
 </style>
 </head>
 <body>
-<header class="topbar"><div class="wrap"><div class="logo" aria-hidden="true">C</div><h1>cheng 數據獵手</h1><span class="ver mono">v1219-2330</span></div></header>
+<header class="topbar"><div class="wrap"><div class="logo" aria-hidden="true">C</div><h1>cheng 數據獵手</h1><span class="ver mono">v1219-2334</span></div></header>
 
 <div class="statusbar">
 <div class="wrap status-row">
