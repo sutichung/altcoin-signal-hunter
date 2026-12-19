@@ -573,6 +573,66 @@ img,svg,canvas,table{max-width:100%}
 }
 /* 觸控裝置（平板/手機）加大點擊區，滑鼠裝置維持精簡 */
 @media(pointer:coarse){button,input,select,summary{min-height:44px}}
+
+/* ===== 版面整理 v3：只留系統，乾淨一致 ===== */
+.hero{padding:14px 0 12px;border-bottom:0}
+.hero .brand{gap:10px}
+.avatar{width:38px;height:38px;font-size:17px;border-width:1px}
+.hero h1{font-size:21px;letter-spacing:.01em}
+.statusbar{box-shadow:0 1px 0 var(--line)}
+main.wrap{padding-top:12px;padding-bottom:8px}
+.market-tabs{margin-top:0;border-radius:14px;padding:4px;gap:4px}
+.market-tabs button{border-radius:10px;min-height:46px;padding:7px 4px;font-size:15px}
+.market-tabs .cnt{font-size:11px}
+.overview{gap:8px;margin:12px 0 0}
+.stat{border-radius:14px;padding:11px 12px;box-shadow:none}
+.stat .n{font-size:22px}
+.stat .l{font-size:12px}
+.panel,.toolbar,.featured,.reco-list,.card,.reco-empty,.trend-panel{border-radius:14px;box-shadow:none}
+.scan-progress{margin-top:10px;padding:13px 14px}
+.pool-info{font-size:12px;line-height:1.6;margin-top:7px}
+.reco{margin:16px 0 0}
+.reco-head{margin-bottom:9px}
+.reco-head h2{font-size:19px}
+.reco-badge{font-size:12px;padding:4px 10px}
+.toolbar{margin-top:12px;padding:12px}
+.toolbar .controls{margin-top:0}
+.watch-panel{border-radius:12px;padding:11px;gap:9px}
+.watch-panel h3{font-size:14.5px}
+.watch-toggles{gap:7px}
+.watch-toggles label{font-size:13.5px;padding:8px 10px;border-radius:10px;min-height:44px}
+.searchrow{margin-top:12px}
+.searchrow input{border-radius:12px;min-height:48px}
+.filters{margin:10px 0;gap:7px;flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+.filters::-webkit-scrollbar{display:none}
+.filters button{flex:none;min-height:42px;padding:8px 15px;font-size:14px}
+.grid{gap:10px}
+.card{padding:14px;gap:10px}
+.sym{font-size:19px}
+.price{font-size:18px}
+.levels{gap:7px}
+.level{border-radius:10px;padding:8px 10px}
+footer{margin-top:18px;padding:14px 0 20px;text-align:center;font-size:12.5px}
+footer p{margin:0}
+.bottomnav{grid-template-columns:repeat(3,1fr)}
+@media(max-width:640px){
+ .wrap{padding-left:12px;padding-right:12px}
+ .overview{grid-template-columns:repeat(3,1fr)}
+ .stat{padding:9px 10px}
+ .stat .n{font-size:19px}
+ .stat .l{font-size:11.5px;white-space:nowrap}
+ .market-tabs{grid-template-columns:repeat(4,1fr)}
+ .market-tabs button{font-size:14px;min-height:44px}
+ .watch-toggles{grid-template-columns:1fr 1fr}
+ .watch-toggles label{font-size:12.5px;padding:7px 8px;gap:6px}
+ .toolbar .controls{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+ .toolbar .seg{grid-column:1/-1;width:100%}
+ .toolbar .seg button{flex:1}
+ #pushBtn{grid-column:1/-1}
+ .watch-panel{grid-column:1/-1}
+ .card{padding:13px}
+ .reco-head h2{font-size:18px}
+}
 </style>
 </head>
 <body>
