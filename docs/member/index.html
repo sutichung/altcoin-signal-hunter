@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="cheng 數據獵手會員版">
+<title>cheng 數據獵手會員版</title>
+<style>
+:root{--bg:#eef0f3;--panel:#fff;--ink:#14181f;--muted:#5c6572;--line:#dde1e8;--accent:#0b5fff;--err:#d92d20;--ok:#07875a}
+@media(prefers-color-scheme:dark){:root{--bg:#0a0d12;--panel:#12161f;--ink:#eef1f6;--muted:#98a2b3;--line:#232b3a;--accent:#5b9dff;--err:#ff6b5e;--ok:#2fce8f}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans TC",-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif}
+#gate{min-height:100dvh;display:grid;place-items:center;padding:20px}
+.card{width:min(420px,100%);background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:26px}
+h1{margin:0 0 6px;font-size:24px;font-weight:900}.sub{color:var(--muted);line-height:1.7;font-size:14px;margin:0 0 18px}
+label{display:block;font-size:13px;color:var(--muted);margin:12px 0 6px}
+input{width:100%;min-height:46px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);padding:10px 12px;font-size:16px}
+button{min-height:46px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font-weight:800;padding:10px 16px;cursor:pointer}
+.primary{background:var(--accent);border-color:var(--accent);color:#fff;width:100%;margin-top:16px}
+.row{display:flex;gap:8px;margin-top:10px}.row button{flex:1}
+#msg{margin-top:14px;font-size:14px;line-height:1.6;min-height:22px}.err{color:var(--err)}.ok{color:var(--ok)}
+#app{display:none;height:100dvh;flex-direction:column}
+#bar{display:flex;align-items:center;gap:10px;padding:10px 14px;background:var(--panel);border-bottom:1px solid var(--line);font-size:14px}
+#bar b{white-space:nowrap}#who{color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
+#role{border:1px solid var(--line);border-radius:999px;padding:3px 10px;font-weight:800;font-size:12px}
+iframe{flex:1;border:0;width:100%}
+.note{font-size:12.5px;color:var(--muted);line-height:1.7;margin-top:14px}
+</style>
+</head>
+<body>
+<section id="gate">
+  <div class="card">
+    <h1>cheng 數據獵手會員版</h1>
+    <p class="sub">帳號密碼登入。密碼只送到 Supabase 伺服器雜湊保存，本站不存密碼。</p>
+    <form id="form">
+      <label for="email">Email</label>
+      <input id="email" type="email" autocomplete="email" required>
+      <label for="password">密碼（至少 8 碼）</label>
+      <input id="password" type="password" autocomplete="current-password" minlength="8" required>
+      <button class="primary" id="loginBtn" type="submit">登入</button>
+      <div class="row">
+        <button id="signupBtn" type="button">註冊新帳號</button>
+        <button id="resetBtn" type="button">忘記密碼</button>
+      </div>
+    </form>
+    <div id="msg" role="status"></div>
+    <p class="note">免費會員登入後可用完整掃描；premium / admin 等級由管理員在後台開通，使用者無法自行更改。</p>
+  </div>
+</section>
+<section id="app">
+  <div id="bar"><b>會員版</b><span id="who"></span><span id="role">free</span><button id="logoutBtn" type="button">登出</button></div>
+  <iframe id="frame" title="cheng 數據獵手" src="about:blank"></iframe>
+</section>
+<script src="./config.js"></script>
+<script>
+"use strict";
+const cfg = window.DATA_HUNTER_AUTH_CONFIG || {};
+const configured = /^https:\/\/[a-z0-9-]+\.supabase\.co$/.test(cfg.supabaseUrl || "") && (cfg.supabaseAnonKey || "").length > 20;
+const $ = id => document.getElementById(id);
+const msg = (t, cls) => { const m = $("msg"); m.textContent = t; m.className = cls || ""; };
+const store = {
+  get(){ try { return JSON.parse(sessionStorage.getItem("dh_session") || "null"); } catch { return null; } },
+  set(s){ sessionStorage.setItem("dh_session", JSON.stringify(s)); },
+  clear(){ sessionStorage.removeItem("dh_session"); }
+};
+async function api(path, opts = {}) {
+  const headers = { "apikey": cfg.supabaseAnonKey, "Content-Type": "application/json", ...(opts.headers || {}) };
+  const res = await fetch(cfg.supabaseUrl + path, { ...opts, headers });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.msg || data.message || data.error_description || ("HTTP " + res.status));
+  return data;
+}
+function saveSession(d) {
+  store.set({ access_token: d.access_token, refresh_token: d.refresh_token,
+    expires_at: Math.floor(Date.now() / 1000) + (d.expires_in || 3600), user: d.user });
+}
+async function validSession() {
+  let s = store.get();
+  if (!s || !s.access_token) return null;
+  if (s.expires_at - 60 < Date.now() / 1000) {
+    try { const d = await api("/auth/v1/token?grant_type=refresh_token",
+      { method: "POST", body: JSON.stringify({ refresh_token: s.refresh_token }) });
+      saveSession(d); s = store.get();
+    } catch { store.clear(); return null; }
+  }
+  try { const user = await api("/auth/v1/user", { headers: { Authorization: "Bearer " + s.access_token } });
+    return { ...s, user };
+  } catch { store.clear(); return null; }
+}
+async function showApp(s) {
+  $("gate").style.display = "none"; $("app").style.display = "flex";
+  $("who").textContent = s.user.email || "";
+  try {
+    const rows = await api("/rest/v1/profiles?select=role&id=eq." + encodeURIComponent(s.user.id),
+      { headers: { Authorization: "Bearer " + s.access_token } });
+    if (rows[0] && rows[0].role) $("role").textContent = rows[0].role;
+  } catch { /* role 讀不到維持 free 顯示，不放行更高權限 */ }
+  $("frame").src = "../index.html";
+}
+if (!configured) {
+  msg("會員後端尚未設定完成，登入暫時關閉（不使用假帳號）。請管理員完成 Supabase 設定後再開放。", "err");
+  $("loginBtn").disabled = $("signupBtn").disabled = $("resetBtn").disabled = true;
+} else {
+  validSession().then(s => { if (s) showApp(s); });
+  $("form").addEventListener("submit", async e => {
+    e.preventDefault(); msg("登入中…");
+    try {
+      const d = await api("/auth/v1/token?grant_type=password", { method: "POST",
+        body: JSON.stringify({ email: $("email").value.trim(), password: $("password").value }) });
+      $("password").value = ""; saveSession(d); showApp(store.get());
+    } catch (err) { msg("登入失敗：" + err.message, "err"); }
+  });
+  $("signupBtn").addEventListener("click", async () => {
+    msg("註冊中…");
+    try {
+      const d = await api("/auth/v1/signup", { method: "POST",
+        body: JSON.stringify({ email: $("email").value.trim(), password: $("password").value }) });
+      $("password").value = "";
+      if (d.access_token) { saveSession(d); showApp(store.get()); }
+      else msg("註冊成功，請到信箱點驗證連結後再登入。", "ok");
+    } catch (err) { msg("註冊失敗：" + err.message, "err"); }
+  });
+  $("resetBtn").addEventListener("click", async () => {
+    const email = $("email").value.trim();
+    if (!email) { msg("先填 Email 再按忘記密碼。", "err"); return; }
+    try { await api("/auth/v1/recover", { method: "POST", body: JSON.stringify({ email }) });
+      msg("若帳號存在，重設密碼信已寄出。", "ok");
+    } catch (err) { msg("寄送失敗：" + err.message, "err"); }
+  });
+  $("logoutBtn").addEventListener("click", async () => {
+    const s = store.get();
+    try { if (s) await api("/auth/v1/logout", { method: "POST",
+      headers: { Authorization: "Bearer " + s.access_token } }); } catch {}
+    store.clear(); location.reload();
+  });
+}
+</script>
+</body>
+</html>
