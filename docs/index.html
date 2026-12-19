@@ -272,10 +272,21 @@ body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro TC","PingFang TC","Not
 .pager .btn{min-width:104px;min-height:44px}
 .pager .btn:disabled{opacity:.35}
 .pager span{font-size:13px;color:var(--muted);min-width:86px;text-align:center}
+
+/* collapsible analysis v1219-2359: whale/thinking/reasoning folded per card */
+details.analysis-fold{border:1px solid var(--line);border-radius:14px;background:var(--panel2);overflow:hidden}
+details.analysis-fold>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:8px;padding:11px 13px;font-size:13.5px;font-weight:800;color:var(--ink);min-height:44px;-webkit-tap-highlight-color:transparent}
+details.analysis-fold>summary::-webkit-details-marker{display:none}
+details.analysis-fold>summary .af-sub{color:var(--muted);font-weight:600;font-size:12px}
+details.analysis-fold>summary .af-chev{margin-left:auto;flex:none;width:22px;height:22px;border-radius:50%;background:var(--panel);border:1px solid var(--line);display:grid;place-items:center;font-size:13px;color:var(--muted);transition:transform .3s cubic-bezier(.25,.8,.25,1)}
+details.analysis-fold[open]>summary .af-chev{transform:rotate(180deg)}
+details.analysis-fold>summary:active{opacity:.7}
+.analysis-body{display:flex;flex-direction:column;gap:10px;padding:0 10px 10px}
+@media(prefers-reduced-motion:reduce){details.analysis-fold>summary .af-chev{transition:none}}
 </style>
 </head>
 <body>
-<header class="topbar"><div class="wrap"><div class="logo" aria-hidden="true">C</div><h1>cheng 數據獵手</h1><span class="clock mono" id="twClock" title="台灣時間 UTC+8">UTC+8 --:--:--</span><span class="ver mono">v1219-2358</span></div></header>
+<header class="topbar"><div class="wrap"><div class="logo" aria-hidden="true">C</div><h1>cheng 數據獵手</h1><span class="clock mono" id="twClock" title="台灣時間 UTC+8">UTC+8 --:--:--</span><span class="ver mono">v1219-2359</span></div></header>
 
 <div class="statusbar">
 <div class="wrap status-row">
@@ -3043,6 +3054,23 @@ function whalePanelHTML(i){
     +'</div>';
 }
 
+
+/* 分析摺疊：大戶／思考引擎／理由鏈收進可收合區塊，預設收起省版面；
+   展開狀態記住（localStorage），重掃重繪不自動關閉。失效條件留在外面常駐。 */
+var analysisOpen=(function(){try{return new Set(JSON.parse(localStorage.getItem("dh-analysis-open")||"[]"));}catch(e){return new Set();}})();
+document.addEventListener("toggle",function(ev){
+  var d=ev.target;
+  if(!d||!d.classList||!d.classList.contains("analysis-fold"))return;
+  var k=d.getAttribute("data-analysis-key");if(!k)return;
+  if(d.open)analysisOpen.add(k);else analysisOpen.delete(k);
+  try{localStorage.setItem("dh-analysis-open",JSON.stringify(Array.from(analysisOpen).slice(-200)));}catch(e){}
+},true);
+function analysisFoldHTML(key,inner){
+  if(!inner)return "";
+  return '<details class="analysis-fold" data-analysis-key="'+esc(key)+'"'+(analysisOpen.has(key)?" open":"")+'>'
+    +'<summary>分析<span class="af-sub">大戶 · 思考引擎 · 理由鏈</span><span class="af-chev" aria-hidden="true">⌄</span></summary>'
+    +'<div class="analysis-body">'+inner+'</div></details>';
+}
 /* 思考引擎面板（會員版優點搬到公開版，免帳號）：只用既有分析欄位組
    五步思考鏈，不新增分數、不放寬門檻；缺資料誠實標示，不補假。 */
 function thinkingHTML(i){
@@ -3107,9 +3135,7 @@ function cardHTML(i){
       +(i.score>=0?"left:50%;width:"+(i.score/2)+"%":"right:50%;width:"+(-i.score/2)+"%")
       +';background:'+(i.score>=0?"var(--long)":"var(--short)")+'"></i></div><b class="mono">'+i.score+'</b></div>'
     +levelsHTML(i)+metaHTML(i)
-    +whalePanelHTML(i)
-    +thinkingHTML(i)
-    +reasoningHTML(i,false)
+    +analysisFoldHTML(i.market+":"+i.sym,whalePanelHTML(i)+thinkingHTML(i)+reasoningHTML(i,false))
     +(i.invalidation?'<div class="invalidate"><b>失效條件：</b>'+esc(i.invalidation)+'</div>':"")
     +(qualified?'<div class="actions"><button type="button" class="btn" data-copy="'+i.market+":"+i.sym+'">複製訊號文字</button></div>':"")
     +'</article>';
@@ -3126,7 +3152,7 @@ function featuredHTML(i){
     +'<div class="meta" style="margin:10px 0"><span class="mkt '+(i.market==="perp"?"perp":"")+'">'+(i.market==="perp"?"合約永續":"現貨")+'</span>'
     +dirBadge(i)+gradeBadge(i)+regimeBadge(i)+lockBadge(i)+portfolioBadge(i)+whaleBadge(i)
     +'<span class="entry-state '+(inZone?"in":"out")+'">'+(inZone?"即時價在進場區間":nearZone?"即時價接近進場區間":"即時價離開進場區間，不追價")+'</span></div>'
-    +sparkSVG(i.closes,i.dir)+levelsHTML(i)+metaHTML(i)+whalePanelHTML(i)+thinkingHTML(i)+reasoningHTML(i,false)
+    +sparkSVG(i.closes,i.dir)+levelsHTML(i)+metaHTML(i)+analysisFoldHTML("featured:"+i.market+":"+i.sym,whalePanelHTML(i)+thinkingHTML(i)+reasoningHTML(i,false))
     +(i.invalidation?'<div class="invalidate"><b>失效條件：</b>'+esc(i.invalidation)+'</div>':"")
     +'<div class="actions" style="display:flex;gap:8px;margin-top:12px"><button type="button" class="btn primary" style="flex:1" data-copy="'+i.market+":"+i.sym+'">複製訊號文字</button></div>'
     +'</div>';
@@ -3396,7 +3422,7 @@ function twCardHTML(i){
     +'<div class="pricebox"><div class="price mono">'+fmtTw(i.price)+'</div>'
     +'<div class="chg mono '+(i.chgPct>=0?"up":"down")+'">'+fmtPct(i.chgPct)+'</div></div></div>'
     +'<div class="meta">'+badge+gradeBadge(i)+flags+'</div>'
-    +levels+'<div class="meta">'+meta.join("")+"</div>"+thinkingHTML(i)+reason
+    +levels+'<div class="meta">'+meta.join("")+"</div>"+analysisFoldHTML("tw:"+i.code,thinkingHTML(i)+reason)
     +(qualified?'<div class="actions"><button type="button" class="btn" data-twcopy="'+i.code+'">複製買點文字</button></div>':"")
     +'</article>';
 }
