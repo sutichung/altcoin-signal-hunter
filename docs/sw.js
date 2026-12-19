@@ -1,8 +1,37 @@
 "use strict";
-/* cheng 數據獵手 Service Worker：Web Push 接收 + 本機合格訊號通知。
-   不快取行情/頁面（訊號必須即時，舊頁面會給舊價位），只處理通知。 */
-self.addEventListener("install", function () { self.skipWaiting(); });
-self.addEventListener("activate", function (e) { e.waitUntil(self.clients.claim()); });
+/* cheng 數據獵手 Service Worker：Web Push + 本機通知 + 殼層秒開。
+   只快取同站靜態殼層（html/js/svg/manifest）stale-while-revalidate：
+   進站先開舊殼、背景抓新版；行情 API 與 scan-snapshot.json 永不快取，
+   訊號價位只來自即時掃描或標時間的快照，不拿舊頁面價位開單。 */
+var SHELL_CACHE = "dh-shell-v1219-2358";
+var SHELL = ["./", "index.html", "push.js", "push-config.js", "liq.js", "icon.svg", "manifest.webmanifest"];
+self.addEventListener("install", function (e) {
+  e.waitUntil(caches.open(SHELL_CACHE).then(function (c) { return c.addAll(SHELL); }).catch(function () {}).then(function () { return self.skipWaiting(); }));
+});
+self.addEventListener("activate", function (e) {
+  e.waitUntil(caches.keys().then(function (keys) {
+    return Promise.all(keys.filter(function (k) { return k !== SHELL_CACHE; }).map(function (k) { return caches.delete(k); }));
+  }).then(function () { return self.clients.claim(); }));
+});
+self.addEventListener("fetch", function (e) {
+  var url = new URL(e.request.url);
+  if (e.request.method !== "GET" || url.origin !== self.location.origin) return;
+  if (url.pathname.endsWith("scan-snapshot.json")) return; /* 快照永遠抓最新 */
+  e.respondWith(caches.open(SHELL_CACHE).then(function (cache) {
+    return cache.match(e.request, { ignoreSearch: true }).then(function (hit) {
+      var fresh = fetch(e.request).then(function (res) {
+        if (res && res.ok) cache.put(e.request, res.clone());
+        return res;
+      }).catch(function () { return hit; });
+      return hit || fresh; /* 有殼先秒開，背景更新下次生效 */
+    });
+  }));
+});
+/* Periodic Background Sync（支援的瀏覽器）：背景抓最新快照暖快取，
+   不假裝能完整掃描；iOS 不支援時靠後台掃描快照 + 本機快取。 */
+self.addEventListener("periodicsync", function (e) {
+  if (e.tag === "dh-snapshot") e.waitUntil(fetch("scan-snapshot.json?t=" + Date.now(), { cache: "no-store" }).catch(function () {}));
+});
 
 function show(payload) {
   var title = payload.title || "cheng 數據獵手";

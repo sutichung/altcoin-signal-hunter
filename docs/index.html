@@ -275,7 +275,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro TC","PingFang TC","Not
 </style>
 </head>
 <body>
-<header class="topbar"><div class="wrap"><div class="logo" aria-hidden="true">C</div><h1>cheng 數據獵手</h1><span class="clock mono" id="twClock" title="台灣時間 UTC+8">UTC+8 --:--:--</span><span class="ver mono">v1219-2345</span></div></header>
+<header class="topbar"><div class="wrap"><div class="logo" aria-hidden="true">C</div><h1>cheng 數據獵手</h1><span class="clock mono" id="twClock" title="台灣時間 UTC+8">UTC+8 --:--:--</span><span class="ver mono">v1219-2358</span></div></header>
 
 <div class="statusbar">
 <div class="wrap status-row">
@@ -2273,6 +2273,80 @@ var state={
   prevQualifiedByMarket:{}, gen:0, dirLocks:{}, portfolio:{spot:null,perp:null},
   twBoard:null, twProgress:null, twFilter:"all", twSearch:"", twLimit:12, twPage:0, twFeatured:null, twScanning:false, twLastScan:0
 };
+
+/* ---------- 背景掃描快取：進站秒顯示、背景更新 ----------
+   上次完整/部分掃描存 IndexedDB（容量大），重開先還原畫面再即時重掃逐幣取代；
+   另抓後台 scan-snapshot.json（沒人開站時後台掃描發布的合約快照）。
+   快取逾 10 分鐘的合格訊號一律降觀察清價位，不拿舊價位當新訊號。 */
+var boardCacheTimer=0, restoredCacheAt=0;
+function compactBoard(board){
+  if(!board)return null;
+  return {tf:board.tf,market:board.market,cycle:board.cycle,scannedAt:board.scannedAt,poolInfo:board.poolInfo,
+    items:(board.items||[]).map(function(i){var o={};Object.keys(i).forEach(function(k){
+      if(k==="logRets"||k==="_prePortfolio")return;
+      o[k]=k==="closes"?(i.closes||[]).slice(-48):i[k];});return o;})};
+}
+function idbBoards(mode,value){
+  return new Promise(function(resolve){
+    if(!window.indexedDB)return resolve(null);
+    var req=indexedDB.open("dh-cache",1);
+    req.onupgradeneeded=function(){req.result.createObjectStore("kv");};
+    req.onerror=function(){resolve(null);};
+    req.onsuccess=function(){
+      var db=req.result,tx=db.transaction("kv",mode),store=tx.objectStore("kv");
+      var op=mode==="readwrite"?store.put(value,"boards"):store.get("boards");
+      op.onsuccess=function(){resolve(op.result||null);db.close();};
+      op.onerror=function(){resolve(null);db.close();};
+    };
+  });
+}
+function persistBoards(){
+  clearTimeout(boardCacheTimer);
+  boardCacheTimer=setTimeout(function(){
+    var payload={savedAt:Date.now(),tf:state.tf,
+      boards:{spot:compactBoard(state.boards.spot),perp:compactBoard(state.boards.perp)},
+      twBoard:state.twBoard?{scannedAt:state.twBoard.scannedAt,meta:state.twBoard.meta,items:state.twBoard.items}:null};
+    idbBoards("readwrite",payload).then(function(ok){
+      if(ok===null){try{localStorage.setItem("dh_boards_cache",JSON.stringify(payload));}catch(e){}}
+    });
+  },1200);
+}
+function sanitizeCachedItem(i){
+  if(i.status!=="watch"&&(!i.analyzedAt||Date.now()-i.analyzedAt>600000)){
+    i.status="watch";i.trendStart=false;i.grade=null;
+    i.entryLow=i.entryHigh=i.sl=i.tp1=i.tp2=null;i.invalidation=null;
+    i.watchReason="快取訊號已超過 10 分鐘，自動降觀察不用舊價位；背景即時重掃中，達門檻才給新價位。";
+    i.missing=["等背景重掃 "+i.sym+" 完成"];
+  }
+  return i;
+}
+function restoreBoardsPayload(payload,source){
+  if(!payload||!payload.boards)return false;
+  var applied=false;
+  ["spot","perp"].forEach(function(m){
+    var b=payload.boards[m];
+    if(!b||!Array.isArray(b.items)||!b.items.length)return;
+    if(state.boards[m]&&state.boards[m].scannedAt>=b.scannedAt)return; /* 已有更新的即時結果不被快取蓋掉 */
+    b.items=b.items.map(sanitizeCachedItem);
+    b.fromCache=source;
+    state.boards[m]=b;applied=true;
+    if(b.scannedAt>restoredCacheAt)restoredCacheAt=b.scannedAt;
+  });
+  if(payload.twBoard&&payload.twBoard.items&&(!state.twBoard||state.twBoard.scannedAt<payload.twBoard.scannedAt)){
+    state.twBoard=payload.twBoard;applied=true;
+  }
+  if(applied){renderCrypto();if(state.view==="tw")renderTw();updateLiveLine();}
+  return applied;
+}
+async function restoreBoards(){
+  var local=await idbBoards("readonly");
+  if(!local){try{local=JSON.parse(localStorage.getItem("dh_boards_cache")||"null");}catch(e){}}
+  restoreBoardsPayload(local,"local");
+  try{
+    var r=await fetch("scan-snapshot.json?t="+Date.now(),{cache:"no-store"});
+    if(r.ok)restoreBoardsPayload(await r.json(),"snapshot");
+  }catch(e){}
+}
 function marketLabel(m){return m==="perp"?"合約":"現貨";}
 function gradeRank(i){return i.grade==="S++"?0:i.grade==="S+"?1:i.grade==="S"?2:i.grade==="A"?3:4;}
 function rankItem(i){return i.status!=="watch"?0:i.trendStart?1:2;}
@@ -2498,6 +2572,7 @@ function gateFunnel(items){
 
 function mergeBoard(market,settled){
   var board=state.boards[market];
+  if(board)board.fromCache=null;
   if(!board){
     state.boards[market]={tf:state.tf,market:market,cycle:state.scan[market]?state.scan[market].cycle:1,
       scannedAt:Date.now(),poolInfo:"",items:sortItems(settled)};
@@ -2510,6 +2585,7 @@ function mergeBoard(market,settled){
   board.items=sortItems(Object.keys(bySym).map(function(k){return bySym[k];}));
   board.scannedAt=Date.now();
   applyPortfolioGates(market);
+  persistBoards();
 }
 
 /* ---------- 加密掃描（與會員版 scanBatch 同邏輯，前端分批） ---------- */
@@ -2572,7 +2648,7 @@ async function scanMarketBatch(market){
     var results=sortItems(sc.results);
     state.boards[market]={tf:state.tf,market:market,cycle:sc.cycle,scannedAt:Date.now(),poolInfo:sc.poolInfo,items:results};
     applyPortfolioGates(market); /* 整輪完成以完整幣池重套組合閘門，結果為準 */
-    sc.doneAt=Date.now();sc.results=[];
+    sc.doneAt=Date.now();sc.results=[];persistBoards();
     checkNewQualified(market,results);
     renderCrypto();
   }
@@ -2656,12 +2732,12 @@ function beep(){
 async function cryptoLoop(){
   var next="spot";
   while(true){
-    if(state.paused||document.hidden||state.marketTab==="tw"){await delay(1500);continue;}
+    if(state.paused){await delay(1500);continue;} /* 背景分頁/台股頁也繼續掃，回來直接看最新 */
     var market=next;next=market==="spot"?"perp":"spot";
     try{
       await scanMarketBatch(market);
       setDot(true);
-      await delay(250);
+      await delay(document.hidden?1500:250);
     }catch(e){
       setDot(false);
       $("liveLine").textContent="連線中斷，自動重連中…（"+(e&&e.message?e.message:e)+"）";
@@ -2728,8 +2804,8 @@ async function priceLoop(){
   var tick=0;
   while(true){
     var isPhone=window.innerWidth<=640;
-    await delay(isPhone?2000:1000);
-    if(state.paused||document.hidden||state.marketTab==="tw")continue;
+    await delay(document.hidden?8000:(isPhone?2000:1000));
+    if(state.paused)continue; /* 背景也更新價格與失效檢查，只是降頻省電 */
     tick++;
     try{
       var res=await Promise.all([getExchangeTickers("OKX","spot",false,isPhone?1800:900),getExchangeTickers("OKX","perp",false,isPhone?1800:900)]);
@@ -2835,7 +2911,7 @@ async function scanTw(force){
     state.twProgress={done:0,total:candidates.length,scanning:true};
     /* 先出快篩結果（全市場已掃完），深檢在背景逐批補上，不用等全部跑完才看到 */
     var quick=Array.from(byCode.values()).sort(function(a,b){return b.score-a.score;});
-    state.twBoard={scannedAt:Date.now(),meta:bulk.meta,items:quick};
+    state.twBoard={scannedAt:Date.now(),meta:bulk.meta,items:quick};persistBoards();
     renderTw();
     var tsmc=byCode.get("2330");
     for(var g=0;g<candidates.length;g+=8){
@@ -2858,7 +2934,7 @@ async function scanTw(force){
     var items=Array.from(byCode.values());
     var rank=function(i){return i.status==="buy"?0:i.trendStart?1:i.status==="watch"?2:3;};
     items.sort(function(a,b){return rank(a)-rank(b)||gradeRank(a)-gradeRank(b)||b.score-a.score;});
-    state.twBoard={scannedAt:Date.now(),meta:bulk.meta,items:items};
+    state.twBoard={scannedAt:Date.now(),meta:bulk.meta,items:items};persistBoards();
     state.twLastScan=Date.now();
     state.twProgress={done:candidates.length,total:candidates.length,scanning:false};
     renderTw();
@@ -3094,7 +3170,8 @@ function renderCrypto(){
   $("navRecoCount").textContent=qOf("all");
   $("navSignalCount").textContent=all.length||"–";
   var scannedAt=Math.max(state.boards.spot?state.boards.spot.scannedAt:0,state.boards.perp?state.boards.perp.scannedAt:0);
-  $("boardTime").textContent=scannedAt?"即時分析更新 "+taipeiTime(scannedAt)+"（UTC+8）· "+state.tf+" 週期 · 每幣以即時價分析":"";
+  var fromCache=(state.boards.spot&&state.boards.spot.fromCache)||(state.boards.perp&&state.boards.perp.fromCache);
+  $("boardTime").textContent=scannedAt?((fromCache?"快取先顯示 · 背景更新中 · ":"即時分析更新 ")+taipeiTime(scannedAt)+"（UTC+8）· "+state.tf+" 週期 · 每幣以即時價分析"):"";
   var regimeInfo=btcRegimeCache.get("perp");
   $("btcRegime").innerHTML=!regimeInfo?'· 市場調整：BTC 4H regime 判定中…'
     :regimeInfo.regime==="long"?'· 市場調整 <b class="up">BTC 4H 偏多</b>（EMA12&gt;EMA50，已收盤）→ 優先做多／現貨買點，逆勢做空門檻 +15＋雙確認'
@@ -3457,8 +3534,10 @@ document.querySelectorAll(".bottomnav button").forEach(function(b){
   b.addEventListener("click",function(){goTab(b.getAttribute("data-tab"));});
 });
 document.addEventListener("visibilitychange",function(){
-  if(!document.hidden){updateLiveLine();if(state.marketTab==="tw")scanTw(false);}
+  if(document.hidden){persistBoards();return;} /* 切背景先存快取，掃描不停 */
+  updateLiveLine();renderCrypto();if(state.marketTab==="tw")scanTw(false);
 });
+window.addEventListener("pagehide",persistBoards);
 
 /* ---------- 勿擾 + 台灣時間/K棒倒數 ---------- */
 function renderDnd(){
@@ -3477,6 +3556,7 @@ updateClock();setInterval(updateClock,1000);
 
 /* ---------- 啟動 ---------- */
 renderProgress();
+restoreBoards(); /* 先秒顯示快取/後台快照，掃描同時背景更新 */
 cryptoLoop();
 priceLoop();
 setTimeout(function(){buildTwUniverse(false).catch(function(){});},9000);
