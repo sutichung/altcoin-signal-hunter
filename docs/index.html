@@ -286,7 +286,7 @@ details.analysis-fold>summary:active{opacity:.7}
 </style>
 </head>
 <body>
-<header class="topbar"><div class="wrap"><div class="logo" aria-hidden="true">C</div><h1>cheng 數據獵手</h1><span class="clock mono" id="twClock" title="台灣時間 UTC+8">UTC+8 --:--:--</span><span class="ver mono">v1220-0012</span></div></header>
+<header class="topbar"><div class="wrap"><div class="logo" aria-hidden="true">C</div><h1>cheng 數據獵手</h1><span class="clock mono" id="twClock" title="台灣時間 UTC+8">UTC+8 --:--:--</span><span class="ver mono">v1220-0020</span></div></header>
 
 <div class="statusbar">
 <div class="wrap status-row">
@@ -3689,10 +3689,10 @@ priceLoop();
 setTimeout(function(){buildTwUniverse(false).catch(function(){});},9000);
 
 </script>
-<script src="push-config.js"></script>
-<script src="push.js"></script>
-<script src="liq.js"></script>
-<script src="us-cfd.js"></script>
+<script src="push-config.js?v=12200020"></script>
+<script src="push.js?v=12200020"></script>
+<script src="liq.js?v=12200020"></script>
+<script src="us-cfd.js?v=12200020"></script>
 <script>
 /* device-responsive-v1：自動偵測裝置類型，旋轉/視窗縮放即時更新 */
 (function(){
@@ -3709,9 +3709,9 @@ setTimeout(function(){buildTwUniverse(false).catch(function(){});},9000);
 })();
 </script>
 <script>
-/* auto-update v1220-0012：書籤/主畫面不用刪，偵測新版自動刷新 */
+/* auto-update v1220-0020：書籤/主畫面不用刪，偵測新版自動刷新 */
 (function(){
- var APP_VERSION="v1220-0012";
+ var APP_VERSION="v1220-0020";
  function tryUpdate(newV){
   try{
    var prev=JSON.parse(localStorage.getItem("dh_update_try")||"null");
@@ -3728,7 +3728,7 @@ setTimeout(function(){buildTwUniverse(false).catch(function(){});},9000);
   fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.json():null;})
    .then(function(j){if(j&&j.version&&j.version!==APP_VERSION)tryUpdate(j.version);}).catch(function(){});
  }
- setTimeout(check,3000);
+ setTimeout(check,800);
  setInterval(check,5*60*1000);
  document.addEventListener("visibilitychange",function(){if(!document.hidden)check();});
  window.addEventListener("pageshow",function(){check();});
