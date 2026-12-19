@@ -99,7 +99,9 @@
     renderWatch();
   }
 
+  function dndOn() { try { return localStorage.getItem("dh_dnd") === "1"; } catch (e) { return false; } }
   function localNotify(title, body, tag) {
+    if (dndOn()) { try { localStorage.setItem("dh_last_signal", JSON.stringify({ msg: title + "：" + body, at: Date.now() })); } catch (e) {} return; } /* 勿擾：只記錄不彈窗 */
     try { if (window.toast) window.toast(body); } catch (e) {}
     if (!("Notification" in window) || Notification.permission !== "granted") return;
     var payload = { title: title, body: body, tag: tag, url: "./" };
@@ -258,6 +260,7 @@
   /* 本機合格通知：index.html checkNewQualified 呼叫。72 小時內同市場+幣+方向不重複吵。 */
   window.__dhNotifyQualified = function (fresh, market, msg) {
     try {
+      if (dndOn()) return; /* 勿擾：只記錄不彈窗（index 已記錄） */
       /* 依關注偏好過濾：全推開=全部；關=只推關注幣（且關注合格開關開） */
       var watched = fresh.filter(function (i) { return prefs.coins.indexOf(i.sym) >= 0; });
       if (!prefs.allQualified) {

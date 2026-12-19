@@ -244,15 +244,40 @@ body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro TC","PingFang TC","Not
 .liq-amt{font-weight:800}
 .liq-lev{color:var(--muted)}
 .liq-now{text-align:center;font-weight:900;font-size:13px;border-top:1px dashed var(--line);border-bottom:1px dashed var(--line);padding:5px 0;margin:4px 0}
+
+/* breathing layout v1219-2345: green-up/red-down, amber warnings, low flicker */
+:root{--long:#10B981;--short:#F6465D;--warn:#F59E0B;--warn-ink:#92400E;--warn-bg:#FEF3C7;--long-bg:#E6F7F0;--short-bg:#FDECEF}
+@media(prefers-color-scheme:dark){:root{--long:#0ECB81;--short:#F6465D;--warn:#F59E0B;--warn-ink:#FBBF24;--warn-bg:#2E2307;--long-bg:#0B2A20;--short-bg:#33141B}}
+.price{transition:color .8s ease}
+.chg{transition:color .8s ease}
+.dot.live{animation:pulse 2.6s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.55}}
+.progress-fill{transition:width .7s ease}
+.grid .card{animation:none}
+.card{transition:box-shadow .8s ease,border-color .8s ease,transform .35s cubic-bezier(.25,.8,.25,1)}
+.card.key-glow-up{box-shadow:0 0 0 2px rgba(16,185,129,.55),0 10px 34px rgba(16,185,129,.22)}
+.card.key-glow-down{box-shadow:0 0 0 2px rgba(246,70,93,.55),0 10px 34px rgba(246,70,93,.22)}
+.flag{background:var(--warn-bg);color:var(--warn-ink)}
+.entry-state.out{background:var(--warn-bg);color:var(--warn-ink)}
+.risk-note{background:var(--warn-bg);color:var(--warn-ink)}
+.dot{background:var(--warn)}
+.liq-panel summary .liq-sum{color:var(--warn-ink)}
+.clock{font-size:12px;color:var(--muted);white-space:nowrap}
+.candle-cd{margin-left:auto;font-size:12.5px;color:var(--muted);white-space:nowrap}
+.candle-cd b{color:var(--ink)}
+#dndBtn[aria-pressed="true"]{background:var(--warn-bg);border-color:var(--warn);color:var(--warn-ink)}
+@media(max-width:560px){.topbar .ver{display:none}.clock{font-size:11px}}
+@media(prefers-reduced-motion:reduce){.price,.chg,.card{transition:none}}
 </style>
 </head>
 <body>
-<header class="topbar"><div class="wrap"><div class="logo" aria-hidden="true">C</div><h1>cheng 數據獵手</h1><span class="ver mono">v1219-2340</span></div></header>
+<header class="topbar"><div class="wrap"><div class="logo" aria-hidden="true">C</div><h1>cheng 數據獵手</h1><span class="clock mono" id="twClock" title="台灣時間 UTC+8">UTC+8 --:--:--</span><span class="ver mono">v1219-2345</span></div></header>
 
 <div class="statusbar">
 <div class="wrap status-row">
 <span class="dot" id="dot" aria-hidden="true"></span>
 <div class="live-line" id="liveLine">全自動掃描啟動中…</div>
+<button type="button" class="btn" id="dndBtn" aria-pressed="false" title="勿擾：只記錄訊號，不跳通知、不出聲">🔔 提醒</button>
 <button type="button" class="btn" id="pauseBtn" aria-pressed="false">⏸ 暫停</button>
 </div>
 <div class="wrap progress-wrap">
@@ -296,7 +321,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro TC","PingFang TC","Not
 <section class="reco" id="reco" aria-label="推薦訊號面板">
 <div class="reco-head">
 <h2>推薦訊號</h2>
-<span class="reco-badge">免帳號完整版 · S++ 最高</span>
+<span class="reco-badge">免帳號完整版 · S++ 最高</span><span class="candle-cd mono" id="candleCd" title="當前 K 棒收線倒數（台灣時間 UTC+8）"></span>
 </div>
 <div id="recoPanel"><div class="reco-empty">第一輪掃描進行中，推薦產生後顯示在這裡…</div></div>
 </section>
@@ -2203,11 +2228,21 @@ function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){retur
 function fmtPct(n){if(n==null||!isFinite(n))return "—";return (n>=0?"+":"")+n.toFixed(2)+"%";}
 function fmtVol(v){if(v==null||!isFinite(v))return "—";if(v>=1e9)return "$"+(v/1e9).toFixed(2)+"B";if(v>=1e6)return "$"+(v/1e6).toFixed(2)+"M";if(v>=1e3)return "$"+(v/1e3).toFixed(0)+"K";return "$"+v.toFixed(0);}
 function taipeiTime(ts){return new Intl.DateTimeFormat("zh-TW",{timeZone:"Asia/Taipei",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:false}).format(new Date(ts));}
+function taipeiClock(ts){return new Intl.DateTimeFormat("zh-TW",{timeZone:"Asia/Taipei",hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:false}).format(new Date(ts));}
+function updateClock(){
+  var now=Date.now(),c=$("twClock");if(c)c.textContent="UTC+8 "+taipeiClock(now);
+  var el=$("candleCd");if(!el)return;
+  var period=state.tf==="1H"?3600000:state.tf==="1D"?86400000:14400000;
+  var next=Math.ceil((now+1)/period)*period,left=Math.max(0,next-now);
+  var h=Math.floor(left/3600000),m=Math.floor(left%3600000/60000),sec=Math.floor(left%60000/1000);
+  var pad=function(n){return String(n).padStart(2,"0");};
+  el.innerHTML=state.tf+" 收線 <b>"+pad(h)+":"+pad(m)+":"+pad(sec)+"</b>（"+taipeiClock(next).slice(0,5)+" UTC+8）";
+}
 function delay(ms){return new Promise(function(res){setTimeout(res,ms);});}
 function toast(msg){var t=$("toast");t.textContent=msg;t.classList.add("show");clearTimeout(toast._t);toast._t=setTimeout(function(){t.classList.remove("show");},4200);}
 
 var state={
-  marketTab:"all", tf:"4H", fee:0.10, paused:false, sound:false,
+  marketTab:"all", tf:"4H", fee:0.10, paused:false, sound:false, dnd:(function(){try{return localStorage.getItem("dh_dnd")==="1";}catch(e){return false;}})(), lastSignalMsg:null,
   filter:"all", search:"", limit:30, featuredKey:null,
   boards:{spot:null,perp:null},
   scan:{spot:null,perp:null},
@@ -2575,10 +2610,15 @@ function checkNewQualified(market,items){
     var fresh=qualified.filter(function(i){return !state.prevQualifiedByMarket[market].has(market+":"+i.sym+":"+i.status);});
     if(fresh.length){
       var msg="新推薦："+fresh.map(function(i){return marketLabel(market)+" "+i.sym+" "+(i.grade?i.grade+" ":"")+(market==="spot"?"買點":i.status==="long"?"做多":"做空");}).join("、");
-      var bar=$("alertBar");bar.textContent=msg;bar.hidden=false;bar.classList.remove("show");void bar.offsetWidth;bar.classList.add("show");
-      toast(msg);
-      if(window.__dhNotifyQualified)window.__dhNotifyQualified(fresh,market,msg);
-      if(state.sound)beep();
+      state.lastSignalMsg=msg;
+      try{localStorage.setItem("dh_last_signal",JSON.stringify({msg:msg,at:Date.now()}));}catch(e){}
+      if(state.dnd){var bar0=$("alertBar");bar0.textContent=msg+"（勿擾中，只記錄不彈窗）";bar0.hidden=true;}
+      else{
+        var bar=$("alertBar");bar.textContent=msg;bar.hidden=false;bar.classList.remove("show");void bar.offsetWidth;bar.classList.add("show");
+        toast(msg);
+        if(window.__dhNotifyQualified)window.__dhNotifyQualified(fresh,market,msg);
+        if(state.sound)beep();
+      }
     }
   }
   state.prevQualifiedByMarket[market]=new Set(keys);
@@ -2722,8 +2762,22 @@ function applyLivePrices(){
     if(el.textContent!==txt){
       var old=parseFloat(el.getAttribute("data-price-val")||"0");
       el.textContent=txt;el.setAttribute("data-price-val",p);
-      el.classList.remove("tick-up","tick-down");void el.offsetWidth;
-      if(old&&p!==old)el.classList.add(p>old?"tick-up":"tick-down");
+      /* 呼吸感：只讓最新成交價數字柔和變色，約 1 秒淡回，不整行閃爍 */
+      el.classList.remove("tick-up","tick-down");
+      if(old&&p!==old){
+        el.classList.add(p>old?"tick-up":"tick-down");
+        clearTimeout(el._tickT);el._tickT=setTimeout(function(){el.classList.remove("tick-up","tick-down");},1000);
+        /* 只有突破關鍵位（進場區邊界/TP1/止損）才柔和邊框微光 */
+        var it=byKey[key];
+        if(it&&it.status!=="watch"){
+          var levels=[it.entryLow,it.entryHigh,it.tp1,it.sl].filter(function(v){return v!=null&&v>0;});
+          var crossed=levels.some(function(v){return (old<v&&p>=v)||(old>v&&p<=v);});
+          if(crossed){
+            var card=el.closest(".card,.featured");
+            if(card){var gc=p>old?"key-glow-up":"key-glow-down";card.classList.add(gc);clearTimeout(card._glowT);card._glowT=setTimeout(function(){card.classList.remove("key-glow-up","key-glow-down");},2600);}
+          }
+        }
+      }
     }
   });
 }
@@ -3017,7 +3071,7 @@ function renderCrypto(){
   $("navRecoCount").textContent=qOf("all");
   $("navSignalCount").textContent=all.length||"–";
   var scannedAt=Math.max(state.boards.spot?state.boards.spot.scannedAt:0,state.boards.perp?state.boards.perp.scannedAt:0);
-  $("boardTime").textContent=scannedAt?"即時分析更新 "+taipeiTime(scannedAt)+" · "+state.tf+" 週期 · 每幣以即時價分析":"";
+  $("boardTime").textContent=scannedAt?"即時分析更新 "+taipeiTime(scannedAt)+"（UTC+8）· "+state.tf+" 週期 · 每幣以即時價分析":"";
   var regimeInfo=btcRegimeCache.get("perp");
   $("btcRegime").innerHTML=!regimeInfo?'· 市場調整：BTC 4H regime 判定中…'
     :regimeInfo.regime==="long"?'· 市場調整 <b class="up">BTC 4H 偏多</b>（EMA12&gt;EMA50，已收盤）→ 優先做多／現貨買點，逆勢做空門檻 +15＋雙確認'
@@ -3315,7 +3369,7 @@ document.querySelectorAll("[data-tf]").forEach(function(b){
     document.querySelectorAll("[data-tf]").forEach(function(x){x.setAttribute("aria-pressed",x===b?"true":"false");});
     state.gen++;state.scan={spot:null,perp:null};state.progress={spot:null,perp:null};
     state.boards={spot:null,perp:null};state.prevQualifiedByMarket={};state.featuredKey=null;
-    toast("已切換 "+state.tf+" 週期，重新掃描");
+    updateClock();toast("已切換 "+state.tf+" 週期，重新掃描");
     renderCrypto();
   });
 });
@@ -3373,6 +3427,21 @@ document.querySelectorAll(".bottomnav button").forEach(function(b){
 document.addEventListener("visibilitychange",function(){
   if(!document.hidden){updateLiveLine();if(state.marketTab==="tw")scanTw(false);}
 });
+
+/* ---------- 勿擾 + 台灣時間/K棒倒數 ---------- */
+function renderDnd(){
+  var b=$("dndBtn");if(!b)return;
+  b.textContent=state.dnd?"🔕 勿擾中":"🔔 提醒";
+  b.setAttribute("aria-pressed",state.dnd?"true":"false");
+}
+$("dndBtn").addEventListener("click",function(){
+  state.dnd=!state.dnd;
+  try{localStorage.setItem("dh_dnd",state.dnd?"1":"0");}catch(e){}
+  renderDnd();
+  toast(state.dnd?"勿擾開啟：只記錄訊號，不跳通知、不出聲":"提醒開啟：新訊號會跳通知");
+});
+renderDnd();
+updateClock();setInterval(updateClock,1000);
 
 /* ---------- 啟動 ---------- */
 renderProgress();
