@@ -25,12 +25,12 @@
   /* ---- 關注幣推播偏好：存本機，並同步到 Supabase 訂閱列供後台發送端過濾 ---- */
   var PREF_KEY = "dh_watch_prefs";
   function loadPrefs() {
-    var d = { coins: ["BTC"], btc: true, watchQualified: true, watchDir: true, allQualified: true };
+    var d = { coins: ["BTC"], btc: true, watchQualified: true, watchDir: true, allQualified: true, funding: true };
     try {
       var raw = JSON.parse(localStorage.getItem(PREF_KEY) || "null");
       if (raw && Array.isArray(raw.coins)) {
         d.coins = raw.coins.map(normSym).filter(Boolean).slice(0, 30);
-        ["btc","watchQualified","watchDir","allQualified"].forEach(function (k) { if (typeof raw[k] === "boolean") d[k] = raw[k]; });
+        ["btc","watchQualified","watchDir","allQualified","funding"].forEach(function (k) { if (typeof raw[k] === "boolean") d[k] = raw[k]; });
       }
     } catch (e) {}
     return d;
@@ -76,7 +76,7 @@
         chip.appendChild(x); chips.appendChild(chip);
       });
     }
-    var map = { watchBtcToggle: "btc", watchQualifiedToggle: "watchQualified", watchDirToggle: "watchDir", watchAllToggle: "allQualified" };
+    var map = { watchBtcToggle: "btc", watchQualifiedToggle: "watchQualified", watchDirToggle: "watchDir", watchAllToggle: "allQualified", watchFundingToggle: "funding" };
     Object.keys(map).forEach(function (id) { var el = document.getElementById(id); if (el) el.checked = !!prefs[map[id]]; });
   }
   function bindWatch() {
@@ -91,7 +91,7 @@
     }
     if (add) add.addEventListener("click", doAdd);
     if (input) input.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); doAdd(); } });
-    var map = { watchBtcToggle: "btc", watchQualifiedToggle: "watchQualified", watchDirToggle: "watchDir", watchAllToggle: "allQualified" };
+    var map = { watchBtcToggle: "btc", watchQualifiedToggle: "watchQualified", watchDirToggle: "watchDir", watchAllToggle: "allQualified", watchFundingToggle: "funding" };
     Object.keys(map).forEach(function (id) {
       var el = document.getElementById(id);
       if (el) el.addEventListener("change", function () { prefs[map[id]] = !!el.checked; savePrefs(); });
@@ -110,6 +110,8 @@
     if (reg) send(reg);
     else if ("serviceWorker" in navigator) navigator.serviceWorker.ready.then(function (r) { reg = r; send(r); }).catch(function () {});
   }
+
+  window.__dhLocalNotify = localNotify;
 
   /* BTC 多空方向變化：BTC 4H regime（EMA12/50 已收盤）翻向才推，第一次只建基準不吵 */
   window.__dhOnBtcRegime = function (regime) {
@@ -186,7 +188,8 @@
         notify_btc: prefs.btc,
         notify_watch_qualified: prefs.watchQualified,
         notify_watch_dir: prefs.watchDir,
-        notify_all_qualified: prefs.allQualified
+        notify_all_qualified: prefs.allQualified,
+        notify_funding: prefs.funding
       })
     });
     if (!res.ok) {

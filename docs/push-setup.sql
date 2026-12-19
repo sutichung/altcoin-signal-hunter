@@ -15,6 +15,7 @@ alter table public.push_subscriptions add column if not exists notify_btc boolea
 alter table public.push_subscriptions add column if not exists notify_watch_qualified boolean not null default true;
 alter table public.push_subscriptions add column if not exists notify_watch_dir boolean not null default true;
 alter table public.push_subscriptions add column if not exists notify_all_qualified boolean not null default true;
+alter table public.push_subscriptions add column if not exists notify_funding boolean not null default true;
 alter table public.push_subscriptions enable row level security;
 
 drop policy if exists "anon insert push subscription" on public.push_subscriptions;
@@ -29,7 +30,8 @@ drop function if exists public.get_push_subscriptions(text);
 create function public.get_push_subscriptions(sender_token text)
 returns table(endpoint text, p256dh text, auth text, watch_coins text[],
               notify_btc boolean, notify_watch_qualified boolean,
-              notify_watch_dir boolean, notify_all_qualified boolean)
+              notify_watch_dir boolean, notify_all_qualified boolean,
+              notify_funding boolean)
 language plpgsql security definer set search_path = public, extensions
 as $$
 begin
@@ -38,7 +40,8 @@ begin
     raise exception 'invalid sender token';
   end if;
   return query select s.endpoint, s.p256dh, s.auth, s.watch_coins, s.notify_btc,
-    s.notify_watch_qualified, s.notify_watch_dir, s.notify_all_qualified
+    s.notify_watch_qualified, s.notify_watch_dir, s.notify_all_qualified,
+    s.notify_funding
     from public.push_subscriptions s;
 end $$;
 
