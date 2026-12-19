@@ -3,8 +3,8 @@
    只快取同站靜態殼層（html/js/svg/manifest）stale-while-revalidate：
    進站先開舊殼、背景抓新版；行情 API 與 scan-snapshot.json 永不快取，
    訊號價位只來自即時掃描或標時間的快照，不拿舊頁面價位開單。 */
-var SHELL_CACHE = "dh-shell-v1219-2358";
-var SHELL = ["./", "index.html", "push.js", "push-config.js", "liq.js", "icon.svg", "manifest.webmanifest"];
+var SHELL_CACHE = "dh-shell-v1220-0012";
+var SHELL = ["./", "index.html", "push.js", "push-config.js", "liq.js", "us-cfd.js", "icon.svg", "manifest.webmanifest"];
 self.addEventListener("install", function (e) {
   e.waitUntil(caches.open(SHELL_CACHE).then(function (c) { return c.addAll(SHELL); }).catch(function () {}).then(function () { return self.skipWaiting(); }));
 });
@@ -16,14 +16,16 @@ self.addEventListener("activate", function (e) {
 self.addEventListener("fetch", function (e) {
   var url = new URL(e.request.url);
   if (e.request.method !== "GET" || url.origin !== self.location.origin) return;
-  if (url.pathname.endsWith("scan-snapshot.json")) return; /* 快照永遠抓最新 */
+  if (url.pathname.endsWith("scan-snapshot.json") || url.pathname.endsWith("version.json")) return; /* 永遠抓最新 */
+  var isNav = e.request.mode === "navigate" || url.pathname.endsWith("/") || url.pathname.endsWith("index.html");
   e.respondWith(caches.open(SHELL_CACHE).then(function (cache) {
     return cache.match(e.request, { ignoreSearch: true }).then(function (hit) {
-      var fresh = fetch(e.request).then(function (res) {
+      /* HTML 網路優先（no-store 繞過 Pages 10 分鐘快取）：書籤開到的一定是新版，離線才用殼 */
+      var fresh = fetch(e.request.url, { cache: isNav ? "no-store" : "no-cache" }).then(function (res) {
         if (res && res.ok) cache.put(e.request, res.clone());
         return res;
       }).catch(function () { return hit; });
-      return hit || fresh; /* 有殼先秒開，背景更新下次生效 */
+      return isNav ? fresh.then(function (r) { return r || hit; }) : (hit || fresh);
     });
   }));
 });
@@ -53,6 +55,7 @@ self.addEventListener("push", function (e) {
 });
 
 self.addEventListener("message", function (e) {
+  if (e.data && e.data.type === "dh-skip-waiting") e.waitUntil(self.skipWaiting());
   if (e.data && e.data.type === "dh-local-notify") e.waitUntil(show(e.data.payload || {}));
 });
 

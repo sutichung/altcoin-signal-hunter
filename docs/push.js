@@ -295,7 +295,7 @@
       enablePush().catch(function (e) { setStatus("推播開啟失敗：" + (e && e.message ? e.message : e)); refreshBtn(); });
     });
     if ("serviceWorker" in navigator) {
-      navigator.serviceWorker.register("sw.js").then(function (r) { reg = r; refreshBtn();
+      navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).then(function (r) { reg = r; refreshBtn();
         if (r.periodicSync) r.periodicSync.register("dh-snapshot", { minInterval: 15 * 60 * 1000 }).catch(function () {}); })
         .catch(function () { setBtn("推播：Service Worker 註冊失敗", false); });
     } else refreshBtn();

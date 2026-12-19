@@ -286,7 +286,7 @@ details.analysis-fold>summary:active{opacity:.7}
 </style>
 </head>
 <body>
-<header class="topbar"><div class="wrap"><div class="logo" aria-hidden="true">C</div><h1>cheng 數據獵手</h1><span class="clock mono" id="twClock" title="台灣時間 UTC+8">UTC+8 --:--:--</span><span class="ver mono">v1220-0005</span></div></header>
+<header class="topbar"><div class="wrap"><div class="logo" aria-hidden="true">C</div><h1>cheng 數據獵手</h1><span class="clock mono" id="twClock" title="台灣時間 UTC+8">UTC+8 --:--:--</span><span class="ver mono">v1220-0012</span></div></header>
 
 <div class="statusbar">
 <div class="wrap status-row">
@@ -3706,6 +3706,36 @@ setTimeout(function(){buildTwUniverse(false).catch(function(){});},9000);
  detect();
  var t;window.addEventListener("resize",function(){clearTimeout(t);t=setTimeout(detect,120);});
  window.addEventListener("orientationchange",function(){setTimeout(detect,150);});
+})();
+</script>
+<script>
+/* auto-update v1220-0012：書籤/主畫面不用刪，偵測新版自動刷新 */
+(function(){
+ var APP_VERSION="v1220-0012";
+ function tryUpdate(newV){
+  try{
+   var prev=JSON.parse(localStorage.getItem("dh_update_try")||"null");
+   if(prev&&prev.v===newV&&Date.now()-prev.t<10*60*1000)return; /* 防重載迴圈，10分鐘後可再試 */
+   localStorage.setItem("dh_update_try",JSON.stringify({v:newV,t:Date.now()}));
+  }catch(e){}
+  var go=function(){var u=new URL(location.href);u.searchParams.set("v",newV.replace(/[^0-9]/g,""));location.replace(u.toString());};
+  var jobs=[];
+  if(window.caches&&caches.keys)jobs.push(caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k);}));}).catch(function(){}));
+  if("serviceWorker" in navigator)jobs.push(navigator.serviceWorker.getRegistration().then(function(r){return r?r.update():null;}).catch(function(){}));
+  Promise.all(jobs).then(go,go);
+ }
+ function check(){
+  fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.json():null;})
+   .then(function(j){if(j&&j.version&&j.version!==APP_VERSION)tryUpdate(j.version);}).catch(function(){});
+ }
+ setTimeout(check,3000);
+ setInterval(check,5*60*1000);
+ document.addEventListener("visibilitychange",function(){if(!document.hidden)check();});
+ window.addEventListener("pageshow",function(){check();});
+ if("serviceWorker" in navigator&&navigator.serviceWorker.controller){
+  var reloaded=false;
+  navigator.serviceWorker.addEventListener("controllerchange",function(){if(!reloaded){reloaded=true;check();}});
+ }
 })();
 </script>
 </body>
