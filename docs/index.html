@@ -3014,7 +3014,7 @@ function metaHTML(i){
   bits.push(esc(i.regime));
   if(i.rsi!=null)bits.push("RSI <b>"+i.rsi.toFixed(0)+"</b>");
   if(i.adx!=null)bits.push("ADX <b>"+i.adx.toFixed(0)+"</b>");
-  bits.push("量能 <b>"+i.volRatio.toFixed(2)+"x</b>");
+  bits.push("量能 <b>"+(i.volRatio!=null?i.volRatio.toFixed(2):"—")+"x</b>");
   bits.push("24h量 <b>"+fmtVol(i.vol24)+"</b>");
   if(i.costR!=null)bits.push("costR <b>"+i.costR.toFixed(3)+"</b>");
   if(i.fundingRate!=null)bits.push("資金費率 <b>"+(i.fundingRate*100).toFixed(4)+"%/8h</b>");
