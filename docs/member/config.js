@@ -2,6 +2,6 @@
 // 真正的權限靠 Supabase Auth + Row Level Security (RLS)，不是靠藏 key。
 // 絕對不要把 service_role key 放在這裡或任何前端檔案。
 window.DATA_HUNTER_AUTH_CONFIG = {
-  supabaseUrl: "",      // 例：https://xxxxxxxxxxxx.supabase.co
-  supabaseAnonKey: ""   // Supabase Dashboard → Project Settings → API → anon public / publishable key
+  supabaseUrl: "https://vbhmvszewwmrsytugklp.supabase.co",
+  supabaseAnonKey: "sb_publishable_XuYZOhPcf0kAhs8kQAQmGQ_1uP6LVI7"
 };
