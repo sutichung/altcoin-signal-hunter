@@ -88,8 +88,16 @@ button,input{font:inherit;color:inherit}button{cursor:pointer;touch-action:manip
 .reco-empty{background:var(--panel);border:1px dashed var(--line);border-radius:var(--r);padding:22px 16px;text-align:center;color:var(--muted);font-size:13.5px}
 .reco-empty .big{font-size:16px;font-weight:800;color:var(--ink);margin-bottom:4px}
 .trend-panel{margin-top:10px}.sub2{color:var(--muted);font-size:12.5px;margin:0 0 6px}
-.near-row{display:flex;gap:10px;padding:7px 0;border-bottom:1px solid var(--line);font-size:13px}.near-row:last-child{border:0}
-.nsym{font-weight:800;flex:none}.nreason{color:var(--muted)}
+.near-row{display:block;padding:10px 0;border-bottom:1px solid var(--line);font-size:13px}.near-row:last-child{border:0}
+.near-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-height:32px}
+.nsym{font-weight:800;flex:none;white-space:nowrap}
+.mkt{flex:none;white-space:nowrap;font-size:11.5px;font-weight:700;color:var(--muted);border:1px solid var(--line);border-radius:99px;padding:3px 9px;background:var(--panel2)}
+.badge{flex:none;align-self:center}
+.meta{align-items:center}
+.nscore{margin-left:auto;flex:none;white-space:nowrap;font-weight:800}
+.nreason{color:var(--muted);line-height:1.65;overflow-wrap:anywhere}
+.near-row .analysis-fold{margin-top:8px}
+.reco-row>span:first-child{min-width:0}.rlevels{overflow-wrap:anywhere}
 .watch-near{margin-top:10px}.watch-near h4{margin:0 0 4px;font-size:13px}
 /* toolbar / settings */
 .toolbar{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:10px 12px;margin-bottom:10px}
@@ -295,7 +303,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro TC","PingFang TC","Not
 details.analysis-fold{border:1px solid var(--line);border-radius:14px;background:var(--panel2);overflow:hidden}
 details.analysis-fold>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:8px;padding:11px 13px;font-size:13.5px;font-weight:800;color:var(--ink);min-height:44px;-webkit-tap-highlight-color:transparent}
 details.analysis-fold>summary::-webkit-details-marker{display:none}
-details.analysis-fold>summary .af-sub{color:var(--muted);font-weight:600;font-size:12px}
+details.analysis-fold>summary{flex-wrap:wrap}details.analysis-fold>summary .af-sub{color:var(--muted);font-weight:600;font-size:12px;flex:1 1 150px;min-width:0;line-height:1.45;overflow-wrap:anywhere}
 details.analysis-fold>summary .af-chev{margin-left:auto;flex:none;width:22px;height:22px;border-radius:50%;background:var(--panel);border:1px solid var(--line);display:grid;place-items:center;font-size:13px;color:var(--muted);transition:transform .3s cubic-bezier(.25,.8,.25,1)}
 details.analysis-fold[open]>summary .af-chev{transform:rotate(180deg)}
 details.analysis-fold>summary:active{opacity:.7}
@@ -318,7 +326,7 @@ details.analysis-fold>summary:active{opacity:.7}
 </style>
 </head>
 <body>
-<header class="topbar"><div class="wrap"><div class="logo" aria-hidden="true">C</div><h1>cheng 數據獵手</h1><span class="clock mono" id="twClock" title="台灣時間 UTC+8">UTC+8 --:--:--</span><span class="ver mono">v1220-0930</span></div></header>
+<header class="topbar"><div class="wrap"><div class="logo" aria-hidden="true">C</div><h1>cheng 數據獵手</h1><span class="clock mono" id="twClock" title="台灣時間 UTC+8">UTC+8 --:--:--</span><span class="ver mono">v1220-0940</span></div></header>
 
 <div class="statusbar">
 <div class="wrap status-row">
@@ -3620,8 +3628,9 @@ function renderReco(items,qualified){
   var trendHTML=trend.length
     ?'<div class="trend-panel"><h3>趨勢啟動（提醒，非合格推薦）</h3><p class="sub2">趨勢已同向形成但證據未達門檻，不給價位；先看還缺什麼。</p>'
       +trend.map(function(i){
-        return '<div class="near-row"><span class="nsym">'+esc(i.sym)+'</span><span class="mkt '+(i.market==="perp"?"perp":"")+'">'+marketLabel(i.market)+'</span>'
-          +dirBadge(i)+'<span class="mono">'+i.score+' 分</span><span class="nreason">'+esc((i.missing||[])[0]||i.watchReason||"")+'</span></div>';
+        return '<div class="near-row"><div class="near-head"><span class="nsym">'+esc(i.sym)+'</span><span class="mkt '+(i.market==="perp"?"perp":"")+'">'+marketLabel(i.market)+'</span>'
+          +dirBadge(i)+'<span class="nscore mono">'+i.score+' 分</span></div>'
+          +judgmentFoldHTML("trend:"+i.market+":"+i.sym,i)+'</div>';
       }).join("")+"</div>"
     :"";
   if(!qualified.length){
@@ -3949,9 +3958,9 @@ setTimeout(function(){buildTwUniverse(false).catch(function(){});},9000);
 })();
 </script>
 <script>
-/* auto-update v1220-0930：書籤/主畫面不用刪，偵測新版自動刷新 */
+/* auto-update v1220-0940：書籤/主畫面不用刪，偵測新版自動刷新 */
 (function(){
- var APP_VERSION="v1220-0930";
+ var APP_VERSION="v1220-0940";
  function tryUpdate(newV){
   try{
    var prev=JSON.parse(localStorage.getItem("dh_update_try")||"null");
