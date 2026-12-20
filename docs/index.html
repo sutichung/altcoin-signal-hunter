@@ -325,7 +325,7 @@ details.analysis-fold>summary:active{opacity:.7}
 </style>
 </head>
 <body>
-<header class="topbar"><div class="wrap"><div class="logo" aria-hidden="true">C</div><h1>cheng 數據獵手</h1><span class="clock mono" id="twClock" title="台灣時間 UTC+8">UTC+8 --:--:--</span><span class="ver mono">v1220-0920</span></div></header>
+<header class="topbar"><div class="wrap"><div class="logo" aria-hidden="true">C</div><h1>cheng 數據獵手</h1><span class="clock mono" id="twClock" title="台灣時間 UTC+8">UTC+8 --:--:--</span><span class="ver mono">v1220-0925</span></div></header>
 
 <div class="statusbar">
 <div class="wrap status-row">
@@ -3393,11 +3393,18 @@ document.addEventListener("toggle",function(ev){
   if(d.open)analysisOpen.add(k);else analysisOpen.delete(k);
   try{localStorage.setItem("dh-analysis-open",JSON.stringify(Array.from(analysisOpen).slice(-200)));}catch(e){}
 },true);
-function analysisFoldHTML(key,inner){
+function analysisFoldHTML(key,inner,title,sub){
   if(!inner)return "";
   return '<details class="analysis-fold" data-analysis-key="'+esc(key)+'"'+(analysisOpen.has(key)?" open":"")+'>'
-    +'<summary>分析<span class="af-sub">大戶 · 思考引擎（莊家+投顧+新聞查證+勝率校準+後台學習）· 理由鏈</span><span class="af-chev" aria-hidden="true">⌄</span></summary>'
+    +'<summary>'+esc(title||"分析")+'<span class="af-sub">'+esc(sub||"大戶 · 思考引擎（莊家+投顧+新聞查證+勝率校準+後台學習）· 理由鏈")+'</span><span class="af-chev" aria-hidden="true">⌄</span></summary>'
     +'<div class="analysis-body">'+inner+'</div></details>';
+}
+/* 推薦幣判斷資料收合（2026-12-20 使用者要求）：分數細項/RSI/ADX/量能/
+   costR/費率/OI/來源/校準＋大戶＋思考引擎＋理由鏈全收進「判斷資料」，
+   預設收起、展開記住；評分、進場/止損/TP、失效條件留在外面常駐。 */
+function judgmentFoldHTML(key,i){
+  return analysisFoldHTML(key,metaHTML(i)+whalePanelHTML(i)+thinkingHTML(i)+reasoningHTML(i,false),
+    "判斷資料","分數細項 · RSI/ADX/量能/costR · 大戶 · 思考引擎 · 理由鏈（點開/收合）");
 }
 /* 思考引擎面板（會員版優點搬到公開版，免帳號）：只用既有分析欄位組
    五步思考鏈，不新增分數、不放寬門檻；缺資料誠實標示，不補假。 */
@@ -3520,8 +3527,8 @@ function cardHTML(i){
     +'<div class="score-row"><span>評分</span><div class="score-bar"><span class="zero"></span><i style="'
       +(i.score>=0?"left:50%;width:"+(i.score/2)+"%":"right:50%;width:"+(-i.score/2)+"%")
       +';background:'+(i.score>=0?"var(--long)":"var(--short)")+'"></i></div><b class="mono">'+i.score+'</b></div>'
-    +levelsHTML(i)+metaHTML(i)
-    +analysisFoldHTML(i.market+":"+i.sym,whalePanelHTML(i)+thinkingHTML(i)+reasoningHTML(i,false))
+    +levelsHTML(i)
+    +judgmentFoldHTML(i.market+":"+i.sym,i)
     +(i.invalidation?'<div class="invalidate"><b>失效條件：</b>'+esc(i.invalidation)+'</div>':"")
     +(qualified?'<div class="actions"><button type="button" class="btn" data-copy="'+i.market+":"+i.sym+'">複製訊號文字</button></div>':"")
     +'</article>';
@@ -3537,8 +3544,9 @@ function featuredHTML(i){
     +'<div class="chg mono '+(i.chg24>=0?"up":"down")+'" data-chg-key="'+i.market+":"+i.sym+'">'+fmtPct(i.chg24)+'（24h）</div></div></div>'
     +'<div class="meta" style="margin:10px 0"><span class="mkt '+(i.market==="perp"?"perp":"")+'">'+(i.market==="perp"?"合約永續":"現貨")+'</span>'
     +dirBadge(i)+gradeBadge(i)+regimeBadge(i)+lockBadge(i)+portfolioBadge(i)+whaleBadge(i)
-    +'<span class="entry-state '+(inZone?"in":"out")+'">'+(inZone?"即時價在進場區間":nearZone?"即時價接近進場區間":"即時價離開進場區間，不追價")+'</span></div>'
-    +sparkSVG(i.closes,i.dir)+levelsHTML(i)+metaHTML(i)+analysisFoldHTML("featured:"+i.market+":"+i.sym,whalePanelHTML(i)+thinkingHTML(i)+reasoningHTML(i,false))
+    +'<span class="entry-state '+(inZone?"in":"out")+'">'+(inZone?"即時價在進場區間":nearZone?"即時價接近進場區間":"即時價離開進場區間，不追價")+'</span>'
+    +'<span>評分 <b class="mono">'+i.score+'</b></span></div>'
+    +sparkSVG(i.closes,i.dir)+levelsHTML(i)+judgmentFoldHTML("featured:"+i.market+":"+i.sym,i)
     +(i.invalidation?'<div class="invalidate"><b>失效條件：</b>'+esc(i.invalidation)+'</div>':"")
     +'<div class="actions" style="display:flex;gap:8px;margin-top:12px"><button type="button" class="btn primary" style="flex:1" data-copy="'+i.market+":"+i.sym+'">複製訊號文字</button></div>'
     +'</div>';
@@ -4056,9 +4064,9 @@ setTimeout(function(){buildTwUniverse(false).catch(function(){});},9000);
 })();
 </script>
 <script>
-/* auto-update v1220-0920：書籤/主畫面不用刪，偵測新版自動刷新 */
+/* auto-update v1220-0925：書籤/主畫面不用刪，偵測新版自動刷新 */
 (function(){
- var APP_VERSION="v1220-0920";
+ var APP_VERSION="v1220-0925";
  function tryUpdate(newV){
   try{
    var prev=JSON.parse(localStorage.getItem("dh_update_try")||"null");
