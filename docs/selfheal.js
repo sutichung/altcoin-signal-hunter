@@ -127,7 +127,7 @@
   /* 3) 模組缺失：背景重載該模組一次，仍缺失才受控重載整頁 */
   var MODULES = [
     ["DHNews", "news.js"], ["scanUs", "us-cfd.js"], ["scanCfd", "us-cfd.js"],
-    ["scanQuant", "quant.js"], ["__dhOnFundingScan", "liq.js"], ["__dhNotifyQualified", "push.js"]
+    ["scanQuant", "quant.js"], ["DHCalib", "calibration.js"], ["__dhOnFundingScan", "liq.js"], ["__dhNotifyQualified", "push.js"]
   ];
   function checkModules() {
     var missing = MODULES.filter(function (m) { return typeof window[m[0]] === "undefined"; });

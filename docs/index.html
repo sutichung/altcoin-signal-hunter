@@ -306,7 +306,7 @@ details.analysis-fold>summary:active{opacity:.7}
 </style>
 </head>
 <body>
-<header class="topbar"><div class="wrap"><div class="logo" aria-hidden="true">C</div><h1>cheng 數據獵手</h1><span class="clock mono" id="twClock" title="台灣時間 UTC+8">UTC+8 --:--:--</span><span class="ver mono">v1220-0840</span></div></header>
+<header class="topbar"><div class="wrap"><div class="logo" aria-hidden="true">C</div><h1>cheng 數據獵手</h1><span class="clock mono" id="twClock" title="台灣時間 UTC+8">UTC+8 --:--:--</span><span class="ver mono">v1220-0850</span></div></header>
 
 <div class="statusbar">
 <div class="wrap status-row">
@@ -360,6 +360,11 @@ details.analysis-fold>summary:active{opacity:.7}
 <details class="panel liq-panel" id="newsDetails">
 <summary>即時新聞查證 · 論壇情緒 <span class="liq-sum" id="newsSummary">載入中…</span></summary>
 <div id="newsBody"><p class="pool-info">彙整加密/山寨、股票、外匯、台股新聞多源查證與論壇情緒中…</p></div>
+</details>
+
+<details class="panel liq-panel" id="calibDetails">
+<summary>勝率校準（每幣／分數區間） <span class="liq-sum" id="calibSummary">載入中…</span></summary>
+<div id="calibBody"><p class="pool-info">讀取封存紙上帳本結算校準中；樣本未滿 30 筆不給勝率%…</p></div>
 </details>
 
 <section class="reco" id="reco" aria-label="推薦訊號面板">
@@ -3255,7 +3260,7 @@ function metaHTML(i){
   if(i.oiChangePct!=null)bits.push("OI 6h <b>"+fmtPct(i.oiChangePct)+"</b>");
   bits.push("來源 <b>"+esc(i.source)+"</b>"+(i.xSources&&i.xSources.length?"（"+i.xSources.length+" 所驗證）":""));
   if(i.analyzedAt)bits.push("即時分析 <b>"+taipeiTime(i.analyzedAt)+"</b>");
-  bits.push("信心 <b>未校準（n=0）</b>");
+  bits.push("勝率校準 <b>"+esc(window.DHCalib?DHCalib.short(i):"載入中")+"</b>");
   return '<div class="meta">'+bits.map(function(b){return "<span>"+b+"</span>";}).join("")+"</div>";
 }
 function whalePanelHTML(i){
@@ -3292,7 +3297,7 @@ document.addEventListener("toggle",function(ev){
 function analysisFoldHTML(key,inner){
   if(!inner)return "";
   return '<details class="analysis-fold" data-analysis-key="'+esc(key)+'"'+(analysisOpen.has(key)?" open":"")+'>'
-    +'<summary>分析<span class="af-sub">大戶 · 思考引擎（莊家+投顧+新聞查證）· 理由鏈</span><span class="af-chev" aria-hidden="true">⌄</span></summary>'
+    +'<summary>分析<span class="af-sub">大戶 · 思考引擎（莊家+投顧+新聞查證+勝率校準）· 理由鏈</span><span class="af-chev" aria-hidden="true">⌄</span></summary>'
     +'<div class="analysis-body">'+inner+'</div></details>';
 }
 /* 思考引擎面板（會員版優點搬到公開版，免帳號）：只用既有分析欄位組
@@ -3344,7 +3349,7 @@ function deskView(i){
     :("基準情境：證據不足只觀察，等分數達 ±"+i.threshold+" 或衝突解除才進場");
   var bull="多方情境觸發：放量突破壓力且買流/訂單簿同向確認";
   var bear="空方情境觸發：跌破支撐且賣流放大、費率擁擠多頭開始清算";
-  var risk="風險預算：單筆風險上限 1%"+(i.counterRegime?"，逆勢單再降倉":"")+(i.costR!=null?"，costR "+i.costR.toFixed(3):"")+"；情境不給機率（未校準，不假裝精確）";
+  var risk="風險預算：單筆風險上限 1%"+(i.counterRegime?"，逆勢單再降倉":"")+(i.costR!=null?"，costR "+i.costR.toFixed(3):"")+"；情境不給機率（校準見勝率校準步，不假裝精確）";
   return macro+"；"+crowd+"。"+base+"。"+bull+"；"+bear+"。"+risk+"。";
 }
 
@@ -3358,7 +3363,7 @@ function thinkingHTML(i){
     var twConf=(i.flags&&i.flags.length)?("警示旗標："+i.flags.join("、")):"無警示旗標";
     steps.push(["4 衝突檢查",twConf+((i.counter&&i.counter.length)?"；反方證據 "+i.counter.length+" 項":"；無反方證據")]);
     steps.push(["5 新聞查證與論壇",window.DHNews?DHNews.forMarket("tw",1,i.name||"台股"):"新聞模組載入中，本步不補假。"]);
-    steps.push(["6 結論",i.status==="buy"?("合格買點 "+(i.grade||"")+" 級：買入 "+fmtTw(i.entryLow)+" – "+fmtTw(i.entryHigh)+"，止損 "+fmtTw(i.sl)+"，TP1 "+fmtTw(i.tp1)+"，TP2 "+fmtTw(i.tp2)+"。信心未校準（n=0），不宣稱勝率。")
+    steps.push(["6 結論",i.status==="buy"?("合格買點 "+(i.grade||"")+" 級：買入 "+fmtTw(i.entryLow)+" – "+fmtTw(i.entryHigh)+"，止損 "+fmtTw(i.sl)+"，TP1 "+fmtTw(i.tp1)+"，TP2 "+fmtTw(i.tp2)+"。台股無結算帳本，勝率未校準，不宣稱勝率。")
       :("只觀察不給買點"+(i.missing&&i.missing.length?"，還缺："+i.missing[0]:"")+"。證據不足不硬湊。")]);
   }else{
     var regimeTxt=i.marketRegime==="long"?"BTC 4H 偏多":i.marketRegime==="short"?"BTC 4H 偏空":"BTC 4H 無法判定（fail-closed）";
@@ -3377,8 +3382,9 @@ function thinkingHTML(i){
     steps.push(["5 莊家劇本",mmPhase(i)]);
     steps.push(["6 華爾街投顧",deskView(i)]);
     steps.push(["7 新聞查證與論壇",window.DHNews?DHNews.forSym(i.sym,i.dir):"新聞模組載入中，本步不補假、不影響原門檻。"]);
-    steps.push(["8 結論",i.status!=="watch"
-      ?("合格"+(i.status==="long"?(i.market==="spot"?"買點":"做多"):"做空")+" "+(i.grade||"")+" 級：分數 "+i.score+" / ±"+i.threshold+"，進場 "+fmt(i.entryLow)+" – "+fmt(i.entryHigh)+"，止損 "+fmt(i.sl)+"，TP1 "+fmt(i.tp1)+"，TP2 "+fmt(i.tp2)+"。信心未校準（n=0），不宣稱勝率。")
+    steps.push(["8 勝率校準",window.DHCalib?DHCalib.forItem(i):"校準模組載入中，本步不補假、不宣稱勝率。"]);
+    steps.push(["9 結論",i.status!=="watch"
+      ?("合格"+(i.status==="long"?(i.market==="spot"?"買點":"做多"):"做空")+" "+(i.grade||"")+" 級：分數 "+i.score+" / ±"+i.threshold+"，進場 "+fmt(i.entryLow)+" – "+fmt(i.entryHigh)+"，止損 "+fmt(i.sl)+"，TP1 "+fmt(i.tp1)+"，TP2 "+fmt(i.tp2)+"。勝率校準見上一步，樣本不足不宣稱勝率。")
       :("只觀察不給價位：分數 "+i.score+" / ±"+i.threshold+(i.missing&&i.missing.length?"，還缺："+i.missing[0]:"")+"。證據不足不硬湊。")]);
   }
   return '<div class="thinking"><h4>思考引擎</h4><div class="think-steps">'
@@ -3604,7 +3610,8 @@ function signalText(i){
   lines.push("莊家劇本："+mmPhase(i));
   lines.push("華爾街投顧："+deskView(i));
   if(window.DHNews)lines.push("新聞查證與論壇："+DHNews.forSym(i.sym,i.dir));
-  lines.push("思考結論："+(i.grade||"")+" 級，分數 "+i.score+" / ±"+i.threshold+"，"+(i.regimeAligned?"順勢":i.counterRegime?"逆勢雙確認":"市場中性")+"，信心未校準（n=0）不宣稱勝率。");
+  if(window.DHCalib)lines.push("勝率校準："+DHCalib.forItem(i));
+  lines.push("思考結論："+(i.grade||"")+" 級，分數 "+i.score+" / ±"+i.threshold+"，"+(i.regimeAligned?"順勢":i.counterRegime?"逆勢雙確認":"市場中性")+"，樣本不足不宣稱勝率。");
   if(i.invalidation)lines.push("失效條件："+i.invalidation);
   lines.push("證據夠才出手，不夠就觀察。不保證獲利，非投資建議。");
   return lines.join("\n");
@@ -3883,6 +3890,7 @@ setTimeout(function(){buildTwUniverse(false).catch(function(){});},9000);
 <script src="us-cfd.js?v=12200825"></script>
 <script src="news.js?v=12200825"></script>
 <script src="quant.js?v=12200830"></script>
+<script src="calibration.js?v=12200850"></script>
 <script src="selfheal.js?v=12200835"></script>
 <script>
 /* device-responsive-v1：自動偵測裝置類型，旋轉/視窗縮放即時更新 */
@@ -3900,9 +3908,9 @@ setTimeout(function(){buildTwUniverse(false).catch(function(){});},9000);
 })();
 </script>
 <script>
-/* auto-update v1220-0840：書籤/主畫面不用刪，偵測新版自動刷新 */
+/* auto-update v1220-0850：書籤/主畫面不用刪，偵測新版自動刷新 */
 (function(){
- var APP_VERSION="v1220-0840";
+ var APP_VERSION="v1220-0850";
  function tryUpdate(newV){
   try{
    var prev=JSON.parse(localStorage.getItem("dh_update_try")||"null");

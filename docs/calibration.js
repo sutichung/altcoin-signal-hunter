@@ -1,0 +1,126 @@
+"use strict";
+/* 勝率校準（每幣／分數區間）：只讀後台封存紙上帳本結算快照
+   calibration-snapshot.json。任一層樣本 <30 不顯示勝率百分比，
+   只顯示 n/30 與勝敗筆數——1 勝 0 敗不是 100% 勝率。
+   層級：該幣×區間 -> 該幣 -> 區間；整體只作背景。
+   校準不加分、不放寬門檻、不改價位。 */
+(function () {
+  var BUCKETS = [[35, 50], [50, 65], [65, 80], [80, Infinity]];
+  var snap = null, loadFailed = false;
+  function bucketLabel(score) {
+    var m = Math.abs(Number(score) || 0);
+    for (var k = 0; k < BUCKETS.length; k++) {
+      if (m >= BUCKETS[k][0] && m < BUCKETS[k][1])
+        return BUCKETS[k][1] === Infinity ? "|score| >=" + BUCKETS[k][0]
+          : "|score| " + BUCKETS[k][0] + "-" + BUCKETS[k][1];
+    }
+    return null;
+  }
+  function pct(x) { return (x * 100).toFixed(1) + "%"; }
+  function fmtGroup(g) {
+    if (!g) return "n=0/30";
+    if (g.sufficient && g.win_rate != null) {
+      var ci = g.win_ci95 ? "（95% 區間 " + pct(g.win_ci95[0]) + "–" + pct(g.win_ci95[1]) + "）" : "";
+      return "校準勝率 " + pct(g.win_rate) + ci + "，n=" + g.n +
+        "（" + g.wins + " 勝 " + g.losses + " 敗，平均淨 " +
+        (g.avg_net_r >= 0 ? "+" : "") + Number(g.avg_net_r).toFixed(3) + "R）";
+    }
+    return "樣本不足 n=" + g.n + "/" + (g.min_sample || 30) +
+      "（" + g.wins + " 勝 " + g.losses + " 敗，不給勝率%）";
+  }
+  function lookup(sym, score) {
+    if (!snap) return null;
+    var label = bucketLabel(score);
+    var symG = sym && snap.symbols ? snap.symbols[String(sym).toUpperCase()] : null;
+    var bothG = symG && label && symG.buckets ? symG.buckets[label] : null;
+    var bucketG = label && snap.buckets ? snap.buckets[label] : null;
+    var levels = [["該幣×區間", bothG], ["該幣", symG], ["分數區間", bucketG]];
+    for (var k = 0; k < levels.length; k++) {
+      if (levels[k][1] && levels[k][1].sufficient)
+        return { source: levels[k][0], group: levels[k][1], label: label,
+                 symG: symG, bucketG: bucketG, bothG: bothG };
+    }
+    return { source: null, group: null, label: label,
+             symG: symG, bucketG: bucketG, bothG: bothG };
+  }
+  /* 幣卡 meta 用的一行短標 */
+  function short(i) {
+    if (!i || i.code) return "未校準（台股無結算帳本）";
+    if (!snap) return loadFailed ? "未校準（校準快照載入失敗，不補假）" : "校準載入中";
+    var r = lookup(i.sym, i.score);
+    if (r && r.source) return r.source + " " + fmtGroup(r.group);
+    var sn = r && r.symG ? r.symG.n : 0;
+    var bn = r && r.bucketG ? r.bucketG.n : 0;
+    return "未校準（該幣 n=" + sn + "/30 · 區間 n=" + bn + "/30）";
+  }
+  /* 思考引擎／複製文字用的完整一句 */
+  function forItem(i) {
+    if (!i || i.code) return "台股尚無封存紙上結算帳本，勝率未校準，不宣稱勝率。";
+    if (!snap) return loadFailed
+      ? "校準快照載入失敗，勝率未校準，不補假、不宣稱勝率。"
+      : "校準快照載入中，本步不補假、不宣稱勝率。";
+    var r = lookup(i.sym, i.score);
+    var head = "紙上結算校準（整體 n=" + snap.overall.n + "，" +
+      snap.overall.wins + " 勝 " + snap.overall.losses + " 敗，累計淨 " +
+      (snap.overall.cum_net_r >= 0 ? "+" : "") +
+      Number(snap.overall.cum_net_r).toFixed(3) + "R）：";
+    if (r.source) return head + "以「" + r.source + "」層級，" + fmtGroup(r.group) +
+      "。勝率含成本（淨 R>0 才算勝），仍非獲利保證。";
+    return head + i.sym + " " + fmtGroup(r.symG) + "；" +
+      (r.label || "分數未達合格區間") + " " + fmtGroup(r.bucketG) +
+      "。任一層未滿 30 筆不給勝率%，分數不是勝率。";
+  }
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+  function renderPanel() {
+    var sum = document.getElementById("calibSummary");
+    var body = document.getElementById("calibBody");
+    if (!sum || !body) return;
+    if (!snap) {
+      sum.textContent = loadFailed ? "快照載入失敗，未校準" : "載入中…";
+      if (loadFailed) body.innerHTML = '<p class="pool-info">校準快照載入失敗：勝率未校準，不補假數字。</p>';
+      return;
+    }
+    var o = snap.overall;
+    sum.textContent = o.sufficient
+      ? "整體 " + fmtGroup(o)
+      : "整體樣本不足 n=" + o.n + "/30（" + o.wins + " 勝 " + o.losses + " 敗），尚無任何層級可給勝率%";
+    var rows = Object.keys(snap.buckets || {}).map(function (label) {
+      return "<div>" + esc(label) + "：" + esc(fmtGroup(snap.buckets[label])) + "</div>";
+    }).join("");
+    var syms = Object.keys(snap.symbols || {}).sort();
+    var symRows = syms.length ? syms.map(function (sym) {
+      var g = snap.symbols[sym];
+      var dirs = g.by_direction ? Object.keys(g.by_direction).map(function (d) {
+        return (d === "long" ? "做多" : "做空") + " n=" + g.by_direction[d].n;
+      }).join(" · ") : "";
+      return "<div><b>" + esc(sym) + "</b>：" + esc(fmtGroup(g)) +
+        (dirs ? "（" + esc(dirs) + "）" : "") + "</div>";
+    }).join("") : "<div>尚無已結算紙上訊號。</div>";
+    var when = snap.generated_at_ms
+      ? new Date(snap.generated_at_ms).toLocaleString("zh-TW", { timeZone: "Asia/Taipei", hour12: false })
+      : "—";
+    body.innerHTML =
+      '<p class="pool-info">來源：封存紙上帳本前向結算（非回測、非真單），評分版本 ' +
+      esc(snap.score_version || "—") + "，快照 " + esc(when) + "（UTC+8）。" +
+      "勝＝淨 R&gt;0（含成本）；任一層滿 30 筆才顯示校準勝率（Laplace 平滑＋95% 區間＋平均淨 R），" +
+      "未滿只顯示 n/30。校準只供參考，不加分、不放寬門檻、不保證獲利。</p>" +
+      '<div class="pool-info"><b>分數區間</b>' + rows + "</div>" +
+      '<div class="pool-info" style="margin-top:8px"><b>每幣</b>' + symRows + "</div>";
+  }
+  function load() {
+    fetch("calibration-snapshot.json?t=" + Date.now(), { cache: "no-store" })
+      .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+      .then(function (j) { snap = j; renderPanel(); })
+      .catch(function () { loadFailed = true; renderPanel(); });
+  }
+  window.DHCalib = { short: short, forItem: forItem, lookup: lookup,
+                     bucketLabel: bucketLabel, _fmtGroup: fmtGroup,
+                     _setSnap: function (j) { snap = j; } };
+  if (document.readyState === "loading")
+    document.addEventListener("DOMContentLoaded", function () { renderPanel(); load(); });
+  else { renderPanel(); load(); }
+})();
