@@ -25,7 +25,7 @@
         "（" + g.wins + " 勝 " + g.losses + " 敗，平均淨 " +
         (g.avg_net_r >= 0 ? "+" : "") + Number(g.avg_net_r).toFixed(3) + "R）";
     }
-    return "樣本不足 n=" + g.n + "/" + (g.min_sample || 30) +
+    return "資料不足 n=" + g.n + "/" + (g.min_sample || 30) +
       "（" + g.wins + " 勝 " + g.losses + " 敗，不給勝率%）";
   }
   function lookup(sym, score) {
@@ -87,7 +87,8 @@
     var o = snap.overall;
     sum.textContent = o.sufficient
       ? "整體 " + fmtGroup(o)
-      : "整體樣本不足 n=" + o.n + "/30（" + o.wins + " 勝 " + o.losses + " 敗），尚無任何層級可給勝率%";
+      : o.n === 0 ? "尚無驗證（n=0），不給勝率%"
+      : "整體資料不足 n=" + o.n + "/30（" + o.wins + " 勝 " + o.losses + " 敗），尚無任何層級可給勝率%";
     var rows = Object.keys(snap.buckets || {}).map(function (label) {
       return "<div>" + esc(label) + "：" + esc(fmtGroup(snap.buckets[label])) + "</div>";
     }).join("");

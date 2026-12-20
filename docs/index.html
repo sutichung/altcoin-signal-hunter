@@ -306,7 +306,7 @@ details.analysis-fold>summary:active{opacity:.7}
 </style>
 </head>
 <body>
-<header class="topbar"><div class="wrap"><div class="logo" aria-hidden="true">C</div><h1>cheng 數據獵手</h1><span class="clock mono" id="twClock" title="台灣時間 UTC+8">UTC+8 --:--:--</span><span class="ver mono">v1220-0855</span></div></header>
+<header class="topbar"><div class="wrap"><div class="logo" aria-hidden="true">C</div><h1>cheng 數據獵手</h1><span class="clock mono" id="twClock" title="台灣時間 UTC+8">UTC+8 --:--:--</span><span class="ver mono">v1220-0900</span></div></header>
 
 <div class="statusbar">
 <div class="wrap status-row">
@@ -777,8 +777,10 @@ function analyze(sym, candlesIn, ticker, cat, tf, feePct, ctx = {}) {
       label: "ADX(14) = " + adx.toFixed(1) + "（" + (adx >= 25 ? "趨勢強度成立" : "趨勢形成中") + "，" + (adxInfo.plusDI >= adxInfo.minusDI ? "+DI 佔優" : "−DI 佔優") + "）"
     });
   trendParts.push({
-    v: st.dir * 4 + (st.flipAge <= 2 ? st.dir * 3 : 0),
-    label: "Supertrend " + (st.dir > 0 ? "多頭" : "空頭") + (st.flipAge <= 2 ? "，最近 " + (st.flipAge + 1) + " 根 K 線內剛翻轉" : "方向")
+    /* 硬規則 B7：剛翻轉不加分（舊版 +3 已移除），且下方衝突閘門
+       強制觀望，等翻轉確認後才給訊號 */
+    v: st.dir * 4,
+    label: "Supertrend " + (st.dir > 0 ? "多頭" : "空頭") + (st.flipAge <= 1 ? "，最近 " + (st.flipAge + 1) + " 根 K 線內剛翻轉（未確認，強制觀望）" : "方向")
   });
   if (streak >= 3)
     trendParts.push({
@@ -1061,6 +1063,17 @@ function analyze(sym, candlesIn, ticker, cat, tf, feePct, ctx = {}) {
     conflicts.push("ADX 僅 " + adx.toFixed(1) + "（<15 無趨勢），分數可能來自盤整噪音");
   if (fakeBreakout)
     conflicts.push(fakeBreakout);
+  if (st.flipAge <= 1)
+    conflicts.push("Supertrend 剛翻轉（" + (st.flipAge + 1) + " 根 K 線內），方向未確認，訊號再好也只列觀望");
+  /* 硬規則 B12：缺資金費率/OI/深度/主動買賣流不用預設值補，
+     標示缺失並降觀察（深檢未跑也算缺失，候選會先深檢再判） */
+  const missingDerivs = [];
+  if (fundingRate == null) missingDerivs.push("資金費率");
+  if (oiChangePct == null) missingDerivs.push("OI");
+  if (bookImbalance == null) missingDerivs.push("訂單簿深度");
+  if (flowImbalance == null) missingDerivs.push("主動買賣流");
+  if (missingDerivs.length)
+    conflicts.push("資料不足 fail-closed：缺" + missingDerivs.join("、") + "，不用預設值補，降觀察不給價位");
   if (inefficientChop)
     conflicts.push("低效盤整（ER " + effRatio.toFixed(2) + " <0.12 且 Choppiness " + chopIdx.toFixed(0) + " >61.8），趨勢效率不足，訊號再好也降觀察");
   if (whale && whale.bookSpreadPct != null && whale.bookSpreadPct >= 0.5)
@@ -1077,6 +1090,17 @@ function analyze(sym, candlesIn, ticker, cat, tf, feePct, ctx = {}) {
     threshold,
     rangePos,
     fakeBreakout,
+    stFlipAge: st.flipAge, missingDerivs,
+    gateResults: {
+      scoreThreshold: Math.abs(score) >= threshold ? "pass" : "fail",
+      fakeBreakout: fakeBreakout ? "fail" : "pass",
+      inefficientChop: inefficientChop ? "fail" : "pass",
+      supertrendFlip: st.flipAge <= 1 ? "fail" : "pass",
+      derivativesData: missingDerivs.length ? "missing:" + missingDerivs.join(",") : "pass",
+      marketRegime: regimeFailures.length ? "fail" : "pass",
+      conflicts: conflicts.length ? "fail" : "pass"
+    },
+    frozen: null,
     effRatio, chopIdx, volZ,
     regime,
     price,
@@ -1218,7 +1242,9 @@ function analyze(sym, candlesIn, ticker, cat, tf, feePct, ctx = {}) {
   }
   const fee = isFinite(feePct) && feePct >= 0 ? feePct : 0.1;
   const spreadPct = ticker && ticker.ask && ticker.bid && price > 0 ? (ticker.ask - ticker.bid) / price * 100 : 0;
-  const costPct = fee * 2 + spreadPct + 0.05;
+  /* 硬規則 B10：來回成本至少計入 0.3%，手續費輸入調低也不能
+     把成本算小來放寬 costR */
+  const costPct = Math.max(fee * 2 + spreadPct + 0.05, 0.30);
   const riskPct = risk / entryMid * 100;
   const costR = costPct / riskPct;
   base.costR = costR;
@@ -1269,6 +1295,17 @@ function analyze(sym, candlesIn, ticker, cat, tf, feePct, ctx = {}) {
     ev.push(base.levNote);
   }
   base.status = dir > 0 ? "long" : "short";
+  /* 硬規則 B9：發出時凍結價格/時間/分數/各 gate 結果，事後只
+     追加結果、不改原訊號 */
+  base.gateResults.costR = costR <= COST_R_MAX ? "pass" : "fail";
+  base.frozen = Object.freeze({
+    price: price, analyzedAt: base.analyzedAt, score: score,
+    threshold: threshold, dir: dir,
+    gateResults: Object.freeze(Object.assign({}, base.gateResults)),
+    entryLow: entryLow, entryHigh: entryHigh, sl: sl,
+    tp1: entryMid + dir * 2 * risk, tp2: entryMid + dir * 3.5 * risk,
+    costR: costR
+  });
   base.entryLow = entryLow;
   base.entryHigh = entryHigh;
   base.sl = sl;
@@ -2612,7 +2649,7 @@ function livePrice(i){
    有效門檻（i.threshold，已含逆勢+15/高波動）再 +10 分遲滯。
    只加閘門：永不把觀察升級、永不放寬門檻。現貨/合約共用同一把鎖，
    避免現貨喊買、合約喊空。鎖只存本頁記憶體，重開頁面重新起算。 */
-var DIR_LOCK_MS=240*60000, DIR_FLIP_BONUS=10;
+var DIR_LOCK_MS=240*60000, DIR_FLIP_BONUS=10, DIR_FLIP_CONFIRM_SCANS=2, DIR_FLIP_PENDING_MS=720*60000;
 function dirName(d){return d>0?"做多":"做空";}
 function applyDirectionLock(i){
   var now=Date.now(), lock=state.dirLocks[i.sym];
@@ -2630,13 +2667,30 @@ function applyDirectionLock(i){
         "等方向鎖到期（"+taipeiTime(lock.lockedUntil)+"）後，反向分數達 ±"+(i.threshold+DIR_FLIP_BONUS)+"（有效門檻 ±"+i.threshold+" 再 +10 分遲滯）才翻向");
     }
     if(Math.abs(i.score)<i.threshold+DIR_FLIP_BONUS){
+      lock.pendingDir=null;lock.pendingCount=0;
       return downgradeForLock(i,lock,"hysteresis_flip_blocked",
         "方向鎖遲滯擋下翻向："+i.sym+" 原鎖定"+dirName(lock.dir)+"已到期，但反向"+dirName(i.dir)+"分數 "+i.score+" 只過有效門檻 ±"+i.threshold+"、未達翻向門檻 ±"+(i.threshold+DIR_FLIP_BONUS)+"（+10 分），剛過線不算翻向確認，降觀察。",
         "反向分數達 ±"+(i.threshold+DIR_FLIP_BONUS)+" 才准翻向（目前 "+i.score+" 分）");
     }
+    /* 硬規則 B7：翻向需連續 2 次掃描一致。同一批現貨/合約
+       （間隔 <8 秒）只算一次；pending 逾 12 小時作廢重數。 */
+    var freshPending=lock.pendingDir===i.dir&&lock.pendingAt&&now-lock.pendingAt<=DIR_FLIP_PENDING_MS;
+    if(freshPending&&now-lock.pendingAt<8000){
+      return downgradeForLock(i,lock,"pending_flip_confirmation",
+        "方向鎖翻向待確認："+i.sym+" 反向"+dirName(i.dir)+"已是第 1 次確認，同一批掃描不重複計數，等下一輪掃描仍同向才准翻（連續 2 次）。",
+        "等下一輪掃描反向仍達 ±"+(i.threshold+DIR_FLIP_BONUS)+" 才翻向（連續 2 次確認）");
+    }
+    lock.pendingDir=i.dir;
+    lock.pendingCount=freshPending?(lock.pendingCount||1)+1:1;
+    lock.pendingAt=now;
+    if(lock.pendingCount<DIR_FLIP_CONFIRM_SCANS){
+      return downgradeForLock(i,lock,"pending_flip_confirmation",
+        "方向鎖翻向待確認（"+lock.pendingCount+"/"+DIR_FLIP_CONFIRM_SCANS+"）："+i.sym+" 原鎖定"+dirName(lock.dir)+"已到期、反向"+dirName(i.dir)+"分數 "+i.score+" 已達翻向門檻，但一次強訊號不翻向，等下一輪掃描仍同向才准翻。",
+        "下一輪掃描反向仍達 ±"+(i.threshold+DIR_FLIP_BONUS)+" 才翻向（連續 2 次確認，目前 1/2）");
+    }
     state.dirLocks[i.sym]={dir:i.dir,lockedUntil:now+DIR_LOCK_MS,score:i.score,at:now};
-    i.dirLock={dir:i.dir,lockedUntil:now+DIR_LOCK_MS,decision:"flip_confirmed"};
-    i.evidence=(i.evidence||[]).concat(["方向鎖翻向確認：原鎖定"+dirName(lock.dir)+"已到期且反向分數 "+i.score+" 達翻向門檻 ±"+(i.threshold+DIR_FLIP_BONUS)+"，准翻"+dirName(i.dir)+"並重新鎖定 4 小時至 "+taipeiTime(now+DIR_LOCK_MS)]);
+    i.dirLock={dir:i.dir,lockedUntil:now+DIR_LOCK_MS,decision:"flip_confirmed_consecutive_scans"};
+    i.evidence=(i.evidence||[]).concat(["方向鎖翻向確認：原鎖定"+dirName(lock.dir)+"已到期、反向分數 "+i.score+" 達翻向門檻 ±"+(i.threshold+DIR_FLIP_BONUS)+" 且連續 2 次掃描一致，准翻"+dirName(i.dir)+"並重新鎖定 4 小時至 "+taipeiTime(now+DIR_LOCK_MS)]);
     return i;
   }
   if(i.trendStart&&locked&&lock.dir!==i.dir){
@@ -2787,6 +2841,10 @@ var FUNNEL_BUCKETS=[
   [/costR/,"costR 過高"],
   [/壓力|支撐/,"支撐壓力空間不足"],
   [/證據衝突/,"證據衝突"],
+  [/假突破|假跌破|突破未確認/,"假突破否決"],
+  [/Supertrend 剛翻轉/,"Supertrend剛翻轉"],
+  [/資料不足 fail-closed/,"缺資料fail-closed"],
+  [/低效盤整/,"低效盤整ER/Chop"],
   [/資料過期|抓取失敗/,"資料 fail-closed"],
   [/舊訊號自動失效|即時價.*失效/,"即時失效"],
   [/現貨只|沒有買點|現貨不做空/,"現貨無買點"],
@@ -3893,8 +3951,8 @@ setTimeout(function(){buildTwUniverse(false).catch(function(){});},9000);
 <script src="us-cfd.js?v=12200825"></script>
 <script src="news.js?v=12200825"></script>
 <script src="quant.js?v=12200830"></script>
-<script src="calibration.js?v=12200850"></script>
-<script src="knowledge.js?v=12200855"></script>
+<script src="calibration.js?v=12200900"></script>
+<script src="knowledge.js?v=12200900"></script>
 <script src="selfheal.js?v=12200835"></script>
 <script>
 /* device-responsive-v1：自動偵測裝置類型，旋轉/視窗縮放即時更新 */
@@ -3912,9 +3970,9 @@ setTimeout(function(){buildTwUniverse(false).catch(function(){});},9000);
 })();
 </script>
 <script>
-/* auto-update v1220-0855：書籤/主畫面不用刪，偵測新版自動刷新 */
+/* auto-update v1220-0900：書籤/主畫面不用刪，偵測新版自動刷新 */
 (function(){
- var APP_VERSION="v1220-0855";
+ var APP_VERSION="v1220-0900";
  function tryUpdate(newV){
   try{
    var prev=JSON.parse(localStorage.getItem("dh_update_try")||"null");
