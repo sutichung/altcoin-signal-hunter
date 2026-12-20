@@ -215,7 +215,7 @@ footer{padding:18px 0 26px;color:var(--muted);font-size:12px;text-align:center}
 .bottomnav{display:none}
 @media(max-width:900px){
 body{padding-bottom:calc(64px + env(safe-area-inset-bottom,0px))}
-.bottomnav{display:grid;grid-template-columns:repeat(6,1fr);position:fixed;left:0;right:0;bottom:0;z-index:40;background:var(--panel);border-top:1px solid var(--line);padding:4px 8px calc(4px + env(safe-area-inset-bottom,0px))}
+.bottomnav{display:grid;grid-template-columns:repeat(7,1fr);position:fixed;left:0;right:0;bottom:0;z-index:40;background:var(--panel);border-top:1px solid var(--line);padding:4px 8px calc(4px + env(safe-area-inset-bottom,0px))}
 .bottomnav button{border:0;background:transparent;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:1px;min-height:52px;border-radius:10px;font-size:12px;font-weight:700;padding:5px 2px}
 .bottomnav button svg{width:21px;height:21px}
 .bottomnav button[aria-current="page"]{color:var(--accent)}
@@ -333,10 +333,19 @@ details.analysis-fold>summary:active{opacity:.7}
 .signal-fork-grid .fork-desc{display:block;margin-top:4px;color:var(--muted);font-size:13px;line-height:1.45}
 .signal-fork-grid .fork-count{display:inline-block;margin-top:8px;font-size:12px;font-weight:800;color:var(--accent)}
 @media(min-width:901px){.signal-fork{bottom:24px}}
+/* traders zone v1220-0955 */
+.tr-ex{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:5px 0;border-bottom:1px dashed var(--line);font-size:13px}
+.tr-exname{font-weight:800;min-width:62px}
+.tr-bar{flex:1;min-width:70px;height:8px;border-radius:99px;background:var(--short);opacity:.85;overflow:hidden;display:inline-block}
+.tr-bar i{display:block;height:100%;background:var(--long);border-radius:99px}
+.tr-val{font-weight:700}.tr-extra{color:var(--muted);font-size:12.5px}.tr-miss{color:var(--muted);font-size:12.5px}
+.tr-concl{font-size:13px;line-height:1.65;margin:8px 0 0}
+.tr-lead{padding:8px 0;border-bottom:1px solid var(--line);font-size:13.5px;line-height:1.7}
+.tr-lead:last-child{border:0}
 </style>
 </head>
 <body>
-<header class="topbar"><div class="wrap"><div class="logo" aria-hidden="true">C</div><h1>cheng 數據獵手</h1><span class="clock mono" id="twClock" title="台灣時間 UTC+8">UTC+8 --:--:--</span><span class="ver mono">v1220-0950</span></div></header>
+<header class="topbar"><div class="wrap"><div class="logo" aria-hidden="true">C</div><h1>cheng 數據獵手</h1><span class="clock mono" id="twClock" title="台灣時間 UTC+8">UTC+8 --:--:--</span><span class="ver mono">v1220-0955</span></div></header>
 
 <div class="statusbar">
 <div class="wrap status-row">
@@ -515,6 +524,22 @@ details.analysis-fold>summary:active{opacity:.7}
 <div class="pager"><button type="button" class="btn" id="quantPagePrev">‹ 上一頁</button><span class="mono" id="quantPageInfo">–</span><button type="button" class="btn" id="quantPageNext">下一頁 ›</button></div>
 </div>
 
+<div id="tradersView" hidden>
+<section class="reco" aria-label="實時頂尖交易員專區">
+<div class="reco-head"><h2>實時頂尖交易員</h2><span class="reco-badge">每家交易所 · 90秒刷新</span></div>
+<div id="tradersMeta"><div class="reco-empty">抓取 Binance／Gate 頂尖持倉、Bitget／OKX／Bybit 多空、OKX 跟單榜、Hyperliquid 頂尖倉位中…</div></div>
+</section>
+<div class="searchrow"><input id="tradersSearchInput" type="search" placeholder="搜尋幣種，如 BTC、SOL" aria-label="搜尋頂尖交易員幣種"></div>
+<div class="filters" role="group" aria-label="頂尖交易員篩選">
+<button type="button" data-trfilter="all" aria-pressed="true">全部</button>
+<button type="button" data-trfilter="long" aria-pressed="false">頂尖偏多</button>
+<button type="button" data-trfilter="short" aria-pressed="false">頂尖偏空</button>
+<button type="button" data-trfilter="diverge" aria-pressed="false">與散戶背離</button>
+</div>
+<div id="tradersCards" class="grid"><div class="loading">抓取各交易所頂尖交易員數據中…</div></div>
+<div id="tradersLead"></div>
+</div>
+
 </main>
 
 
@@ -544,6 +569,10 @@ CFD<span class="count mono" id="navCfdCount">–</span>
 <button type="button" data-tab="quant" aria-current="false">
 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 20 4 10"/><polyline points="10 20 10 4"/><polyline points="16 20 16 13"/><polyline points="22 20 22 7"/></svg>
 量化<span class="count mono" id="navQuantCount">–</span>
+</button>
+<button type="button" data-tab="traders" aria-current="false">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/></svg>
+頂尖<span class="count mono" id="navTradersCount">–</span>
 </button>
 </nav>
 
@@ -3910,9 +3939,10 @@ function showView(v){
   $("usView").hidden=v!=="us";
   $("cfdView").hidden=v!=="cfd";
   $("quantView").hidden=v!=="quant";
+  $("tradersView").hidden=v!=="traders";
   document.querySelectorAll(".bottomnav button").forEach(function(b){
     var t=b.getAttribute("data-tab");
-    b.setAttribute("aria-current",(t==="reco"&&v==="home")||(t==="signals"&&v==="signals")||(t==="tw"&&v==="tw")||(t==="us"&&v==="us")||(t==="cfd"&&v==="cfd")||(t==="quant"&&v==="quant")?"page":"false");
+    b.setAttribute("aria-current",(t==="reco"&&v==="home")||(t==="signals"&&v==="signals")||(t==="tw"&&v==="tw")||(t==="us"&&v==="us")||(t==="cfd"&&v==="cfd")||(t==="quant"&&v==="quant")||(t==="traders"&&v==="traders")?"page":"false");
   });
   window.scrollTo({top:0,behavior:"smooth"});
 }
@@ -3923,8 +3953,9 @@ function setMarketTab(m){
   else if(m==="us"){showView("us");if(window.scanUs)window.scanUs(false);}
   else if(m==="cfd"){showView("cfd");if(window.scanCfd)window.scanCfd(false);}
   else if(m==="quant"){showView("quant");if(window.scanQuant)window.scanQuant(false);}
+  else if(m==="traders"){showView("traders");if(window.scanTraders)window.scanTraders(false);}
   else{
-    if(state.view==="tw"||state.view==="us"||state.view==="cfd"||state.view==="quant")showView("home");
+    if(state.view==="tw"||state.view==="us"||state.view==="cfd"||state.view==="quant"||state.view==="traders")showView("home");
     renderCrypto();
   }
   updateLiveLine();
@@ -3994,7 +4025,7 @@ document.querySelectorAll("[data-signal-fork]").forEach(function(b){
 $("signalForkBackdrop").addEventListener("click",closeSignalFork);
 document.addEventListener("keydown",function(e){if(e.key==="Escape")closeSignalFork();});
 function goTab(tab){
-  if(tab==="tw"||tab==="us"||tab==="cfd"||tab==="quant"){setMarketTab(tab);return;}
+  if(tab==="tw"||tab==="us"||tab==="cfd"||tab==="quant"||tab==="traders"){setMarketTab(tab);return;}
   state.marketTab="all";
   showView(tab==="signals"?"signals":"home");
   renderCrypto();
@@ -4045,6 +4076,7 @@ setTimeout(function(){buildTwUniverse(false).catch(function(){});},9000);
 <script src="us-cfd.js?v=12200825"></script>
 <script src="news.js?v=12200825"></script>
 <script src="quant.js?v=12200830"></script>
+<script src="traders.js?v=12200955"></script>
 <script src="calibration.js?v=12200900"></script>
 <script src="knowledge.js?v=12200900"></script>
 <script src="selfheal.js?v=12200835"></script>
@@ -4064,9 +4096,9 @@ setTimeout(function(){buildTwUniverse(false).catch(function(){});},9000);
 })();
 </script>
 <script>
-/* auto-update v1220-0950：書籤/主畫面不用刪，偵測新版自動刷新 */
+/* auto-update v1220-0955：書籤/主畫面不用刪，偵測新版自動刷新 */
 (function(){
- var APP_VERSION="v1220-0950";
+ var APP_VERSION="v1220-0955";
  function tryUpdate(newV){
   try{
    var prev=JSON.parse(localStorage.getItem("dh_update_try")||"null");
