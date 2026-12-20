@@ -306,7 +306,7 @@ details.analysis-fold>summary:active{opacity:.7}
 </style>
 </head>
 <body>
-<header class="topbar"><div class="wrap"><div class="logo" aria-hidden="true">C</div><h1>cheng 數據獵手</h1><span class="clock mono" id="twClock" title="台灣時間 UTC+8">UTC+8 --:--:--</span><span class="ver mono">v1220-0850</span></div></header>
+<header class="topbar"><div class="wrap"><div class="logo" aria-hidden="true">C</div><h1>cheng 數據獵手</h1><span class="clock mono" id="twClock" title="台灣時間 UTC+8">UTC+8 --:--:--</span><span class="ver mono">v1220-0855</span></div></header>
 
 <div class="statusbar">
 <div class="wrap status-row">
@@ -3297,7 +3297,7 @@ document.addEventListener("toggle",function(ev){
 function analysisFoldHTML(key,inner){
   if(!inner)return "";
   return '<details class="analysis-fold" data-analysis-key="'+esc(key)+'"'+(analysisOpen.has(key)?" open":"")+'>'
-    +'<summary>分析<span class="af-sub">大戶 · 思考引擎（莊家+投顧+新聞查證+勝率校準）· 理由鏈</span><span class="af-chev" aria-hidden="true">⌄</span></summary>'
+    +'<summary>分析<span class="af-sub">大戶 · 思考引擎（莊家+投顧+新聞查證+勝率校準+後台學習）· 理由鏈</span><span class="af-chev" aria-hidden="true">⌄</span></summary>'
     +'<div class="analysis-body">'+inner+'</div></details>';
 }
 /* 思考引擎面板（會員版優點搬到公開版，免帳號）：只用既有分析欄位組
@@ -3363,7 +3363,8 @@ function thinkingHTML(i){
     var twConf=(i.flags&&i.flags.length)?("警示旗標："+i.flags.join("、")):"無警示旗標";
     steps.push(["4 衝突檢查",twConf+((i.counter&&i.counter.length)?"；反方證據 "+i.counter.length+" 項":"；無反方證據")]);
     steps.push(["5 新聞查證與論壇",window.DHNews?DHNews.forMarket("tw",1,i.name||"台股"):"新聞模組載入中，本步不補假。"]);
-    steps.push(["6 結論",i.status==="buy"?("合格買點 "+(i.grade||"")+" 級：買入 "+fmtTw(i.entryLow)+" – "+fmtTw(i.entryHigh)+"，止損 "+fmtTw(i.sl)+"，TP1 "+fmtTw(i.tp1)+"，TP2 "+fmtTw(i.tp2)+"。台股無結算帳本，勝率未校準，不宣稱勝率。")
+    steps.push(["6 後台學習（盤勢·心理·金融）",window.DHKnowledge?DHKnowledge.forItem(i):"學習模組載入中，本步不補假。"]);
+    steps.push(["7 結論",i.status==="buy"?("合格買點 "+(i.grade||"")+" 級：買入 "+fmtTw(i.entryLow)+" – "+fmtTw(i.entryHigh)+"，止損 "+fmtTw(i.sl)+"，TP1 "+fmtTw(i.tp1)+"，TP2 "+fmtTw(i.tp2)+"。台股無結算帳本，勝率未校準，不宣稱勝率。")
       :("只觀察不給買點"+(i.missing&&i.missing.length?"，還缺："+i.missing[0]:"")+"。證據不足不硬湊。")]);
   }else{
     var regimeTxt=i.marketRegime==="long"?"BTC 4H 偏多":i.marketRegime==="short"?"BTC 4H 偏空":"BTC 4H 無法判定（fail-closed）";
@@ -3383,7 +3384,8 @@ function thinkingHTML(i){
     steps.push(["6 華爾街投顧",deskView(i)]);
     steps.push(["7 新聞查證與論壇",window.DHNews?DHNews.forSym(i.sym,i.dir):"新聞模組載入中，本步不補假、不影響原門檻。"]);
     steps.push(["8 勝率校準",window.DHCalib?DHCalib.forItem(i):"校準模組載入中，本步不補假、不宣稱勝率。"]);
-    steps.push(["9 結論",i.status!=="watch"
+    steps.push(["9 後台學習（盤勢·心理·金融）",window.DHKnowledge?DHKnowledge.forItem(i):"學習模組載入中，本步不補假、不影響原門檻。"]);
+    steps.push(["10 結論",i.status!=="watch"
       ?("合格"+(i.status==="long"?(i.market==="spot"?"買點":"做多"):"做空")+" "+(i.grade||"")+" 級：分數 "+i.score+" / ±"+i.threshold+"，進場 "+fmt(i.entryLow)+" – "+fmt(i.entryHigh)+"，止損 "+fmt(i.sl)+"，TP1 "+fmt(i.tp1)+"，TP2 "+fmt(i.tp2)+"。勝率校準見上一步，樣本不足不宣稱勝率。")
       :("只觀察不給價位：分數 "+i.score+" / ±"+i.threshold+(i.missing&&i.missing.length?"，還缺："+i.missing[0]:"")+"。證據不足不硬湊。")]);
   }
@@ -3611,6 +3613,7 @@ function signalText(i){
   lines.push("華爾街投顧："+deskView(i));
   if(window.DHNews)lines.push("新聞查證與論壇："+DHNews.forSym(i.sym,i.dir));
   if(window.DHCalib)lines.push("勝率校準："+DHCalib.forItem(i));
+  if(window.DHKnowledge)lines.push("後台學習（盤勢·心理·金融）："+DHKnowledge.forItem(i));
   lines.push("思考結論："+(i.grade||"")+" 級，分數 "+i.score+" / ±"+i.threshold+"，"+(i.regimeAligned?"順勢":i.counterRegime?"逆勢雙確認":"市場中性")+"，樣本不足不宣稱勝率。");
   if(i.invalidation)lines.push("失效條件："+i.invalidation);
   lines.push("證據夠才出手，不夠就觀察。不保證獲利，非投資建議。");
@@ -3891,6 +3894,7 @@ setTimeout(function(){buildTwUniverse(false).catch(function(){});},9000);
 <script src="news.js?v=12200825"></script>
 <script src="quant.js?v=12200830"></script>
 <script src="calibration.js?v=12200850"></script>
+<script src="knowledge.js?v=12200855"></script>
 <script src="selfheal.js?v=12200835"></script>
 <script>
 /* device-responsive-v1：自動偵測裝置類型，旋轉/視窗縮放即時更新 */
@@ -3908,9 +3912,9 @@ setTimeout(function(){buildTwUniverse(false).catch(function(){});},9000);
 })();
 </script>
 <script>
-/* auto-update v1220-0850：書籤/主畫面不用刪，偵測新版自動刷新 */
+/* auto-update v1220-0855：書籤/主畫面不用刪，偵測新版自動刷新 */
 (function(){
- var APP_VERSION="v1220-0850";
+ var APP_VERSION="v1220-0855";
  function tryUpdate(newV){
   try{
    var prev=JSON.parse(localStorage.getItem("dh_update_try")||"null");
