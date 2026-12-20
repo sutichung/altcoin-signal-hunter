@@ -286,7 +286,7 @@ details.analysis-fold>summary:active{opacity:.7}
 </style>
 </head>
 <body>
-<header class="topbar"><div class="wrap"><div class="logo" aria-hidden="true">C</div><h1>cheng 數據獵手</h1><span class="clock mono" id="twClock" title="台灣時間 UTC+8">UTC+8 --:--:--</span><span class="ver mono">v1220-0030</span></div></header>
+<header class="topbar"><div class="wrap"><div class="logo" aria-hidden="true">C</div><h1>cheng 數據獵手</h1><span class="clock mono" id="twClock" title="台灣時間 UTC+8">UTC+8 --:--:--</span><span class="ver mono">v1220-0816</span></div></header>
 
 <div class="statusbar">
 <div class="wrap status-row">
@@ -972,6 +972,7 @@ function analyze(sym, candlesIn, ticker, cat, tf, feePct, ctx = {}) {
     dir,
     score,
     threshold,
+    rangePos,
     regime,
     price,
     chg24,
@@ -3167,11 +3168,62 @@ document.addEventListener("toggle",function(ev){
 function analysisFoldHTML(key,inner){
   if(!inner)return "";
   return '<details class="analysis-fold" data-analysis-key="'+esc(key)+'"'+(analysisOpen.has(key)?" open":"")+'>'
-    +'<summary>分析<span class="af-sub">大戶 · 思考引擎 · 理由鏈</span><span class="af-chev" aria-hidden="true">⌄</span></summary>'
+    +'<summary>分析<span class="af-sub">大戶 · 思考引擎（莊家劇本+華爾街投顧）· 理由鏈</span><span class="af-chev" aria-hidden="true">⌄</span></summary>'
     +'<div class="analysis-body">'+inner+'</div></details>';
 }
 /* 思考引擎面板（會員版優點搬到公開版，免帳號）：只用既有分析欄位組
    五步思考鏈，不新增分數、不放寬門檻；缺資料誠實標示，不補假。 */
+
+/* 莊家劇本 + 華爾街投顧視角（2026-12-20 使用者要求）：只用既有公開欄位
+   推估階段（吸籌/拉升/出貨/掃止損/逼空）與投顧式情境，不加分、
+   不放寬門檻、不宣稱莊家真實倉位；缺資料誠實標示。 */
+function mmPhase(i){
+  var w=i.whale||{};
+  var pos=i.rangePos;
+  if(pos==null&&i.closes&&i.closes.length>5){var lo=Math.min.apply(null,i.closes),hi=Math.max.apply(null,i.closes);pos=hi>lo?(i.price-lo)/(hi-lo):null;}
+  var flow=(w.takerRatio!=null&&w.takerRatio>0)?(w.takerRatio-1)/(w.takerRatio+1):null;
+  var book=w.bookImbalance!=null?w.bookImbalance:null;
+  var fr=i.fundingRate, oi=i.oiChangePct, chg=i.chg24, vol=i.volRatio;
+  var crowdedLong=fr!=null&&fr>=0.0005, crowdedShort=fr!=null&&fr<=-0.0005;
+  var ev=[],missing=[];
+  if(pos!=null)ev.push("區間位置 "+Math.round(pos*100)+"%");else missing.push("區間位置");
+  if(flow!=null)ev.push("主動流 "+(flow>=0?"+":"")+flow.toFixed(2));else missing.push("主動買賣流");
+  if(book!=null)ev.push("訂單簿 "+(book>=0?"+":"")+book.toFixed(2));
+  if(fr!=null)ev.push("費率 "+(fr*100).toFixed(3)+"%/8h"+(crowdedLong?"（多頭擁擠）":crowdedShort?"（空頭擁擠）":""));
+  if(oi!=null)ev.push("OI 6h "+(oi>=0?"+":"")+oi.toFixed(1)+"%");
+  if(vol!=null)ev.push("量能 "+vol.toFixed(2)+"x");
+  if(i.divergence)ev.push(i.divergence.split("：")[0]);
+  var dist=0,acc=0;
+  if(pos!=null&&pos>=0.8)dist++; if(pos!=null&&pos<=0.2)acc++;
+  if(flow!=null&&flow<-0.1)dist++; if(flow!=null&&flow>0.1)acc++;
+  if(book!=null&&book<-0.1)dist++; if(book!=null&&book>0.1)acc++;
+  if(vol!=null&&vol>=2&&chg!=null&&chg<0)dist++;
+  if(vol!=null&&vol>=2&&chg!=null&&chg>0)acc++;
+  if(i.divergence&&i.dir>0)dist++; if(i.divergence&&i.dir<0)acc++;
+  if(crowdedLong)dist++; if(crowdedShort)acc++;
+  var phase,next,trap;
+  if(crowdedShort&&flow!=null&&flow>0.1){phase="疑似逼空（空頭擁擠被買流推著回補）";next="莊家/大戶若要拉，會先掃上方空頭止損，急漲後看量能是否續航";trap="追空最危險；追多也要防逼空結束後急回落";}
+  else if(crowdedLong&&flow!=null&&flow<-0.1){phase="疑似殺多出貨（多頭擁擠遇賣流）";next="下方多頭止損是流動性池，跌破支撐可能加速清算";trap="追多接刀風險高，等賣流衰竭與止跌確認";}
+  else if(dist>=3&&pos!=null&&pos>=0.75){phase="疑似出貨（近高派發）";next="常見手法是拉高吸引追價後邊拉邊出，或假突破掃上方止損再反手";trap="高位追多容易買在派發區，等回踩守住或假突破確認";}
+  else if(acc>=3&&pos!=null&&pos<=0.25){phase="疑似吸籌/承接（近低收集）";next="常見手法是低位震盪磨掉散戶、假跌破掃下方止損後收回";trap="低位追空容易被假跌破反殺，等站回支撐上方確認";}
+  else if(pos!=null&&pos>=0.6&&chg!=null&&chg>0&&vol!=null&&vol>=1.2&&flow!=null&&flow>0){phase="拉升擴張（主升段特徵）";next="順勢資金進場中，莊家通常讓趨勢自己跑、回踩不破前高再續拉";trap="只等回踩進場，不在急漲當下追價";}
+  else if(pos!=null&&pos<=0.4&&chg!=null&&chg<0&&vol!=null&&vol>=1.2&&flow!=null&&flow<0){phase="砸盤下跌（派發後段/恐慌）";next="可能繼續掃下方止損找流動性，直到賣流與量能衰竭才止跌";trap="逆勢抄底要等止跌結構，不接正在加速的下跌";}
+  else{phase="盤整換手（階段未明）";next="莊家若在場，多半在區間邊緣吸籌或派發，等突破/假突破給方向";trap="區間中間不交易，等邊緣或突破確認";}
+  if(pos!=null&&pos>=0.9)next+="；價格貼近區間高點，上方止損密集，掃止損插針風險高";
+  if(pos!=null&&pos<=0.1)next+="；價格貼近區間低點，下方止損密集，掃止損插針風險高";
+  return phase+"。證據："+(ev.length?ev.join("、"):"不足，不硬判")+"。莊家下一步："+next+"。散戶陷阱："+trap+"。（公開數據推估，非莊家真實倉位"+(missing.length?"；缺 "+missing.join("、"):"")+"，不加分不放寬門檻）";
+}
+function deskView(i){
+  var macro=i.marketRegime==="long"?"宏觀風險偏好偏多（BTC 4H 偏多，risk-on）":i.marketRegime==="short"?"宏觀風險偏好偏空（BTC 4H 偏空，risk-off 防守）":"宏觀方向不明（BTC regime 無法判定，投顧會先降倉等確認）";
+  var crowd=i.fundingRate==null?"倉位擁擠度缺費率資料":Math.abs(i.fundingRate)>=0.001?"倉位極端擁擠，反轉/擠壓風險是主要風險":Math.abs(i.fundingRate)>=0.0005?"倉位偏擁擠，順勢要防擠壓":"倉位未擁擠，趨勢燃料相對乾淨";
+  var base=i.status!=="watch"?("基準情境："+(i.dir>0?"做多":"做空")+"方向成立，進場 "+fmt(i.entryLow)+" – "+fmt(i.entryHigh)+"，失效看止損 "+fmt(i.sl))
+    :("基準情境：證據不足只觀察，等分數達 ±"+i.threshold+" 或衝突解除才進場");
+  var bull="多方情境觸發：放量突破壓力且買流/訂單簿同向確認";
+  var bear="空方情境觸發：跌破支撐且賣流放大、費率擁擠多頭開始清算";
+  var risk="風險預算：單筆風險上限 1%"+(i.counterRegime?"，逆勢單再降倉":"")+(i.costR!=null?"，costR "+i.costR.toFixed(3):"")+"；情境不給機率（未校準，不假裝精確）";
+  return macro+"；"+crowd+"。"+base+"。"+bull+"；"+bear+"。"+risk+"。";
+}
+
 function thinkingHTML(i){
   var steps=[];
   if(i.code){ /* 台股 */
@@ -3197,7 +3249,9 @@ function thinkingHTML(i){
     var conf=(i.conflicts&&i.conflicts.length)?i.conflicts.join("；"):"無重大證據衝突";
     if(i.divergence)conf+="；"+i.divergence;
     steps.push(["4 衝突檢查",conf+((i.counter&&i.counter.length)?"（反方證據 "+i.counter.length+" 項，見下方）":"")]);
-    steps.push(["5 結論",i.status!=="watch"
+    steps.push(["5 莊家劇本",mmPhase(i)]);
+    steps.push(["6 華爾街投顧",deskView(i)]);
+    steps.push(["7 結論",i.status!=="watch"
       ?("合格"+(i.status==="long"?(i.market==="spot"?"買點":"做多"):"做空")+" "+(i.grade||"")+" 級：分數 "+i.score+" / ±"+i.threshold+"，進場 "+fmt(i.entryLow)+" – "+fmt(i.entryHigh)+"，止損 "+fmt(i.sl)+"，TP1 "+fmt(i.tp1)+"，TP2 "+fmt(i.tp2)+"。信心未校準（n=0），不宣稱勝率。")
       :("只觀察不給價位：分數 "+i.score+" / ±"+i.threshold+(i.missing&&i.missing.length?"，還缺："+i.missing[0]:"")+"。證據不足不硬湊。")]);
   }
@@ -3421,6 +3475,8 @@ function signalText(i){
   if(i.dirLock)lines.push("方向鎖："+i.sym+" 方向鎖定"+dirName(i.dir)+"至 "+taipeiTime(i.dirLock.lockedUntil)+"（4 小時內反向訊號降觀察，方向不翻）");
   if(i.whaleLabel)lines.push("大戶推估："+i.whaleLabel+"（指標 "+(i.whaleScore>=0?"+":"")+i.whaleScore+"，公開數據推估非真實倉位）");
   if(i.conflicts&&i.conflicts.length)lines.push("衝突檢查："+i.conflicts.join("；"));
+  lines.push("莊家劇本："+mmPhase(i));
+  lines.push("華爾街投顧："+deskView(i));
   lines.push("思考結論："+(i.grade||"")+" 級，分數 "+i.score+" / ±"+i.threshold+"，"+(i.regimeAligned?"順勢":i.counterRegime?"逆勢雙確認":"市場中性")+"，信心未校準（n=0）不宣稱勝率。");
   if(i.invalidation)lines.push("失效條件："+i.invalidation);
   lines.push("證據夠才出手，不夠就觀察。不保證獲利，非投資建議。");
@@ -3711,9 +3767,9 @@ setTimeout(function(){buildTwUniverse(false).catch(function(){});},9000);
 })();
 </script>
 <script>
-/* auto-update v1220-0030：書籤/主畫面不用刪，偵測新版自動刷新 */
+/* auto-update v1220-0816：書籤/主畫面不用刪，偵測新版自動刷新 */
 (function(){
- var APP_VERSION="v1220-0030";
+ var APP_VERSION="v1220-0816";
  function tryUpdate(newV){
   try{
    var prev=JSON.parse(localStorage.getItem("dh_update_try")||"null");
