@@ -303,10 +303,29 @@ details.analysis-fold[open]>summary .af-chev{transform:rotate(180deg)}
 details.analysis-fold>summary:active{opacity:.7}
 .analysis-body{display:flex;flex-direction:column;gap:10px;padding:0 10px 10px}
 @media(prefers-reduced-motion:reduce){details.analysis-fold>summary .af-chev{transition:none}}
+
+/* signal fork: bottom 訊號 -> 現貨 / 合約 分岔入口 */
+.signal-fork-backdrop{position:fixed;inset:0;z-index:44;background:rgba(0,0,0,.28);backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px)}
+.signal-fork{position:fixed;left:10px;right:10px;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:45;max-width:560px;margin:0 auto;background:var(--panel);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border:1px solid var(--line);border-radius:24px;box-shadow:0 18px 48px rgba(0,0,0,.22);padding:14px}
+.signal-fork[hidden],.signal-fork-backdrop[hidden]{display:none}
+.signal-fork h3{margin:2px 4px 4px;font-size:17px;letter-spacing:-.02em}
+.signal-fork .fork-sub{margin:0 4px 12px;color:var(--muted);font-size:13px}
+.signal-fork-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.signal-fork-grid button{border:1px solid var(--line);background:var(--panel2);color:var(--ink);border-radius:18px;padding:16px 12px;min-height:96px;text-align:left;cursor:pointer}
+.signal-fork-grid button:active{transform:scale(.97)}
+.signal-fork-grid .fork-name{display:block;font-size:20px;font-weight:800;letter-spacing:-.02em}
+.signal-fork-grid .fork-desc{display:block;margin-top:4px;color:var(--muted);font-size:13px;line-height:1.45}
+.signal-fork-grid .fork-count{display:inline-block;margin-top:8px;font-size:12px;font-weight:800;color:var(--accent)}
+.signal-fork .fork-cancel{width:100%;margin-top:10px;border:0;background:transparent;color:var(--muted);font-weight:700;font-size:14px;min-height:44px;cursor:pointer}
+.signal-switch{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:5px;margin-bottom:10px;backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px)}
+.signal-switch button{border:0;background:transparent;color:var(--muted);border-radius:12px;min-height:48px;font-size:16px;font-weight:800;cursor:pointer}
+.signal-switch button[aria-pressed="true"]{background:var(--accent);color:#fff;box-shadow:0 4px 12px rgba(0,113,227,.3)}
+.signal-switch button:active{transform:scale(.97)}
+@media(min-width:901px){.signal-fork{bottom:24px}}
 </style>
 </head>
 <body>
-<header class="topbar"><div class="wrap"><div class="logo" aria-hidden="true">C</div><h1>cheng 數據獵手</h1><span class="clock mono" id="twClock" title="台灣時間 UTC+8">UTC+8 --:--:--</span><span class="ver mono">v1220-0915</span></div></header>
+<header class="topbar"><div class="wrap"><div class="logo" aria-hidden="true">C</div><h1>cheng 數據獵手</h1><span class="clock mono" id="twClock" title="台灣時間 UTC+8">UTC+8 --:--:--</span><span class="ver mono">v1220-0920</span></div></header>
 
 <div class="statusbar">
 <div class="wrap status-row">
@@ -409,8 +428,12 @@ details.analysis-fold>summary:active{opacity:.7}
 
 <div id="signalView" hidden>
 <section class="reco" aria-label="訊號專區">
-<div class="reco-head"><h2>訊號專區</h2><span class="reco-badge" id="signalCount">–</span></div>
+<div class="reco-head"><h2 id="signalTitle">訊號專區</h2><span class="reco-badge" id="signalCount">–</span></div>
 </section>
+<div class="signal-switch" role="group" aria-label="現貨或合約訊號">
+<button type="button" data-signal-market="spot" aria-pressed="false">現貨訊號</button>
+<button type="button" data-signal-market="perp" aria-pressed="false">合約訊號</button>
+</div>
 <div class="searchrow"><input id="searchInput" type="search" placeholder="搜尋幣種，如 PEPE、SOL" aria-label="搜尋幣種"></div>
 <div class="filters" role="group" aria-label="訊號篩選">
 <button type="button" data-filter="all" aria-pressed="true">全部</button>
@@ -527,6 +550,17 @@ CFD<span class="count mono" id="navCfdCount">–</span>
 量化<span class="count mono" id="navQuantCount">–</span>
 </button>
 </nav>
+
+<div class="signal-fork-backdrop" id="signalForkBackdrop" hidden></div>
+<section class="signal-fork" id="signalFork" hidden role="dialog" aria-modal="true" aria-label="選擇現貨或合約訊號">
+<h3>訊號要看哪一種？</h3>
+<p class="fork-sub">現貨只給買點；合約給做多／做空。</p>
+<div class="signal-fork-grid">
+<button type="button" data-signal-fork="spot"><span class="fork-name">現貨</span><span class="fork-desc">只給買點，不做空</span><span class="fork-count" id="forkSpotCount">買點 –</span></button>
+<button type="button" data-signal-fork="perp"><span class="fork-name">合約</span><span class="fork-desc">永續合約，做多／做空</span><span class="fork-count" id="forkPerpCount">多空 –</span></button>
+</div>
+<button type="button" class="fork-cancel" id="signalForkCancel">取消</button>
+</section>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
@@ -2897,7 +2931,8 @@ async function scanMarketBatch(market){
   var now=Date.now();
   if(sc&&sc.doneAt&&now-sc.doneAt<(state.tf==="1H"?10000:20000)){
     state.progress[market]={done:sc.pool.length,total:sc.pool.length,cycle:sc.cycle,scanning:false,poolInfo:sc.poolInfo};
-    renderProgress();return;
+    syncSignalSwitch();
+renderProgress();return;
   }
   if(!sc||sc.cursor>=sc.pool.length){
     var pair=await Promise.all([getMarket(market,true),getTradingViewDiscovery()]);
@@ -3852,6 +3887,7 @@ function showView(v){
 }
 function setMarketTab(m){
   state.marketTab=m;state.page=0;state.featuredKey=null;
+  syncSignalSwitch();
   document.querySelectorAll("[data-market]").forEach(function(b){
     b.setAttribute("aria-selected",b.getAttribute("data-market")===m?"true":"false");
   });
@@ -3907,6 +3943,43 @@ $("twSearchInput").addEventListener("input",function(){state.twSearch=$("twSearc
 $("twPagePrev").addEventListener("click",function(){if(state.twPage>0){state.twPage--;renderTw();}});
 $("twPageNext").addEventListener("click",function(){state.twPage++;renderTw();});
 
+
+/* 訊號分岔入口：底部「訊號」先選現貨/合約，再進對應訊號專區 */
+function syncSignalSwitch(){
+  document.querySelectorAll("[data-signal-market]").forEach(function(b){
+    b.setAttribute("aria-pressed",b.getAttribute("data-signal-market")===state.marketTab?"true":"false");
+  });
+  var t=$("signalTitle");
+  if(t)t.textContent=state.marketTab==="spot"?"現貨訊號":state.marketTab==="perp"?"合約訊號":"訊號專區";
+}
+function closeSignalFork(){
+  $("signalFork").hidden=true;$("signalForkBackdrop").hidden=true;
+}
+function openSignalFork(){
+  $("forkSpotCount").textContent=$("cntSpot").textContent;
+  $("forkPerpCount").textContent=$("cntPerp").textContent;
+  $("signalFork").hidden=false;$("signalForkBackdrop").hidden=false;
+}
+function goSignalMarket(m){
+  closeSignalFork();
+  state.marketTab=m;state.page=0;state.featuredKey=null;
+  document.querySelectorAll("[data-market]").forEach(function(b){
+    b.setAttribute("aria-selected",b.getAttribute("data-market")===m?"true":"false");
+  });
+  syncSignalSwitch();
+  showView("signals");
+  renderCrypto();
+  updateLiveLine();
+}
+document.querySelectorAll("[data-signal-fork]").forEach(function(b){
+  b.addEventListener("click",function(){goSignalMarket(b.getAttribute("data-signal-fork"));});
+});
+document.querySelectorAll("[data-signal-market]").forEach(function(b){
+  b.addEventListener("click",function(){goSignalMarket(b.getAttribute("data-signal-market"));});
+});
+$("signalForkCancel").addEventListener("click",closeSignalFork);
+$("signalForkBackdrop").addEventListener("click",closeSignalFork);
+document.addEventListener("keydown",function(e){if(e.key==="Escape")closeSignalFork();});
 function goTab(tab){
   if(tab==="tw"||tab==="us"||tab==="cfd"||tab==="quant"){setMarketTab(tab);return;}
   if(state.marketTab==="tw"||state.marketTab==="us"||state.marketTab==="cfd"||state.marketTab==="quant"){
@@ -3919,7 +3992,14 @@ function goTab(tab){
   renderCrypto();
 }
 document.querySelectorAll(".bottomnav button").forEach(function(b){
-  b.addEventListener("click",function(){goTab(b.getAttribute("data-tab"));});
+  b.addEventListener("click",function(){
+    if(b.getAttribute("data-tab")==="signals"){
+      if($("signalFork").hidden)openSignalFork();else closeSignalFork();
+      return;
+    }
+    closeSignalFork();
+    goTab(b.getAttribute("data-tab"));
+  });
 });
 document.addEventListener("visibilitychange",function(){
   if(document.hidden){persistBoards();return;} /* 切背景先存快取，掃描不停 */
@@ -3976,9 +4056,9 @@ setTimeout(function(){buildTwUniverse(false).catch(function(){});},9000);
 })();
 </script>
 <script>
-/* auto-update v1220-0915：書籤/主畫面不用刪，偵測新版自動刷新 */
+/* auto-update v1220-0920：書籤/主畫面不用刪，偵測新版自動刷新 */
 (function(){
- var APP_VERSION="v1220-0915";
+ var APP_VERSION="v1220-0920";
  function tryUpdate(newV){
   try{
    var prev=JSON.parse(localStorage.getItem("dh_update_try")||"null");
