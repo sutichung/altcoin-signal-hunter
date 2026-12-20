@@ -286,7 +286,7 @@ details.analysis-fold>summary:active{opacity:.7}
 </style>
 </head>
 <body>
-<header class="topbar"><div class="wrap"><div class="logo" aria-hidden="true">C</div><h1>cheng 數據獵手</h1><span class="clock mono" id="twClock" title="台灣時間 UTC+8">UTC+8 --:--:--</span><span class="ver mono">v1220-0817</span></div></header>
+<header class="topbar"><div class="wrap"><div class="logo" aria-hidden="true">C</div><h1>cheng 數據獵手</h1><span class="clock mono" id="twClock" title="台灣時間 UTC+8">UTC+8 --:--:--</span><span class="ver mono">v1220-0820</span></div></header>
 
 <div class="statusbar">
 <div class="wrap status-row">
@@ -670,6 +670,29 @@ function analyze(sym, candlesIn, ticker, cat, tf, feePct, ctx = {}) {
   const fbHigh = Math.max(...fbBase.map((c) => c.h)), fbLow = Math.min(...fbBase.map((c) => c.l));
   const fakeUp = Math.max(...fbRecent.map((c) => c.h)) > fbHigh * 1.001 && last.c < fbHigh;
   const fakeDown = Math.min(...fbRecent.map((c) => c.l)) < fbLow * 0.999 && last.c > fbLow;
+  /* 趨勢效率/盤整/量能高潮（學自 sutichung/sutichung consensus+market-risk，
+     2026-12-20）：ER=|淨移動|/路徑長，Choppiness>61.8 高度盤整，
+     量能 Z=最後已收盤量對前 20 根的標準差倍數。只用已收盤 K 線；
+     兩極端同時成立＝低效盤整，降觀察（收緊，不加分不放寬）。 */
+  const closedC = candles.slice(0, -1);
+  let effRatio = null, chopIdx = null, volZ = null;
+  if (closedC.length >= 21) {
+    const w = closedC.slice(-21);
+    let path = 0;
+    for (let i = 1; i < w.length; i++) path += Math.abs(w[i].c - w[i-1].c);
+    effRatio = path > 0 ? Math.abs(w[w.length-1].c - w[0].c) / path : 0;
+    const cw = closedC.slice(-14);
+    let trSum = 0;
+    cw.forEach((c, i) => { const pc = closedC[closedC.length-14+i-1]?.c ?? c.o;
+      trSum += Math.max(c.h-c.l, Math.abs(c.h-pc), Math.abs(c.l-pc)); });
+    const crng = Math.max(...cw.map(c=>c.h)) - Math.min(...cw.map(c=>c.l));
+    chopIdx = crng > 0 && trSum > 0 ? 100*Math.log10(trSum/crng)/Math.log10(14) : null;
+    const pv = closedC.slice(-21, -1).map(c=>c.v);
+    const vm = pv.reduce((a,b)=>a+b,0)/pv.length;
+    const vsd = Math.sqrt(pv.reduce((a,b)=>a+(b-vm)**2,0)/pv.length);
+    volZ = vsd > 0 ? ((closedC[closedC.length-1]?.v ?? vm) - vm) / vsd : null;
+  }
+  const inefficientChop = effRatio != null && chopIdx != null && effRatio < 0.12 && chopIdx > 61.8;
   const adxInfo = adxLast(candles, 14), adx = adxInfo.adx;
   const st = supertrendLast(candles, 10, 3);
   let streak = 0, streakDir = 0;
@@ -932,6 +955,10 @@ function analyze(sym, candlesIn, ticker, cat, tf, feePct, ctx = {}) {
         bits.push("主動買賣比 " + whale.takerRatio.toFixed(2) + (whale.takerRatio > 1 ? "（主動買盤佔優）" : whale.takerRatio < 1 ? "（主動賣盤佔優）" : ""));
       if (whale.bookImbalance != null)
         bits.push("訂單簿前 50 檔" + (whale.bookImbalance > 0.05 ? "買牆較厚" : whale.bookImbalance < -0.05 ? "賣牆較厚" : "買賣接近") + "（失衡 " + (whale.bookImbalance >= 0 ? "+" : "") + whale.bookImbalance.toFixed(2) + "，掛單可撤、權重低）");
+      if (whale.weightedObi != null)
+        bits.push("近端加權盤口 " + (whale.weightedObi >= 0 ? "+" : "") + whale.weightedObi.toFixed(2) + (whale.microDevBps != null ? "、微價格偏移 " + (whale.microDevBps >= 0 ? "+" : "") + whale.microDevBps.toFixed(1) + " bps" : "") + (whale.bookSpreadPct != null ? "、盤口價差 " + whale.bookSpreadPct.toFixed(3) + "%" + (whale.bookSpreadPct >= 0.15 ? "（流動性壓力）" : "") : ""));
+      if (whale.depthBands && whale.depthBands[0] != null && whale.depthBands[3] != null && Math.sign(whale.depthBands[0]) !== Math.sign(whale.depthBands[3]) && Math.abs(whale.depthBands[0]) >= 0.2 && Math.abs(whale.depthBands[3]) >= 0.2)
+        bits.push("近端與深層盤口反向（5檔 " + whale.depthBands[0].toFixed(2) + " vs 50檔 " + whale.depthBands[3].toFixed(2) + "），疑似掛單誘導/撤單，快照不作方向依據");
       if (oiPriceLabel)
         bits.push("OI×價格：" + oiPriceLabel);
       const line = whaleLabel + "（大戶指標 " + (whaleScore >= 0 ? "+" : "") + whaleScore + "，推估非莊家真實倉位）：" + bits.join("；") + (whale.missing.length ? "；缺失：" + whale.missing.join("、") : "") + (whaleAdj !== 0 ? "（" + (whaleAdj > 0 ? "+" : "") + whaleAdj + " 分）" : "");
@@ -944,6 +971,12 @@ function analyze(sym, candlesIn, ticker, cat, tf, feePct, ctx = {}) {
     counter.push(divergence + "（" + divAdj + " 分）");
   if (fakeBreakout)
     counter.push(fakeBreakout);
+  if (effRatio != null && chopIdx != null) {
+    const effLine = "趨勢效率 ER " + effRatio.toFixed(2) + "、Choppiness " + chopIdx.toFixed(0) + (inefficientChop ? "：低效盤整，方向多為噪音，降觀察不給價位" : effRatio > 0.3 && chopIdx < 45 ? "：乾淨趨勢" : chopIdx > 61.8 ? "：偏盤整" : "：效率普通");
+    (inefficientChop ? counter : ev).push(effLine);
+  }
+  if (volZ != null && Math.abs(volZ) >= 2)
+    counter.push("量能 Z " + (volZ>=0?"+":"") + volZ.toFixed(1) + "σ" + (volZ >= 2 ? "：異常放量高潮，防假突破/出貨" : "：量能枯竭，突破缺參與度"));
   if (xSpreadPct != null && (ctx.xCount ?? 0) >= 2) {
     if (xSpreadPct > 0.8)
       counter.push("跨所價差 " + xSpreadPct.toFixed(2) + "% 過大（" + ctx.xCount + " 所交叉驗證不一致），fail-closed");
@@ -977,6 +1010,10 @@ function analyze(sym, candlesIn, ticker, cat, tf, feePct, ctx = {}) {
     conflicts.push("ADX 僅 " + adx.toFixed(1) + "（<15 無趨勢），分數可能來自盤整噪音");
   if (fakeBreakout)
     conflicts.push(fakeBreakout);
+  if (inefficientChop)
+    conflicts.push("低效盤整（ER " + effRatio.toFixed(2) + " <0.12 且 Choppiness " + chopIdx.toFixed(0) + " >61.8），趨勢效率不足，訊號再好也降觀察");
+  if (whale && whale.bookSpreadPct != null && whale.bookSpreadPct >= 0.5)
+    conflicts.push("訂單簿買賣價差 " + whale.bookSpreadPct.toFixed(2) + "% ≥0.5%，流動性壓力過高，滑價風險大，降觀察");
   if (whaleScore != null && whaleScore * dir <= -55 && Math.abs(score) < threshold + 12)
     conflicts.push("大戶強勢反向（" + whaleLabel + "，指標 " + whaleScore + "），與訊號方向對作，證據未強到可逆大戶");
   const base = {
@@ -989,6 +1026,7 @@ function analyze(sym, candlesIn, ticker, cat, tf, feePct, ctx = {}) {
     threshold,
     rangePos,
     fakeBreakout,
+    effRatio, chopIdx, volZ,
     regime,
     price,
     chg24,
@@ -1566,6 +1604,7 @@ async function getWhale(sym) {
     okxLsRatio: null,
     takerRatio: null,
     bookImbalance: null,
+    weightedObi: null, microDevBps: null, bookSpreadPct: null, depthBands: null,
     sources: [],
     missing: []
   };
@@ -1631,9 +1670,31 @@ async function getWhale(sym) {
         if (bidN + askN <= 0)
           throw new Error("empty");
         data.bookImbalance = (bidN - askN) / (bidN + askN);
+        /* 微結構（學自 sutichung/sutichung crypto-microstructure）：近端加權 OBI
+           （權重 1/(檔位+1)，近端掛單更可信）、微價格偏移 bps、深度分層
+           5/10/20/50 檔失衡、盤口價差。快照可撤單，只作診斷/收緊閘門。 */
+        const wNotional = (levels) => (levels ?? []).reduce((a, l, i) => a + parseFloat(l[0] ?? "0") * parseFloat(l[1] ?? "0") / (i + 1), 0);
+        const wBid = wNotional(book?.bids), wAsk = wNotional(book?.asks);
+        data.weightedObi = wBid + wAsk > 0 ? (wBid - wAsk) / (wBid + wAsk) : null;
+        const bb = book?.bids?.[0], ba = book?.asks?.[0];
+        if (bb && ba) {
+          const bidPx = parseFloat(bb[0]), askPx = parseFloat(ba[0]);
+          const bidSz = parseFloat(bb[1]), askSz = parseFloat(ba[1]);
+          const mid = (bidPx + askPx) / 2;
+          if (mid > 0 && bidSz + askSz > 0) {
+            const micro = (askPx * bidSz + bidPx * askSz) / (bidSz + askSz);
+            data.microDevBps = (micro - mid) / mid * 10000;
+            data.bookSpreadPct = (askPx - bidPx) / mid * 100;
+          }
+        }
+        data.depthBands = [5, 10, 20, 50].map((lv) => {
+          const b = notional((book?.bids ?? []).slice(0, lv)), a = notional((book?.asks ?? []).slice(0, lv));
+          return b + a > 0 ? (b - a) / (b + a) : null;
+        });
         data.sources.push("OKX 訂單簿");
       } catch {
         data.bookImbalance = null;
+        data.weightedObi = null; data.microDevBps = null; data.bookSpreadPct = null; data.depthBands = null;
         data.missing.push("訂單簿");
       }
     })()
@@ -3159,6 +3220,7 @@ function whalePanelHTML(i){
   if(w.okxLsRatio!=null)rows.push("OKX 多空帳戶比 "+w.okxLsRatio.toFixed(2));
   if(w.takerRatio!=null)rows.push("主動買賣比 "+w.takerRatio.toFixed(2));
   if(w.bookImbalance!=null)rows.push("訂單簿"+(w.bookImbalance>0.05?"買牆較厚":w.bookImbalance<-0.05?"賣牆較厚":"買賣接近")+"（失衡 "+(w.bookImbalance>=0?"+":"")+w.bookImbalance.toFixed(2)+"，掛單可撤）");
+  if(w.weightedObi!=null)rows.push("近端加權盤口 "+(w.weightedObi>=0?"+":"")+w.weightedObi.toFixed(2)+(w.microDevBps!=null?" · 微價格 "+(w.microDevBps>=0?"+":"")+w.microDevBps.toFixed(1)+"bps":"")+(w.bookSpreadPct!=null?" · 價差 "+w.bookSpreadPct.toFixed(3)+"%":""));
   if(i.oiPriceLabel)rows.push("OI×價格："+i.oiPriceLabel);
   if(w.missing&&w.missing.length)rows.push("缺失："+w.missing.join("、")+"（讀不到不補假）");
   var pos=i.whaleScore==null?50:clamp((i.whaleScore+100)/2,0,100);
@@ -3783,9 +3845,9 @@ setTimeout(function(){buildTwUniverse(false).catch(function(){});},9000);
 })();
 </script>
 <script>
-/* auto-update v1220-0817：書籤/主畫面不用刪，偵測新版自動刷新 */
+/* auto-update v1220-0820：書籤/主畫面不用刪，偵測新版自動刷新 */
 (function(){
- var APP_VERSION="v1220-0817";
+ var APP_VERSION="v1220-0820";
  function tryUpdate(newV){
   try{
    var prev=JSON.parse(localStorage.getItem("dh_update_try")||"null");
