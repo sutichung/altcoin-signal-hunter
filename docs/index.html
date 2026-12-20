@@ -2,7 +2,17 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<script>
+/* no-zoom：禁止放大避免誤觸（雙指捏合/雙擊/輸入框聚焦自動放大） */
+(function(){
+ var stop=function(e){e.preventDefault();};
+ ["gesturestart","gesturechange","gestureend"].forEach(function(t){document.addEventListener(t,stop,{passive:false});});
+ document.addEventListener("touchmove",function(e){if(e.touches&&e.touches.length>1)e.preventDefault();},{passive:false});
+ document.addEventListener("dblclick",stop,{passive:false});
+ document.addEventListener("wheel",function(e){if(e.ctrlKey||e.metaKey)e.preventDefault();},{passive:false});
+})();
+</script>
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#10141c">
 <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#05070b">
@@ -21,10 +31,10 @@
 <style>
 :root{--bg:#f4f5f7;--panel:#fff;--panel2:#f7f8fa;--ink:#161a21;--muted:#6b7280;--line:#e3e6eb;--accent:#2563eb;--long:#0a7d4f;--short:#d92d20;--watch:#8a6d00;--long-bg:#e7f4ec;--short-bg:#fdecea;--watch-bg:#fdf3d7;--r:12px}
 @media(prefers-color-scheme:dark){:root{--bg:#0b0e13;--panel:#12161e;--panel2:#171c26;--ink:#edf0f5;--muted:#98a2b3;--line:#232a38;--accent:#5b9dff;--long:#2fce8f;--short:#ff6b5e;--watch:#f2c14e;--long-bg:#0e2a20;--short-bg:#331714;--watch-bg:#2e2610}}
-*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 "Noto Sans TC",-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif;-webkit-tap-highlight-color:transparent}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%;touch-action:pan-x pan-y}
+body{touch-action:pan-x pan-y;margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 "Noto Sans TC",-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif;-webkit-tap-highlight-color:transparent}
 .mono{font-family:"JetBrains Mono",ui-monospace,monospace;font-variant-numeric:tabular-nums}
-button,input{font:inherit;color:inherit}button{cursor:pointer}
+button,input{font:inherit;color:inherit}button{cursor:pointer;touch-action:manipulation}input,select,textarea{font-size:16px}
 .wrap{max-width:1080px;margin:0 auto;padding:0 14px}
 [hidden]{display:none!important}
 /* top bar: slim, no hero/intro */
@@ -296,7 +306,7 @@ details.analysis-fold>summary:active{opacity:.7}
 </style>
 </head>
 <body>
-<header class="topbar"><div class="wrap"><div class="logo" aria-hidden="true">C</div><h1>cheng 數據獵手</h1><span class="clock mono" id="twClock" title="台灣時間 UTC+8">UTC+8 --:--:--</span><span class="ver mono">v1220-0835</span></div></header>
+<header class="topbar"><div class="wrap"><div class="logo" aria-hidden="true">C</div><h1>cheng 數據獵手</h1><span class="clock mono" id="twClock" title="台灣時間 UTC+8">UTC+8 --:--:--</span><span class="ver mono">v1220-0840</span></div></header>
 
 <div class="statusbar">
 <div class="wrap status-row">
@@ -3890,9 +3900,9 @@ setTimeout(function(){buildTwUniverse(false).catch(function(){});},9000);
 })();
 </script>
 <script>
-/* auto-update v1220-0835：書籤/主畫面不用刪，偵測新版自動刷新 */
+/* auto-update v1220-0840：書籤/主畫面不用刪，偵測新版自動刷新 */
 (function(){
- var APP_VERSION="v1220-0835";
+ var APP_VERSION="v1220-0840";
  function tryUpdate(newV){
   try{
    var prev=JSON.parse(localStorage.getItem("dh_update_try")||"null");
