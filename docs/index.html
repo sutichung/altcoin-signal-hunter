@@ -286,7 +286,7 @@ details.analysis-fold>summary:active{opacity:.7}
 </style>
 </head>
 <body>
-<header class="topbar"><div class="wrap"><div class="logo" aria-hidden="true">C</div><h1>cheng 數據獵手</h1><span class="clock mono" id="twClock" title="台灣時間 UTC+8">UTC+8 --:--:--</span><span class="ver mono">v1220-0816</span></div></header>
+<header class="topbar"><div class="wrap"><div class="logo" aria-hidden="true">C</div><h1>cheng 數據獵手</h1><span class="clock mono" id="twClock" title="台灣時間 UTC+8">UTC+8 --:--:--</span><span class="ver mono">v1220-0817</span></div></header>
 
 <div class="statusbar">
 <div class="wrap status-row">
@@ -663,6 +663,13 @@ function analyze(sym, candlesIn, ticker, cat, tf, feePct, ctx = {}) {
   const priorHigh = Math.max(...prior.map((c) => c.h));
   const priorLow = Math.min(...prior.map((c) => c.l));
   const breakout = last.c > priorHigh ? 1 : last.c < priorLow ? -1 : 0;
+  /* 假突破確認（2026-12-20 使用者要求）：訊號再好都要確認不是假突破。
+     近 6 根衝出前 20 根區間外、收盤又收回區間內＝假突破（UT/Spring）；
+     突破但量能 <1.2 倍＝未確認突破。兩者一律降觀察，不論分數。 */
+  const fbRecent = candles.slice(-6), fbBase = candles.slice(-26, -6);
+  const fbHigh = Math.max(...fbBase.map((c) => c.h)), fbLow = Math.min(...fbBase.map((c) => c.l));
+  const fakeUp = Math.max(...fbRecent.map((c) => c.h)) > fbHigh * 1.001 && last.c < fbHigh;
+  const fakeDown = Math.min(...fbRecent.map((c) => c.l)) < fbLow * 0.999 && last.c > fbLow;
   const adxInfo = adxLast(candles, 14), adx = adxInfo.adx;
   const st = supertrendLast(candles, 10, 3);
   let streak = 0, streakDir = 0;
@@ -707,6 +714,10 @@ function analyze(sym, candlesIn, ticker, cat, tf, feePct, ctx = {}) {
   const trendBoost = clamp(trendParts.reduce((a, x) => a + x.v, 0), -18, 18);
   const rawScore = clamp(Math.round(trendScore + rsiScore + macdScore + structScore + volScore + trendBoost), -100, 100);
   const dir = rawScore >= 0 ? 1 : -1;
+  const fakeBreakout = dir > 0 && fakeUp ? "假突破（衝破前高 " + fmt(fbHigh) + " 後收回區間內，UT），降觀察不給價位"
+    : dir < 0 && fakeDown ? "假跌破（跌破前低 " + fmt(fbLow) + " 後收回區間內，Spring），降觀察不給價位"
+    : breakout === dir && volRatio < 1.2 ? "突破未確認：已" + (dir > 0 ? "突破前高" : "跌破前低") + "但量能僅 " + volRatio.toFixed(2) + " 倍（需 ≥1.20 倍），假突破風險未排除，降觀察"
+    : null;
   const rsiArr = rsiSeries(closes, 14);
   let divergence = null;
   let divAdj = 0;
@@ -931,6 +942,8 @@ function analyze(sym, candlesIn, ticker, cat, tf, feePct, ctx = {}) {
   }
   if (divergence)
     counter.push(divergence + "（" + divAdj + " 分）");
+  if (fakeBreakout)
+    counter.push(fakeBreakout);
   if (xSpreadPct != null && (ctx.xCount ?? 0) >= 2) {
     if (xSpreadPct > 0.8)
       counter.push("跨所價差 " + xSpreadPct.toFixed(2) + "% 過大（" + ctx.xCount + " 所交叉驗證不一致），fail-closed");
@@ -962,6 +975,8 @@ function analyze(sym, candlesIn, ticker, cat, tf, feePct, ctx = {}) {
     conflicts.push("EMA 排列與 Supertrend 雙雙逆向，趨勢證據自相矛盾");
   if (adx != null && adx < 15 && Math.abs(score) >= threshold)
     conflicts.push("ADX 僅 " + adx.toFixed(1) + "（<15 無趨勢），分數可能來自盤整噪音");
+  if (fakeBreakout)
+    conflicts.push(fakeBreakout);
   if (whaleScore != null && whaleScore * dir <= -55 && Math.abs(score) < threshold + 12)
     conflicts.push("大戶強勢反向（" + whaleLabel + "，指標 " + whaleScore + "），與訊號方向對作，證據未強到可逆大戶");
   const base = {
@@ -973,6 +988,7 @@ function analyze(sym, candlesIn, ticker, cat, tf, feePct, ctx = {}) {
     score,
     threshold,
     rangePos,
+    fakeBreakout,
     regime,
     price,
     chg24,
@@ -3767,9 +3783,9 @@ setTimeout(function(){buildTwUniverse(false).catch(function(){});},9000);
 })();
 </script>
 <script>
-/* auto-update v1220-0816：書籤/主畫面不用刪，偵測新版自動刷新 */
+/* auto-update v1220-0817：書籤/主畫面不用刪，偵測新版自動刷新 */
 (function(){
- var APP_VERSION="v1220-0816";
+ var APP_VERSION="v1220-0817";
  function tryUpdate(newV){
   try{
    var prev=JSON.parse(localStorage.getItem("dh_update_try")||"null");
