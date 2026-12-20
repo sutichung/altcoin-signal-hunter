@@ -286,7 +286,7 @@ details.analysis-fold>summary:active{opacity:.7}
 </style>
 </head>
 <body>
-<header class="topbar"><div class="wrap"><div class="logo" aria-hidden="true">C</div><h1>cheng 數據獵手</h1><span class="clock mono" id="twClock" title="台灣時間 UTC+8">UTC+8 --:--:--</span><span class="ver mono">v1220-0020</span></div></header>
+<header class="topbar"><div class="wrap"><div class="logo" aria-hidden="true">C</div><h1>cheng 數據獵手</h1><span class="clock mono" id="twClock" title="台灣時間 UTC+8">UTC+8 --:--:--</span><span class="ver mono">v1220-0030</span></div></header>
 
 <div class="statusbar">
 <div class="wrap status-row">
@@ -629,8 +629,10 @@ function analyze(sym, candlesIn, ticker, cat, tf, feePct, ctx = {}) {
   const hist = (macdLine[n - 1] ?? 0) - (signal[n - 1] ?? 0);
   const histPrev = (macdLine[n - 2] ?? 0) - (signal[n - 2] ?? 0);
   const vols = candles.map((c) => c.v);
-  const volAvg = vols.slice(-21, -1).reduce((a, b) => a + b, 0) / 20;
-  const volRatio = volAvg > 0 ? (vols[n - 1] ?? 0) / volAvg : 1;
+  /* 量比只用已收盤 K 線：最後一根是形成中 K 線、量未滿，
+     拿它比 20 期均量會系統性低估（與 Python 引擎一致，2026-12-20 修） */
+  const volAvg = vols.slice(-22, -2).reduce((a, b) => a + b, 0) / 20;
+  const volRatio = volAvg > 0 ? (vols[n - 2] ?? 0) / volAvg : 1;
   const win = candles.slice(-20);
   const swingHigh = Math.max(...win.map((c) => c.h));
   const swingLow = Math.min(...win.map((c) => c.l));
@@ -3709,9 +3711,9 @@ setTimeout(function(){buildTwUniverse(false).catch(function(){});},9000);
 })();
 </script>
 <script>
-/* auto-update v1220-0020：書籤/主畫面不用刪，偵測新版自動刷新 */
+/* auto-update v1220-0030：書籤/主畫面不用刪，偵測新版自動刷新 */
 (function(){
- var APP_VERSION="v1220-0020";
+ var APP_VERSION="v1220-0030";
  function tryUpdate(newV){
   try{
    var prev=JSON.parse(localStorage.getItem("dh_update_try")||"null");
