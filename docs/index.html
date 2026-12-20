@@ -151,6 +151,15 @@ details.settings summary::-webkit-details-marker{display:none}
 .badge.excluded{background:var(--panel2);color:var(--muted)}
 .spark{width:100%;height:76px;display:block;margin:4px 0 2px}
 .featured .spark{height:110px}
+.kchart{position:relative;margin:4px 0 2px}
+.kchart .spark{width:calc(100% - 70px);margin:0;touch-action:pan-y;cursor:crosshair}
+.kaxis{position:absolute;top:0;right:0;width:66px;height:76px;pointer-events:none}
+.featured .kaxis{height:110px}
+.kaxis span{position:absolute;right:0;transform:translateY(-50%);font-size:10.5px;color:var(--muted);white-space:nowrap}
+.kaxis .kcur{color:#fff;font-weight:800;border-radius:5px;padding:1px 5px;font-size:11px}
+.kaxis .kcur.up{background:var(--long)}.kaxis .kcur.down{background:var(--short)}
+.kread{font-size:11px;color:var(--muted);margin:2px 0 5px;min-height:15px}
+.kread b{color:var(--ink)}
 .score-row{display:flex;align-items:center;gap:9px;font-size:12px;color:var(--muted)}
 .score-bar{flex:1;height:6px;border-radius:99px;background:var(--panel2);position:relative;overflow:hidden}
 .score-bar i{position:absolute;top:0;bottom:0;border-radius:99px}
@@ -327,7 +336,7 @@ details.analysis-fold>summary:active{opacity:.7}
 </style>
 </head>
 <body>
-<header class="topbar"><div class="wrap"><div class="logo" aria-hidden="true">C</div><h1>cheng 數據獵手</h1><span class="clock mono" id="twClock" title="台灣時間 UTC+8">UTC+8 --:--:--</span><span class="ver mono">v1220-0945</span></div></header>
+<header class="topbar"><div class="wrap"><div class="logo" aria-hidden="true">C</div><h1>cheng 數據獵手</h1><span class="clock mono" id="twClock" title="台灣時間 UTC+8">UTC+8 --:--:--</span><span class="ver mono">v1220-0950</span></div></header>
 
 <div class="statusbar">
 <div class="wrap status-row">
@@ -3273,21 +3282,39 @@ async function scanTw(force){
 /* K線圖（2026-12-20 使用者要求，取代折線走勢圖）：真實 OHLC 蠟燭，
    綠漲紅跌、影線齊全，最後一根形成中 K 半透明；合格訊號疊進場/止損/TP
    虛線。舊快取/快照沒有 OHLC 時退回收盤折線，不造假蠟燭。 */
+function kAxisHTML(i,hi,lo,cur,y,H){
+  var mid=(hi+lo)/2;
+  var pct=function(v){return Math.max(4,Math.min(96,y(v)/H*100)).toFixed(1);};
+  var up=cur>=mid;
+  var key=(i.market&&i.sym)?' data-price-key="'+i.market+":"+i.sym+'" data-price-val="'+cur+'"':"";
+  return '<div class="kaxis mono" aria-hidden="true">'
+    +'<span style="top:'+pct(hi)+'%">'+fmt(hi)+'</span>'
+    +'<span style="top:'+pct(mid)+'%">'+fmt(mid)+'</span>'
+    +'<span style="top:'+pct(lo)+'%">'+fmt(lo)+'</span>'
+    +'<span class="kcur '+(up?"up":"down")+'" style="top:'+pct(cur)+'%"'+key+'>'+fmt(cur)+'</span></div>';
+}
 function sparkSVG(i){
   var W=360,H=90,PAD=4;
   var ohlc=(i&&i.ohlc||[]).filter(function(c){return c&&c.length===4&&c.every(function(v){return isFinite(v)&&v>0;});});
+  var cur=(typeof livePrice==="function"&&i&&i.sym)?livePrice(i):null;
   if(ohlc.length<2){
     var closes=i&&i.closes;
     if(!closes||closes.length<2)return "";
     var mn=Math.min.apply(null,closes),mx=Math.max.apply(null,closes),rg=(mx-mn)||1;
+    if(!(cur>0))cur=closes[closes.length-1];
+    var yy=function(v){return PAD+(mx-v)/rg*(H-2*PAD);};
     var pts=closes.map(function(c,idx){
       return (idx/(closes.length-1)*W).toFixed(1)+","+(H-PAD-(c-mn)/rg*(H-2*PAD)).toFixed(1);
     }).join(" ");
-    return '<svg class="spark" viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none" role="img" aria-label="收盤走勢（舊快取，背景重掃後顯示K線）"><polyline points="'+pts+'" fill="none" stroke="'+(i.dir>=0?"var(--long)":"var(--short)")+'" stroke-width="2"/></svg>';
+    return '<div class="kchart"><svg class="spark" viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none" role="img" data-closes=\''+JSON.stringify(closes.slice(-48))+'\' aria-label="收盤走勢（舊快取，背景重掃後顯示K線），現價 '+fmt(cur)+'，高 '+fmt(mx)+'，低 '+fmt(mn)+'">'
+      +'<line class="kcross" x1="-10" x2="-10" y1="0" y2="'+H+'" stroke="var(--muted)" stroke-width="1" stroke-dasharray="3 3" opacity="0"/>'
+      +'<polyline points="'+pts+'" fill="none" stroke="'+(i.dir>=0?"var(--long)":"var(--short)")+'" stroke-width="2"/></svg>'
+      +kAxisHTML(i,mx,mn,cur,yy,H)+'</div>'
+      +'<div class="kread mono">現價 <b>'+fmt(cur)+'</b> · 高 '+fmt(mx)+' · 低 '+fmt(mn)+' · 點走勢看價格</div>';
   }
   var bars=ohlc.slice(-48);
-  var min=Infinity,max=-Infinity;
-  bars.forEach(function(c){min=Math.min(min,c[2]);max=Math.max(max,c[1]);});
+  var min=Infinity,max=-Infinity,barHi=-Infinity,barLo=Infinity;
+  bars.forEach(function(c){min=Math.min(min,c[2]);max=Math.max(max,c[1]);barHi=Math.max(barHi,c[1]);barLo=Math.min(barLo,c[2]);});
   var levels=[];
   if(i.status&&i.status!=="watch"){
     if(i.entryLow!=null&&i.entryHigh!=null)levels.push([i.entryLow,"var(--accent)"],[i.entryHigh,"var(--accent)"]);
@@ -3297,11 +3324,13 @@ function sparkSVG(i){
     levels=levels.filter(function(l){return isFinite(l[0])&&l[0]>0;});
     levels.forEach(function(l){min=Math.min(min,l[0]);max=Math.max(max,l[0]);});
   }
+  if(!(cur>0))cur=bars[bars.length-1][3];
+  min=Math.min(min,cur);max=Math.max(max,cur);
   var pad=(max-min)*0.06||max*0.01||1; min-=pad; max+=pad;
   var range=(max-min)||1;
   var y=function(v){return (PAD+(max-v)/range*(H-2*PAD)).toFixed(1);};
   var step=W/bars.length, bw=Math.max(2,step*0.62);
-  var out='<svg class="spark" viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none" role="img" aria-label="K線圖（近'+bars.length+'根，'+esc(state.tf)+'，最後一根形成中）">';
+  var out='<div class="kchart"><svg class="spark" viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none" role="img" data-ohlc=\''+JSON.stringify(bars)+'\' aria-label="K線圖（近'+bars.length+'根，'+esc(state.tf)+'，最後一根形成中），現價 '+fmt(cur)+'，高 '+fmt(barHi)+'，低 '+fmt(barLo)+'">';
   [0.25,0.5,0.75].forEach(function(f){
     var gy=(PAD+f*(H-2*PAD)).toFixed(1);
     out+='<line x1="0" x2="'+W+'" y1="'+gy+'" y2="'+gy+'" stroke="var(--border)" stroke-width="0.6" opacity="0.55"/>';
@@ -3318,8 +3347,41 @@ function sparkSVG(i){
       +'<line x1="'+cx.toFixed(1)+'" x2="'+cx.toFixed(1)+'" y1="'+y(c[1])+'" y2="'+y(c[2])+'" stroke="'+col+'" stroke-width="1.1"/>'
       +'<rect x="'+(cx-bw/2).toFixed(1)+'" y="'+top+'" width="'+bw.toFixed(1)+'" height="'+bh.toFixed(1)+'" rx="0.8" fill="'+col+'"/></g>';
   });
-  return out+'</svg>';
+  out+='<line class="kcross" x1="-10" x2="-10" y1="0" y2="'+H+'" stroke="var(--muted)" stroke-width="1" stroke-dasharray="3 3" opacity="0"/></svg>'
+    +kAxisHTML(i,barHi,barLo,cur,function(v){return +y(v);},H)+'</div>'
+    +'<div class="kread mono">現價 <b>'+fmt(cur)+'</b> · 近'+bars.length+'根高 '+fmt(barHi)+' · 低 '+fmt(barLo)+' · 點K線看開高低收</div>';
+  return out;
 }
+/* 點/滑 K 線看該根價格（開高低收＋漲跌），不影響捲動與訊號 */
+function kScrub(e){
+  var svg=e.target&&e.target.closest?e.target.closest(".kchart svg"):null;
+  if(!svg)return;
+  if(e.pointerType==="touch"&&e.buttons===0&&e.type!=="pointerdown")return;
+  var wrap=svg.parentNode, read=wrap&&wrap.nextElementSibling;
+  if(!read||!read.classList.contains("kread"))return;
+  var rect=svg.getBoundingClientRect(); if(!rect.width)return;
+  var bars=svg._kbars;
+  if(!bars){
+    try{bars=JSON.parse(svg.getAttribute("data-ohlc")||svg.getAttribute("data-closes")||"[]");}catch(err){bars=[];}
+    svg._kbars=bars;
+  }
+  if(!bars.length)return;
+  var idx=Math.floor((e.clientX-rect.left)/rect.width*bars.length);
+  idx=Math.max(0,Math.min(bars.length-1,idx));
+  var cross=svg.querySelector(".kcross");
+  if(cross){var cx=((idx+0.5)/bars.length*360).toFixed(1);cross.setAttribute("x1",cx);cross.setAttribute("x2",cx);cross.setAttribute("opacity","0.9");}
+  var c=bars[idx];
+  if(Array.isArray(c)){
+    var chg=c[0]>0?(c[3]/c[0]-1)*100:0;
+    read.innerHTML="第"+(idx+1)+"根 開 <b>"+fmt(c[0])+"</b> 高 <b>"+fmt(c[1])+"</b> 低 <b>"+fmt(c[2])+"</b> 收 <b>"+fmt(c[3])+"</b> "
+      +'<span class="'+(chg>=0?"up":"down")+'">'+(chg>=0?"+":"")+chg.toFixed(2)+"%</span>"
+      +(idx===bars.length-1?"（形成中）":"");
+  }else{
+    read.innerHTML="第"+(idx+1)+"點 收盤 <b>"+fmt(c)+"</b>";
+  }
+}
+document.addEventListener("pointermove",kScrub,{passive:true});
+document.addEventListener("pointerdown",kScrub,{passive:true});
 function gradeBadge(i){
   if(!i.grade)return "";
   var cls=i.grade==="S++"?"g-SS":i.grade.indexOf("S")===0?"g-S":i.grade==="A"?"g-A":"g-B";
@@ -4002,9 +4064,9 @@ setTimeout(function(){buildTwUniverse(false).catch(function(){});},9000);
 })();
 </script>
 <script>
-/* auto-update v1220-0945：書籤/主畫面不用刪，偵測新版自動刷新 */
+/* auto-update v1220-0950：書籤/主畫面不用刪，偵測新版自動刷新 */
 (function(){
- var APP_VERSION="v1220-0945";
+ var APP_VERSION="v1220-0950";
  function tryUpdate(newV){
   try{
    var prev=JSON.parse(localStorage.getItem("dh_update_try")||"null");
