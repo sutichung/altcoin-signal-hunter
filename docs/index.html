@@ -188,7 +188,7 @@ footer{padding:18px 0 26px;color:var(--muted);font-size:12px;text-align:center}
 .bottomnav{display:none}
 @media(max-width:900px){
 body{padding-bottom:calc(64px + env(safe-area-inset-bottom,0px))}
-.bottomnav{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;left:0;right:0;bottom:0;z-index:40;background:var(--panel);border-top:1px solid var(--line);padding:4px 8px calc(4px + env(safe-area-inset-bottom,0px))}
+.bottomnav{display:grid;grid-template-columns:repeat(6,1fr);position:fixed;left:0;right:0;bottom:0;z-index:40;background:var(--panel);border-top:1px solid var(--line);padding:4px 8px calc(4px + env(safe-area-inset-bottom,0px))}
 .bottomnav button{border:0;background:transparent;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:1px;min-height:52px;border-radius:10px;font-size:12px;font-weight:700;padding:5px 2px}
 .bottomnav button svg{width:21px;height:21px}
 .bottomnav button[aria-current="page"]{color:var(--accent)}
@@ -226,6 +226,16 @@ body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro TC","PingFang TC","Not
 
 /* liquidation map + funding conclusion (compact, collapsed by default) */
 .liq-panel{margin-bottom:10px}
+.news-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:8px 0}
+@media(min-width:760px){.news-grid{grid-template-columns:repeat(4,1fr)}}
+.news-mkt{border:1px solid var(--line);border-radius:14px;padding:8px 10px;background:var(--panel2)}
+.news-list{margin:6px 0;padding-left:18px;display:flex;flex-direction:column;gap:6px;font-size:13.5px;line-height:1.45}
+.news-list a{color:inherit;text-decoration:none}
+.news-list a:active{opacity:.6}
+.news-badge{font-size:11px;font-weight:800;border-radius:980px;padding:1px 7px;white-space:nowrap}
+.news-badge.multi{background:var(--long);color:#fff}
+.news-badge.dual{background:var(--accent);color:#fff}
+.news-badge.single{background:var(--panel);color:var(--muted);border:1px solid var(--line)}
 .liq-panel summary{cursor:pointer;font-weight:800;font-size:14px;padding:2px 0;list-style:none;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .liq-panel summary::-webkit-details-marker{display:none}
 .liq-panel summary .liq-sum{color:var(--accent);font-size:13px}
@@ -286,7 +296,7 @@ details.analysis-fold>summary:active{opacity:.7}
 </style>
 </head>
 <body>
-<header class="topbar"><div class="wrap"><div class="logo" aria-hidden="true">C</div><h1>cheng 數據獵手</h1><span class="clock mono" id="twClock" title="台灣時間 UTC+8">UTC+8 --:--:--</span><span class="ver mono">v1220-0820</span></div></header>
+<header class="topbar"><div class="wrap"><div class="logo" aria-hidden="true">C</div><h1>cheng 數據獵手</h1><span class="clock mono" id="twClock" title="台灣時間 UTC+8">UTC+8 --:--:--</span><span class="ver mono">v1220-0830</span></div></header>
 
 <div class="statusbar">
 <div class="wrap status-row">
@@ -307,6 +317,7 @@ details.analysis-fold>summary:active{opacity:.7}
 <button type="button" role="tab" data-market="tw" aria-selected="false">台股<span class="cnt" id="cntTw">買點 –</span></button>
 <button type="button" role="tab" data-market="us" aria-selected="false">美股<span class="cnt" id="cntUs">買點 –</span></button>
 <button type="button" role="tab" data-market="cfd" aria-selected="false">CFD<span class="cnt" id="cntCfd">多空 –</span></button>
+<button type="button" role="tab" data-market="quant" aria-selected="false">量化<span class="cnt" id="cntQuant">多空 –</span></button>
 </nav>
 
 <div id="cryptoView">
@@ -334,6 +345,11 @@ details.analysis-fold>summary:active{opacity:.7}
 <summary>爆倉地圖 · 資金費率結論 <span class="liq-sum" id="liqSummary">分析中…</span></summary>
 <div class="liq-tools"><label for="liqSym">幣種</label><select id="liqSym" aria-label="爆倉地圖幣種"><option value="BTC">BTC</option><option value="ETH">ETH</option><option value="SOL">SOL</option></select></div>
 <div id="liqBody"><p class="pool-info">抓取 OKX OI、多空比、資金費率與爆倉紀錄分析中…</p></div>
+</details>
+
+<details class="panel liq-panel" id="newsDetails">
+<summary>即時新聞查證 · 論壇情緒 <span class="liq-sum" id="newsSummary">載入中…</span></summary>
+<div id="newsBody"><p class="pool-info">彙整加密/山寨、股票、外匯、台股新聞多源查證與論壇情緒中…</p></div>
 </details>
 
 <section class="reco" id="reco" aria-label="推薦訊號面板">
@@ -449,6 +465,22 @@ details.analysis-fold>summary:active{opacity:.7}
 <div class="pager"><button type="button" class="btn" id="cfdPagePrev">‹ 上一頁</button><span class="mono" id="cfdPageInfo">–</span><button type="button" class="btn" id="cfdPageNext">下一頁 ›</button></div>
 </div>
 
+<div id="quantView" hidden>
+<section class="reco" aria-label="量化交易專區預測">
+<div class="reco-head"><h2>量化交易預測</h2><span class="reco-badge">四模型集成 · 跨資產</span></div>
+<div id="quantMeta"><div class="reco-empty">量化模型計算中：趨勢動量／均值回歸／波動制度／多週期共振…</div></div>
+</section>
+<div class="searchrow"><input id="quantSearchInput" type="search" placeholder="搜尋量化標的，如 BTC、黃金、EURUSD" aria-label="搜尋量化標的"></div>
+<div class="filters" role="group" aria-label="量化篩選">
+<button type="button" data-quantfilter="all" aria-pressed="true">全部</button>
+<button type="button" data-quantfilter="long" aria-pressed="false">做多預測</button>
+<button type="button" data-quantfilter="short" aria-pressed="false">做空預測</button>
+<button type="button" data-quantfilter="watch" aria-pressed="false">觀察</button>
+</div>
+<div id="quantCards" class="grid"><div class="loading">量化模型計算中…</div></div>
+<div class="pager"><button type="button" class="btn" id="quantPagePrev">‹ 上一頁</button><span class="mono" id="quantPageInfo">–</span><button type="button" class="btn" id="quantPageNext">下一頁 ›</button></div>
+</div>
+
 </main>
 
 
@@ -474,6 +506,10 @@ details.analysis-fold>summary:active{opacity:.7}
 <button type="button" data-tab="cfd" aria-current="false">
 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polyline points="3 12 21 12"/><path d="M12 3a15 15 0 0 1 0 18a15 15 0 0 1 0-18"/></svg>
 CFD<span class="count mono" id="navCfdCount">–</span>
+</button>
+<button type="button" data-tab="quant" aria-current="false">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 20 4 10"/><polyline points="10 20 10 4"/><polyline points="16 20 16 13"/><polyline points="22 20 22 7"/></svg>
+量化<span class="count mono" id="navQuantCount">–</span>
 </button>
 </nav>
 
@@ -3246,7 +3282,7 @@ document.addEventListener("toggle",function(ev){
 function analysisFoldHTML(key,inner){
   if(!inner)return "";
   return '<details class="analysis-fold" data-analysis-key="'+esc(key)+'"'+(analysisOpen.has(key)?" open":"")+'>'
-    +'<summary>分析<span class="af-sub">大戶 · 思考引擎（莊家劇本+華爾街投顧）· 理由鏈</span><span class="af-chev" aria-hidden="true">⌄</span></summary>'
+    +'<summary>分析<span class="af-sub">大戶 · 思考引擎（莊家+投顧+新聞查證）· 理由鏈</span><span class="af-chev" aria-hidden="true">⌄</span></summary>'
     +'<div class="analysis-body">'+inner+'</div></details>';
 }
 /* 思考引擎面板（會員版優點搬到公開版，免帳號）：只用既有分析欄位組
@@ -3311,7 +3347,8 @@ function thinkingHTML(i){
     steps.push(["3 基本面",(i.revYoY!=null?"營收年增 "+fmtPct(i.revYoY):"營收年增缺失")+(i.pe!=null?" · 本益比 "+i.pe.toFixed(1):"")+(i.yieldPct!=null?" · 殖利率 "+i.yieldPct.toFixed(2)+"%":"")]);
     var twConf=(i.flags&&i.flags.length)?("警示旗標："+i.flags.join("、")):"無警示旗標";
     steps.push(["4 衝突檢查",twConf+((i.counter&&i.counter.length)?"；反方證據 "+i.counter.length+" 項":"；無反方證據")]);
-    steps.push(["5 結論",i.status==="buy"?("合格買點 "+(i.grade||"")+" 級：買入 "+fmtTw(i.entryLow)+" – "+fmtTw(i.entryHigh)+"，止損 "+fmtTw(i.sl)+"，TP1 "+fmtTw(i.tp1)+"，TP2 "+fmtTw(i.tp2)+"。信心未校準（n=0），不宣稱勝率。")
+    steps.push(["5 新聞查證與論壇",window.DHNews?DHNews.forMarket("tw",1,i.name||"台股"):"新聞模組載入中，本步不補假。"]);
+    steps.push(["6 結論",i.status==="buy"?("合格買點 "+(i.grade||"")+" 級：買入 "+fmtTw(i.entryLow)+" – "+fmtTw(i.entryHigh)+"，止損 "+fmtTw(i.sl)+"，TP1 "+fmtTw(i.tp1)+"，TP2 "+fmtTw(i.tp2)+"。信心未校準（n=0），不宣稱勝率。")
       :("只觀察不給買點"+(i.missing&&i.missing.length?"，還缺："+i.missing[0]:"")+"。證據不足不硬湊。")]);
   }else{
     var regimeTxt=i.marketRegime==="long"?"BTC 4H 偏多":i.marketRegime==="short"?"BTC 4H 偏空":"BTC 4H 無法判定（fail-closed）";
@@ -3329,7 +3366,8 @@ function thinkingHTML(i){
     steps.push(["4 衝突檢查",conf+((i.counter&&i.counter.length)?"（反方證據 "+i.counter.length+" 項，見下方）":"")]);
     steps.push(["5 莊家劇本",mmPhase(i)]);
     steps.push(["6 華爾街投顧",deskView(i)]);
-    steps.push(["7 結論",i.status!=="watch"
+    steps.push(["7 新聞查證與論壇",window.DHNews?DHNews.forSym(i.sym,i.dir):"新聞模組載入中，本步不補假、不影響原門檻。"]);
+    steps.push(["8 結論",i.status!=="watch"
       ?("合格"+(i.status==="long"?(i.market==="spot"?"買點":"做多"):"做空")+" "+(i.grade||"")+" 級：分數 "+i.score+" / ±"+i.threshold+"，進場 "+fmt(i.entryLow)+" – "+fmt(i.entryHigh)+"，止損 "+fmt(i.sl)+"，TP1 "+fmt(i.tp1)+"，TP2 "+fmt(i.tp2)+"。信心未校準（n=0），不宣稱勝率。")
       :("只觀察不給價位：分數 "+i.score+" / ±"+i.threshold+(i.missing&&i.missing.length?"，還缺："+i.missing[0]:"")+"。證據不足不硬湊。")]);
   }
@@ -3555,6 +3593,7 @@ function signalText(i){
   if(i.conflicts&&i.conflicts.length)lines.push("衝突檢查："+i.conflicts.join("；"));
   lines.push("莊家劇本："+mmPhase(i));
   lines.push("華爾街投顧："+deskView(i));
+  if(window.DHNews)lines.push("新聞查證與論壇："+DHNews.forSym(i.sym,i.dir));
   lines.push("思考結論："+(i.grade||"")+" 級，分數 "+i.score+" / ±"+i.threshold+"，"+(i.regimeAligned?"順勢":i.counterRegime?"逆勢雙確認":"市場中性")+"，信心未校準（n=0）不宣稱勝率。");
   if(i.invalidation)lines.push("失效條件："+i.invalidation);
   lines.push("證據夠才出手，不夠就觀察。不保證獲利，非投資建議。");
@@ -3720,9 +3759,10 @@ function showView(v){
   $("twView").hidden=v!=="tw";
   $("usView").hidden=v!=="us";
   $("cfdView").hidden=v!=="cfd";
+  $("quantView").hidden=v!=="quant";
   document.querySelectorAll(".bottomnav button").forEach(function(b){
     var t=b.getAttribute("data-tab");
-    b.setAttribute("aria-current",(t==="reco"&&v==="home")||(t==="signals"&&v==="signals")||(t==="tw"&&v==="tw")||(t==="us"&&v==="us")||(t==="cfd"&&v==="cfd")?"page":"false");
+    b.setAttribute("aria-current",(t==="reco"&&v==="home")||(t==="signals"&&v==="signals")||(t==="tw"&&v==="tw")||(t==="us"&&v==="us")||(t==="cfd"&&v==="cfd")||(t==="quant"&&v==="quant")?"page":"false");
   });
   window.scrollTo({top:0,behavior:"smooth"});
 }
@@ -3734,8 +3774,9 @@ function setMarketTab(m){
   if(m==="tw"){showView("tw");scanTw(false);}
   else if(m==="us"){showView("us");if(window.scanUs)window.scanUs(false);}
   else if(m==="cfd"){showView("cfd");if(window.scanCfd)window.scanCfd(false);}
+  else if(m==="quant"){showView("quant");if(window.scanQuant)window.scanQuant(false);}
   else{
-    if(state.view==="tw"||state.view==="us"||state.view==="cfd")showView("home");
+    if(state.view==="tw"||state.view==="us"||state.view==="cfd"||state.view==="quant")showView("home");
     renderCrypto();
   }
   updateLiveLine();
@@ -3783,8 +3824,8 @@ $("twPagePrev").addEventListener("click",function(){if(state.twPage>0){state.twP
 $("twPageNext").addEventListener("click",function(){state.twPage++;renderTw();});
 
 function goTab(tab){
-  if(tab==="tw"||tab==="us"||tab==="cfd"){setMarketTab(tab);return;}
-  if(state.marketTab==="tw"||state.marketTab==="us"||state.marketTab==="cfd"){
+  if(tab==="tw"||tab==="us"||tab==="cfd"||tab==="quant"){setMarketTab(tab);return;}
+  if(state.marketTab==="tw"||state.marketTab==="us"||state.marketTab==="cfd"||state.marketTab==="quant"){
     state.marketTab="all";
     document.querySelectorAll("[data-market]").forEach(function(b){
       b.setAttribute("aria-selected",b.getAttribute("data-market")==="all"?"true":"false");
@@ -3817,6 +3858,7 @@ $("dndBtn").addEventListener("click",function(){
 renderDnd();
 updateClock();setInterval(updateClock,1000);
 
+document.addEventListener("dh-news",function(){ if(state.boards.spot||state.boards.perp)renderCrypto(); });
 /* ---------- 啟動 ---------- */
 renderProgress();
 restoreBoards(); /* 先秒顯示快取/後台快照，掃描同時背景更新 */
@@ -3825,10 +3867,12 @@ priceLoop();
 setTimeout(function(){buildTwUniverse(false).catch(function(){});},9000);
 
 </script>
-<script src="push-config.js?v=12200020"></script>
-<script src="push.js?v=12200020"></script>
-<script src="liq.js?v=12200020"></script>
-<script src="us-cfd.js?v=12200020"></script>
+<script src="push-config.js?v=12200825"></script>
+<script src="push.js?v=12200825"></script>
+<script src="liq.js?v=12200825"></script>
+<script src="us-cfd.js?v=12200825"></script>
+<script src="news.js?v=12200825"></script>
+<script src="quant.js?v=12200830"></script>
 <script>
 /* device-responsive-v1：自動偵測裝置類型，旋轉/視窗縮放即時更新 */
 (function(){
@@ -3845,9 +3889,9 @@ setTimeout(function(){buildTwUniverse(false).catch(function(){});},9000);
 })();
 </script>
 <script>
-/* auto-update v1220-0820：書籤/主畫面不用刪，偵測新版自動刷新 */
+/* auto-update v1220-0830：書籤/主畫面不用刪，偵測新版自動刷新 */
 (function(){
- var APP_VERSION="v1220-0820";
+ var APP_VERSION="v1220-0830";
  function tryUpdate(newV){
   try{
    var prev=JSON.parse(localStorage.getItem("dh_update_try")||"null");

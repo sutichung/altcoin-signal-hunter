@@ -120,7 +120,9 @@ function cardHtml(o,kind){
     +'<span>'+(o.dir==="watch"?"觀察":o.dir==="long"?"偏多":"偏空")+'</span></div>'
     +lv
     +(meta.length?'<div class="meta">'+meta.map(function(m){return "<span>"+m+"</span>";}).join("")+"</div>":"")
-    +'<details class="analysis-fold"><summary>分析理由</summary><div class="reason"><ul>'+rs+"</ul>"+cs+"</div></details>"
+    +'<details class="analysis-fold"><summary>分析理由 · 新聞查證</summary><div class="reason"><ul>'+rs+"</ul>"+cs
+    +(window.DHNews?'<p class="pool-info">新聞查證與論壇：'+esc2(DHNews.forMarket(kind==="us"?"stocks":"forex",o.dir==="long"?1:o.dir==="short"?-1:0,o.name))+"</p>":"")
+    +"</div></details>"
     +"</article>";
 }
 function render(kind){
