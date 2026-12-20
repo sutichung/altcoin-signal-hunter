@@ -149,7 +149,8 @@ details.settings summary::-webkit-details-marker{display:none}
 .badge.trend.dir-long{background:var(--long-bg);color:var(--long);border-color:transparent}
 .badge.trend.dir-short{background:var(--short-bg);color:var(--short);border-color:transparent}
 .badge.excluded{background:var(--panel2);color:var(--muted)}
-.spark{width:100%;height:40px;display:block}
+.spark{width:100%;height:76px;display:block;margin:4px 0 2px}
+.featured .spark{height:110px}
 .score-row{display:flex;align-items:center;gap:9px;font-size:12px;color:var(--muted)}
 .score-bar{flex:1;height:6px;border-radius:99px;background:var(--panel2);position:relative;overflow:hidden}
 .score-bar i{position:absolute;top:0;bottom:0;border-radius:99px}
@@ -326,7 +327,7 @@ details.analysis-fold>summary:active{opacity:.7}
 </style>
 </head>
 <body>
-<header class="topbar"><div class="wrap"><div class="logo" aria-hidden="true">C</div><h1>cheng 數據獵手</h1><span class="clock mono" id="twClock" title="台灣時間 UTC+8">UTC+8 --:--:--</span><span class="ver mono">v1220-0940</span></div></header>
+<header class="topbar"><div class="wrap"><div class="logo" aria-hidden="true">C</div><h1>cheng 數據獵手</h1><span class="clock mono" id="twClock" title="台灣時間 UTC+8">UTC+8 --:--:--</span><span class="ver mono">v1220-0945</span></div></header>
 
 <div class="statusbar">
 <div class="wrap status-row">
@@ -1148,6 +1149,7 @@ function analyze(sym, candlesIn, ticker, cat, tf, feePct, ctx = {}) {
     costR: null,
     invalidation: null,
     closes: closes.slice(-48),
+    ohlc: candles.slice(-48).map((c) => [c.o, c.h, c.l, c.c]),
     ema12: ema12[n - 1] ?? null,
     ema50: e50 ?? null,
     logRets: (() => { const cc = closes.slice(0, -1).slice(-169); const out = []; for (let i = 1; i < cc.length; i++) if (cc[i - 1] > 0 && cc[i] > 0) out.push(Math.log(cc[i] / cc[i - 1])); return out; })(),
@@ -2584,7 +2586,7 @@ function compactBoard(board){
   return {tf:board.tf,market:board.market,cycle:board.cycle,scannedAt:board.scannedAt,poolInfo:board.poolInfo,
     items:(board.items||[]).map(function(i){var o={};Object.keys(i).forEach(function(k){
       if(k==="logRets"||k==="_prePortfolio")return;
-      o[k]=k==="closes"?(i.closes||[]).slice(-48):i[k];});return o;})};
+      o[k]=(k==="closes"||k==="ohlc")?(i[k]||[]).slice(-48):i[k];});return o;})};
 }
 function idbBoards(mode,value){
   return new Promise(function(resolve){
@@ -3268,13 +3270,55 @@ async function scanTw(force){
 }
 
 /* ---------- 渲染：加密 ---------- */
-function sparkSVG(closes,dir){
-  if(!closes||closes.length<2)return "";
-  var min=Math.min.apply(null,closes),max=Math.max.apply(null,closes),range=(max-min)||1;
-  var pts=closes.map(function(c,idx){
-    return (idx/(closes.length-1)*100).toFixed(1)+","+(36-(c-min)/range*32).toFixed(1);
-  }).join(" ");
-  return '<svg class="spark" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><polyline points="'+pts+'" fill="none" stroke="'+(dir>=0?"var(--long)":"var(--short)")+'" stroke-width="1.8"/></svg>';
+/* K線圖（2026-12-20 使用者要求，取代折線走勢圖）：真實 OHLC 蠟燭，
+   綠漲紅跌、影線齊全，最後一根形成中 K 半透明；合格訊號疊進場/止損/TP
+   虛線。舊快取/快照沒有 OHLC 時退回收盤折線，不造假蠟燭。 */
+function sparkSVG(i){
+  var W=360,H=90,PAD=4;
+  var ohlc=(i&&i.ohlc||[]).filter(function(c){return c&&c.length===4&&c.every(function(v){return isFinite(v)&&v>0;});});
+  if(ohlc.length<2){
+    var closes=i&&i.closes;
+    if(!closes||closes.length<2)return "";
+    var mn=Math.min.apply(null,closes),mx=Math.max.apply(null,closes),rg=(mx-mn)||1;
+    var pts=closes.map(function(c,idx){
+      return (idx/(closes.length-1)*W).toFixed(1)+","+(H-PAD-(c-mn)/rg*(H-2*PAD)).toFixed(1);
+    }).join(" ");
+    return '<svg class="spark" viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none" role="img" aria-label="收盤走勢（舊快取，背景重掃後顯示K線）"><polyline points="'+pts+'" fill="none" stroke="'+(i.dir>=0?"var(--long)":"var(--short)")+'" stroke-width="2"/></svg>';
+  }
+  var bars=ohlc.slice(-48);
+  var min=Infinity,max=-Infinity;
+  bars.forEach(function(c){min=Math.min(min,c[2]);max=Math.max(max,c[1]);});
+  var levels=[];
+  if(i.status&&i.status!=="watch"){
+    if(i.entryLow!=null&&i.entryHigh!=null)levels.push([i.entryLow,"var(--accent)"],[i.entryHigh,"var(--accent)"]);
+    if(i.sl!=null)levels.push([i.sl,"var(--short)"]);
+    if(i.tp1!=null)levels.push([i.tp1,"var(--long)"]);
+    if(i.tp2!=null)levels.push([i.tp2,"var(--long)"]);
+    levels=levels.filter(function(l){return isFinite(l[0])&&l[0]>0;});
+    levels.forEach(function(l){min=Math.min(min,l[0]);max=Math.max(max,l[0]);});
+  }
+  var pad=(max-min)*0.06||max*0.01||1; min-=pad; max+=pad;
+  var range=(max-min)||1;
+  var y=function(v){return (PAD+(max-v)/range*(H-2*PAD)).toFixed(1);};
+  var step=W/bars.length, bw=Math.max(2,step*0.62);
+  var out='<svg class="spark" viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none" role="img" aria-label="K線圖（近'+bars.length+'根，'+esc(state.tf)+'，最後一根形成中）">';
+  [0.25,0.5,0.75].forEach(function(f){
+    var gy=(PAD+f*(H-2*PAD)).toFixed(1);
+    out+='<line x1="0" x2="'+W+'" y1="'+gy+'" y2="'+gy+'" stroke="var(--border)" stroke-width="0.6" opacity="0.55"/>';
+  });
+  levels.forEach(function(l){
+    out+='<line x1="0" x2="'+W+'" y1="'+y(l[0])+'" y2="'+y(l[0])+'" stroke="'+l[1]+'" stroke-width="0.9" stroke-dasharray="5 4" opacity="0.75"/>';
+  });
+  bars.forEach(function(c,idx){
+    var up=c[3]>=c[0], col=up?"var(--long)":"var(--short)";
+    var cx=(idx+0.5)*step, forming=idx===bars.length-1;
+    var top=y(Math.max(c[0],c[3])), bot=y(Math.min(c[0],c[3]));
+    var bh=Math.max(1.2,bot-top);
+    out+='<g opacity="'+(forming?"0.55":"1")+'">'
+      +'<line x1="'+cx.toFixed(1)+'" x2="'+cx.toFixed(1)+'" y1="'+y(c[1])+'" y2="'+y(c[2])+'" stroke="'+col+'" stroke-width="1.1"/>'
+      +'<rect x="'+(cx-bw/2).toFixed(1)+'" y="'+top+'" width="'+bw.toFixed(1)+'" height="'+bh.toFixed(1)+'" rx="0.8" fill="'+col+'"/></g>';
+  });
+  return out+'</svg>';
 }
 function gradeBadge(i){
   if(!i.grade)return "";
@@ -3508,7 +3552,7 @@ function cardHTML(i){
     +'<div class="chg mono '+(i.chg24>=0?"up":"down")+'" data-chg-key="'+i.market+":"+i.sym+'">'+fmtPct(i.chg24)+'（24h）</div></div></div>'
     +'<div class="meta"><span class="mkt '+(i.market==="perp"?"perp":"")+'">'+(i.market==="perp"?"合約永續":"現貨")+'</span>'
     +dirBadge(i)+gradeBadge(i)+regimeBadge(i)+lockBadge(i)+portfolioBadge(i)+whaleBadge(i)+'</div>'
-    +sparkSVG(i.closes,i.dir)
+    +sparkSVG(i)
     +'<div class="score-row"><span>評分</span><div class="score-bar"><span class="zero"></span><i style="'
       +(i.score>=0?"left:50%;width:"+(i.score/2)+"%":"right:50%;width:"+(-i.score/2)+"%")
       +';background:'+(i.score>=0?"var(--long)":"var(--short)")+'"></i></div><b class="mono">'+i.score+'</b></div>'
@@ -3530,7 +3574,7 @@ function featuredHTML(i){
     +dirBadge(i)+gradeBadge(i)+regimeBadge(i)+lockBadge(i)+portfolioBadge(i)+whaleBadge(i)
     +'<span class="entry-state '+(inZone?"in":"out")+'">'+(inZone?"即時價在進場區間":nearZone?"即時價接近進場區間":"即時價離開進場區間，不追價")+'</span>'
     +'<span>評分 <b class="mono">'+i.score+'</b></span></div>'
-    +sparkSVG(i.closes,i.dir)+levelsHTML(i)+judgmentFoldHTML("featured:"+i.market+":"+i.sym,i)
+    +sparkSVG(i)+levelsHTML(i)+judgmentFoldHTML("featured:"+i.market+":"+i.sym,i)
     +(i.invalidation?'<div class="invalidate"><b>失效條件：</b>'+esc(i.invalidation)+'</div>':"")
     +'</div>';
 }
@@ -3958,9 +4002,9 @@ setTimeout(function(){buildTwUniverse(false).catch(function(){});},9000);
 })();
 </script>
 <script>
-/* auto-update v1220-0940：書籤/主畫面不用刪，偵測新版自動刷新 */
+/* auto-update v1220-0945：書籤/主畫面不用刪，偵測新版自動刷新 */
 (function(){
- var APP_VERSION="v1220-0940";
+ var APP_VERSION="v1220-0945";
  function tryUpdate(newV){
   try{
    var prev=JSON.parse(localStorage.getItem("dh_update_try")||"null");
