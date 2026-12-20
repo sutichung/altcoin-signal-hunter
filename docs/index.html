@@ -306,7 +306,7 @@ details.analysis-fold>summary:active{opacity:.7}
 </style>
 </head>
 <body>
-<header class="topbar"><div class="wrap"><div class="logo" aria-hidden="true">C</div><h1>cheng 數據獵手</h1><span class="clock mono" id="twClock" title="台灣時間 UTC+8">UTC+8 --:--:--</span><span class="ver mono">v1220-0900</span></div></header>
+<header class="topbar"><div class="wrap"><div class="logo" aria-hidden="true">C</div><h1>cheng 數據獵手</h1><span class="clock mono" id="twClock" title="台灣時間 UTC+8">UTC+8 --:--:--</span><span class="ver mono">v1220-0915</span></div></header>
 
 <div class="statusbar">
 <div class="wrap status-row">
@@ -1049,6 +1049,11 @@ function analyze(sym, candlesIn, ticker, cat, tf, feePct, ctx = {}) {
     conflicts.push("價格貼近 20 根高點，進場即面對壓力");
   if (dir < 0 && rangePos < 0.03)
     conflicts.push("價格貼近 20 根低點，進場即面對支撐");
+  /* 追價末端否決 extension_chase（2026-12-20 收緊，與後端同門檻）：
+     區間極端側（多 ≥92%／空 ≤8%）且量比 <1.5＝追價，降觀察清價位 */
+  const extensionChase = (dir > 0 && rangePos >= 0.92 || dir < 0 && rangePos <= 0.08) && volRatio < 1.5;
+  if (extensionChase)
+    conflicts.push("追價末端 extension_chase：價格在 20 根區間 " + Math.round(rangePos * 100) + "% 位置且量比 " + volRatio.toFixed(2) + " <1.5，量能未確認不追價，降觀察");
   if (divergence && divAdj <= -8)
     conflicts.push(divergence);
   if (mtfAdj <= -12)
@@ -1096,6 +1101,7 @@ function analyze(sym, candlesIn, ticker, cat, tf, feePct, ctx = {}) {
       fakeBreakout: fakeBreakout ? "fail" : "pass",
       inefficientChop: inefficientChop ? "fail" : "pass",
       supertrendFlip: st.flipAge <= 1 ? "fail" : "pass",
+      extensionChase: extensionChase ? "fail" : "pass",
       derivativesData: missingDerivs.length ? "missing:" + missingDerivs.join(",") : "pass",
       marketRegime: regimeFailures.length ? "fail" : "pass",
       conflicts: conflicts.length ? "fail" : "pass"
@@ -3970,9 +3976,9 @@ setTimeout(function(){buildTwUniverse(false).catch(function(){});},9000);
 })();
 </script>
 <script>
-/* auto-update v1220-0900：書籤/主畫面不用刪，偵測新版自動刷新 */
+/* auto-update v1220-0915：書籤/主畫面不用刪，偵測新版自動刷新 */
 (function(){
- var APP_VERSION="v1220-0900";
+ var APP_VERSION="v1220-0915";
  function tryUpdate(newV){
   try{
    var prev=JSON.parse(localStorage.getItem("dh_update_try")||"null");
