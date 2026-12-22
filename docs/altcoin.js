@@ -18,7 +18,8 @@
       + '<p class="pool-info">' + esc(d.market && d.market.sectorConclusion) + '</p>'
       + '<p class="pool-info">' + esc(d.market && d.market.onchain && d.market.onchain.conclusion) + '</p>'
       + '<p class="pool-info">' + esc(d.market && d.market.eventConclusion) + '</p>'
-      + '<p class="pool-info">' + esc(d.unlockNote) + '</p>';
+      + '<p class="pool-info">' + esc(d.unlockNote) + '</p>'
+      + '<p class="pool-info">' + esc(d.aggNote) + '</p>';
     bad.slice(0, 20).forEach(function (s) {
       var c = coins[s];
       html += '<p class="pool-info"><b>' + esc(s) + '</b> '
