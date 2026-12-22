@@ -334,7 +334,7 @@ details.analysis-fold>summary:active{opacity:.7}
 .signal-fork-grid .fork-desc{display:block;margin-top:4px;color:var(--muted);font-size:13px;line-height:1.45}
 .signal-fork-grid .fork-count{display:inline-block;margin-top:8px;font-size:12px;font-weight:800;color:var(--accent)}
 @media(min-width:901px){.signal-fork{bottom:24px}}
-/* traders zone v1222-2130 */
+/* traders zone v1222-2145 */
 .tr-ex{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:5px 0;border-bottom:1px dashed var(--line);font-size:13px}
 .tr-exname{font-weight:800;min-width:62px}
 .tr-bar{flex:1;min-width:70px;height:8px;border-radius:99px;background:var(--short);opacity:.85;overflow:hidden;display:inline-block}
@@ -346,7 +346,7 @@ details.analysis-fold>summary:active{opacity:.7}
 </style>
 </head>
 <body>
-<header class="topbar"><div class="wrap"><div class="logo" aria-hidden="true">C</div><h1>cheng 數據獵手</h1><span class="clock mono" id="twClock" title="台灣時間 UTC+8">UTC+8 --:--:--</span><span class="ver mono">v1222-2130</span></div></header>
+<header class="topbar"><div class="wrap"><div class="logo" aria-hidden="true">C</div><h1>cheng 數據獵手</h1><span class="clock mono" id="twClock" title="台灣時間 UTC+8">UTC+8 --:--:--</span><span class="ver mono">v1222-2145</span></div></header>
 
 <div class="statusbar">
 <div class="wrap status-row">
@@ -1189,6 +1189,39 @@ function analyze(sym, candlesIn, ticker, cat, tf, feePct, ctx = {}) {
     if (volatileFailures.length)
       conflicts.push("高波動嚴格門檻未過（ATR% " + atrPct.toFixed(2) + "）：" + volatileFailures.join("；") + "，降觀察不給價位");
   }
+  /* 證據衝突門檻（2026-12-22 與後端 reasoning.detect_conflict 對齊）：
+     多空分項證據分開加總，兩邊都 ≥25 且弱/強比 ≥0.60＝嚴重衝突，
+     淨分數不可信，降觀察。只收緊，不改門檻數值。 */
+  const evParts=[trendScore,rsiScore,macdScore,structScore,volScore,trendBoost,
+    dir*mtfAdj,dir*derivAdj,dir*divAdj,dir*xAdj,dir*whaleAdj];
+  const longPts=evParts.filter(function(v){return v>0;}).reduce(function(a,v){return a+v;},0);
+  const shortPts=-evParts.filter(function(v){return v<0;}).reduce(function(a,v){return a+v;},0);
+  const conflictRatio=Math.max(longPts,shortPts)>0?Math.min(longPts,shortPts)/Math.max(longPts,shortPts):0;
+  const evidenceConflict=longPts>=25&&shortPts>=25&&conflictRatio>=0.60;
+  if(evidenceConflict)
+    conflicts.push("證據衝突門檻：多方證據 +"+longPts.toFixed(0)+" 與空方證據 -"+shortPts.toFixed(0)+" 同時強（比值 "+conflictRatio.toFixed(2)+" ≥0.60，與後端同門檻），淨分數不可信，降觀察不出合格");
+  /* 莊家邏輯硬否決（2026-12-22 與後端 trader_logic adverse 對齊）：
+     疑似出貨/殺多出貨不得做多合格；疑似吸籌/逼空不得做空合格。
+     mmPhase 以前只是診斷顯示，現在進閘門。公開數據推估，非真實倉位。 */
+  const mmFlow=flowImbalance, mmBook=bookImbalance;
+  const mmCrowdedLong=fundingRate!=null&&fundingRate>=0.0005;
+  const mmCrowdedShort=fundingRate!=null&&fundingRate<=-0.0005;
+  let mmDist=0,mmAcc=0;
+  if(rangePos>=0.8)mmDist++; if(rangePos<=0.2)mmAcc++;
+  if(mmFlow!=null&&mmFlow<-0.1)mmDist++; if(mmFlow!=null&&mmFlow>0.1)mmAcc++;
+  if(mmBook!=null&&mmBook<-0.1)mmDist++; if(mmBook!=null&&mmBook>0.1)mmAcc++;
+  if(volRatio>=2&&chg24!=null&&chg24<0)mmDist++;
+  if(volRatio>=2&&chg24!=null&&chg24>0)mmAcc++;
+  if(divergence&&dir>0)mmDist++; if(divergence&&dir<0)mmAcc++;
+  if(mmCrowdedLong)mmDist++; if(mmCrowdedShort)mmAcc++;
+  const mmPhaseCode=(mmCrowdedShort&&mmFlow!=null&&mmFlow>0.1)?"suspected_short_squeeze"
+    :(mmCrowdedLong&&mmFlow!=null&&mmFlow<-0.1)?"suspected_long_squeeze_distribution"
+    :(mmDist>=3&&rangePos>=0.75)?"suspected_distribution"
+    :(mmAcc>=3&&rangePos<=0.25)?"suspected_accumulation":"other";
+  if(dir>0&&(mmPhaseCode==="suspected_distribution"||mmPhaseCode==="suspected_long_squeeze_distribution"))
+    conflicts.push("莊家邏輯硬否決："+(mmPhaseCode==="suspected_distribution"?"疑似出貨（近高派發，出貨票 "+mmDist+"）":"疑似殺多出貨（多頭擁擠遇賣流）")+"，不得出做多合格（與後端一致），降觀察不追多");
+  if(dir<0&&(mmPhaseCode==="suspected_accumulation"||mmPhaseCode==="suspected_short_squeeze"))
+    conflicts.push("莊家邏輯硬否決："+(mmPhaseCode==="suspected_accumulation"?"疑似吸籌/承接（近低收集，吸籌票 "+mmAcc+"）":"疑似逼空（空頭擁擠遇買流）")+"，不得出做空合格（與後端一致），降觀察不追空");
   if (whaleScore != null && whaleScore * dir <= -55 && Math.abs(score) < threshold + 12)
     conflicts.push("大戶強勢反向（" + whaleLabel + "，指標 " + whaleScore + "），與訊號方向對作，證據未強到可逆大戶");
   const base = {
@@ -1211,7 +1244,9 @@ function analyze(sym, candlesIn, ticker, cat, tf, feePct, ctx = {}) {
       volatileStrict: volatileFailures.length ? "fail" : "pass",
       derivativesData: missingDerivs.length ? "missing:" + missingDerivs.join(",") : "pass",
       marketRegime: regimeFailures.length ? "fail" : "pass",
-      conflicts: conflicts.length ? "fail" : "pass"
+      conflicts: conflicts.length ? "fail" : "pass",
+      evidenceConflict: evidenceConflict ? "fail" : "pass",
+      traderLogic: (dir>0&&(mmPhaseCode==="suspected_distribution"||mmPhaseCode==="suspected_long_squeeze_distribution"))||(dir<0&&(mmPhaseCode==="suspected_accumulation"||mmPhaseCode==="suspected_short_squeeze")) ? "fail" : "pass"
     },
     frozen: null,
     effRatio, chopIdx, volZ,
@@ -1269,6 +1304,7 @@ function analyze(sym, candlesIn, ticker, cat, tf, feePct, ctx = {}) {
     levNote: null,
     whaleScore,
     whaleLabel,
+    mmPhaseCode, mmDist, mmAcc, longPts: Math.round(longPts), shortPts: Math.round(shortPts), conflictRatio: Math.round(conflictRatio*100)/100,
     whaleAdj,
     whale,
     oiPriceLabel
@@ -2966,18 +3002,61 @@ function applyBackendMismatchGuardItems(items,backendItems,backendScannedAt,now)
   return changed;
 }
 function applyBackendGuardToBoard(market){
-  if(market!=="perp")return 0;
-  var board=state.boards.perp;
+  var board=state.boards[market];
   if(!board||!Array.isArray(board.items))return 0;
   var changed=applyBackendMismatchGuardItems(board.items,backendGuard.items,backendGuard.scannedAt,Date.now());
   if(changed)board.items=sortItems(board.items);
   return changed;
 }
+/* ---------- 山寨脈絡跨面板一致性防線（2026-12-22） ----------
+   山寨脈絡判「降級」的幣不得同時顯示合格做多（現貨買點/合約做多）。
+   快照逾 3 小時視為過期：不拿舊脈絡降級、也不拿來背書，面板標過期。
+   只降級清價位，永不升級、永不放寬門檻。 */
+var altcoinGuard={coins:null,generatedAt:0};
+function setAltcoinGuardSnapshot(d){
+  if(!d||!d.coins||!(d.generatedAt>0))return false;
+  altcoinGuard.coins=d.coins;altcoinGuard.generatedAt=d.generatedAt;return true;
+}
+function applyAltcoinGuardItems(items,coins,generatedAt,now){
+  now=now||Date.now();
+  if(!Array.isArray(items)||!coins)return 0;
+  if(!generatedAt||now-generatedAt>180*60000||generatedAt>now+60000)return 0;
+  var changed=0;
+  items.forEach(function(i){
+    if(!i||i.status!=="long")return;
+    var c=coins[i.sym];
+    if(!c||c.level!=="downgrade")return;
+    var reason="山寨脈絡降級否決做多合格："+(c.conclusion||"山寨脈絡判降級")+"（"+((c.reasons||[]).slice(0,3).join("；"))+"）。跨面板一致性：脈絡判不做、主訊號不得同時合格做多，降觀察清價位。";
+    i.status="watch";i.grade=null;i.trendStart=false;
+    i.entryLow=i.entryHigh=i.sl=i.tp1=i.tp2=null;i.invalidation=null;
+    i.maxLev=null;i.liqPrice=null;i.liqDistPct=null;i.levNote=null;
+    i.watchReason=reason;
+    i.missing=["等山寨脈絡降級解除（背離/深度/擁擠改善）且重掃合格"];
+    i.counter=(i.counter||[]).concat([reason]);
+    i.altcoinGuard={decision:"altcoin_downgrade",level:c.level,generatedAt:generatedAt};
+    changed++;
+  });
+  return changed;
+}
+function applyAltcoinGuardToBoard(market){
+  var board=state.boards[market];
+  if(!board||!Array.isArray(board.items))return 0;
+  var changed=applyAltcoinGuardItems(board.items,altcoinGuard.coins,altcoinGuard.generatedAt,Date.now());
+  if(changed)board.items=sortItems(board.items);
+  return changed;
+}
+async function refreshAltcoinGuard(){
+  try{
+    var r=await fetch("altcoin-context.json?t="+Date.now(),{cache:"no-store"});
+    if(!r.ok)return;
+    if(setAltcoinGuardSnapshot(await r.json())&&(applyAltcoinGuardToBoard("perp")+applyAltcoinGuardToBoard("spot"))){renderCrypto();persistBoards();}
+  }catch(e){}
+}
 async function refreshBackendGuard(){
   try{
     var r=await fetch("scan-snapshot.json?t="+Date.now(),{cache:"no-store"});
     if(!r.ok)return;
-    if(setBackendGuardSnapshot(await r.json())&&applyBackendGuardToBoard("perp")){renderCrypto();persistBoards();}
+    if(setBackendGuardSnapshot(await r.json())&&(applyBackendGuardToBoard("perp")+applyBackendGuardToBoard("spot"))){renderCrypto();persistBoards();}
   }catch(e){}
 }
 function marketLabel(m){return m==="perp"?"合約":"現貨";}
@@ -3241,6 +3320,7 @@ function mergeBoard(market,settled){
   board.items=sortItems(Object.keys(bySym).map(function(k){return bySym[k];}));
   applyPortfolioGates(market);
   applyBackendGuardToBoard(market);
+  applyAltcoinGuardToBoard(market);
   persistBoards();
 }
 
@@ -3293,7 +3373,8 @@ renderProgress();return;
       });
     }));
     if(gen!==state.gen||state.paused)return;
-    if(market==="perp")applyBackendMismatchGuardItems(settled,backendGuard.items,backendGuard.scannedAt,Date.now()); /* 不一致防線先於方向鎖，假合格不上鎖 */
+    applyBackendMismatchGuardItems(settled,backendGuard.items,backendGuard.scannedAt,Date.now()); /* 不一致防線先於方向鎖，假合格不上鎖；現貨買點同受後台合約判定約束，較嚴者為準 */
+    applyAltcoinGuardItems(settled,altcoinGuard.coins,altcoinGuard.generatedAt,Date.now()); /* 山寨脈絡降級先於方向鎖，不上鎖不推播 */
     settled.forEach(applyDirectionLock); /* 方向鎖閘門：合格才上鎖/續鎖，反向降觀察 */
     sc.results.push.apply(sc.results,settled);
     sc.cursor+=group.length;
@@ -3309,6 +3390,7 @@ renderProgress();return;
     state.boards[market]={tf:state.tf,market:market,cycle:sc.cycle,scannedAt:Date.now(),poolInfo:sc.poolInfo,items:results};
     applyPortfolioGates(market); /* 整輪完成以完整幣池重套組合閘門，結果為準 */
     applyBackendGuardToBoard(market); /* 不一致防線在通知前套用，假合格不推播 */
+    applyAltcoinGuardToBoard(market); /* 山寨脈絡降級在通知前套用，跨面板一致 */
     sc.doneAt=Date.now();sc.results=[];persistBoards();
     checkNewQualified(market,results);
     renderCrypto();
@@ -3915,6 +3997,7 @@ function thinkingHTML(i){
     steps.push(["11 結論",i.status!=="watch"
       ?("合格"+(i.status==="long"?(i.market==="spot"?"買點":"做多"):"做空")+" "+(i.grade||"")+" 級：分數 "+i.score+" / ±"+i.threshold+"，進場 "+fmt(i.entryLow)+" – "+fmt(i.entryHigh)+"，止損 "+fmt(i.sl)+"，TP1 "+fmt(i.tp1)+"，TP2 "+fmt(i.tp2)+"。勝率校準見上一步，樣本不足不宣稱勝率。")
       :("只觀察不給價位：分數 "+i.score+" / ±"+i.threshold+(i.missing&&i.missing.length?"，還缺："+i.missing[0]:"")+"。證據不足不硬湊。")]);
+    steps.push(["分數定義","網站分數（即時價重算、門檻 ±55/65/70 依狀態）與後台分數（4H 已收盤、門檻 ±35/高波動 ±55）定義不同、不可直接比大小；合格判定以較嚴者為準，任一邊判觀察/反向即降觀察（ONDO 假合格防線）。分數不是勝率。"]);
   }
   return '<div class="thinking"><h4>思考引擎</h4><div class="think-steps">'
     +steps.map(function(st,idx){return '<div class="think-step'+(idx===steps.length-1?" conclusion":"")+'"><b>'+esc(st[0])+'</b>'+esc(st[1])+'</div>';}).join("")
@@ -4380,25 +4463,27 @@ document.addEventListener("dh-news",function(){ if(state.boards.spot||state.boar
 /* ---------- 啟動 ---------- */
 renderProgress();
 restoreBoards(); /* 先秒顯示快取/後台快照，掃描同時背景更新 */
+refreshAltcoinGuard();
 setInterval(refreshBackendGuard,5*60*1000); /* 後台快照重抓，不一致防線保持新鮮 */
+setInterval(refreshAltcoinGuard,5*60*1000); /* 山寨脈絡重抓，跨面板防線保持新鮮 */
 cryptoLoop();
 priceLoop();
 setTimeout(function(){buildTwUniverse(false).catch(function(){});},9000);
 
 </script>
-<script src="push-config.js?v=12222130"></script>
-<script src="push.js?v=12222130"></script>
-<script src="liq.js?v=12222130"></script>
-<script src="us-cfd.js?v=12222130"></script>
-<script src="news.js?v=12222130"></script>
-<script src="altcoin.js?v=12222130"></script>
-<script src="quant.js?v=12222130"></script>
-<script src="traders.js?v=12222130"></script>
-<script src="calibration.js?v=12222130"></script>
-<script src="knowledge.js?v=12222130"></script>
+<script src="push-config.js?v=12222145"></script>
+<script src="push.js?v=12222145"></script>
+<script src="liq.js?v=12222145"></script>
+<script src="us-cfd.js?v=12222145"></script>
+<script src="news.js?v=12222145"></script>
+<script src="altcoin.js?v=12222145"></script>
+<script src="quant.js?v=12222145"></script>
+<script src="traders.js?v=12222145"></script>
+<script src="calibration.js?v=12222145"></script>
+<script src="knowledge.js?v=12222145"></script>
 <script src="agents.js?v=12221930"></script>
-<script src="positions.js?v=12222130"></script>
-<script src="selfheal.js?v=12222130"></script>
+<script src="positions.js?v=12222145"></script>
+<script src="selfheal.js?v=12222145"></script>
 <script>
 /* device-responsive-v1：自動偵測裝置類型，旋轉/視窗縮放即時更新 */
 (function(){
@@ -4415,9 +4500,9 @@ setTimeout(function(){buildTwUniverse(false).catch(function(){});},9000);
 })();
 </script>
 <script>
-/* auto-update v1222-2130：書籤/主畫面不用刪，偵測新版自動刷新 */
+/* auto-update v1222-2145：書籤/主畫面不用刪，偵測新版自動刷新 */
 (function(){
- var APP_VERSION="v1222-2130";
+ var APP_VERSION="v1222-2145";
  function tryUpdate(newV){
   try{
    var prev=JSON.parse(localStorage.getItem("dh_update_try")||"null");

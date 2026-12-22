@@ -12,9 +12,11 @@
     var bad = Object.keys(coins).filter(function (s) { return coins[s].level === "downgrade" || coins[s].level === "warning"; })
       .sort(function (a, b) { return (coins[b].level === "downgrade") - (coins[a].level === "downgrade"); });
     var ageMin = Math.max(0, Math.round((Date.now() - d.generatedAt) / 60000));
+    var stale = ageMin > 180;
     var html = '<details class="panel liq-panel" id="altcoinDetails">'
       + '<summary>山寨脈絡 · 背離/板塊/深度/事件 <span class="liq-sum">'
-      + bad.length + ' 幣警告 · ' + ageMin + ' 分鐘前</span></summary><div>'
+      + bad.length + ' 幣警告 · ' + ageMin + ' 分鐘前' + (stale ? ' · ⚠已過期' : '') + '</span></summary><div>'
+      + (stale ? '<p class="pool-info">⚠ 山寨脈絡快照已逾 3 小時過期：以下結論降級為背景參考，不用舊脈絡否決或背書訊號，等每小時排程更新。</p>' : '')
       + '<p class="pool-info">' + esc(d.market && d.market.sectorConclusion) + '</p>'
       + '<p class="pool-info">' + esc(d.market && d.market.onchain && d.market.onchain.conclusion) + '</p>'
       + '<p class="pool-info">' + esc(d.market && d.market.eventConclusion) + '</p>'

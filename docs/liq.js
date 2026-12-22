@@ -174,7 +174,7 @@
       chg24: price > 0 && open24 > 0 ? (price / open24 - 1) * 100 : null,
       recentLongLiqUsd: recentLong, recentShortLiqUsd: recentShort
     });
-    if (result) cache[sym] = { at: Date.now(), result: result };
+    if (result) { result.at = Date.now(); cache[sym] = { at: result.at, result: result }; }
     return result;
   }
 

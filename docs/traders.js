@@ -169,6 +169,7 @@ function render(){
   " 幣 · 背離 "+div.length+" 幣</div>"+
   "Binance／Gate 頂尖持倉、Bitget／OKX／Bybit 全體對照、OKX 跟單榜、Hyperliquid 頂尖地址即時倉位。"+
   "MEXC 無公開多空數據。更新 "+twTime(store.at)+"（台灣時間），90 秒自動刷新。"+
+  (Date.now()-store.at>5*60000?"⚠ 頂尖數據已逾 5 分鐘未刷新（抓取失敗），結論降級只當背景，不跟單。":"")+
   "頂尖站在哪邊只是參考，不加分、不放寬訊號門檻，跟單不保證獲利。</div>";
  var list=store.coins.slice();
  if(store.filter==="long")list=list.filter(function(c){return c.consensus.dir==="long";});
@@ -192,7 +193,7 @@ function render(){
   }
   if(store.hl&&store.hl.traders.length){
    h+='<section class="reco"><div class="reco-head"><h2>Hyperliquid 頂尖地址即時倉位</h2><span class="reco-badge">近月PnL前段 · 倉位實時</span></div>'+
-    '<p class="tr-extra">地址名單快照 '+twTime(store.hl.at)+'，倉位每次進站即時直查。</p>'+
+    '<p class="tr-extra">地址名單快照 '+twTime(store.hl.at)+'，倉位每次進站即時直查。'+(Date.now()-store.hl.at>12*3600000?'⚠ 名單快照已逾 12 小時過期，頂尖地址可能已換人，結論降級只當背景。':'')+'</p>'+
     store.hl.traders.map(function(t,i){
      var pos=t.positions==null?'<span class="tr-miss">倉位讀不到</span>':
       t.positions.length?t.positions.slice(0,4).map(function(p){
