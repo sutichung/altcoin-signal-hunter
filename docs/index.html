@@ -334,7 +334,7 @@ details.analysis-fold>summary:active{opacity:.7}
 .signal-fork-grid .fork-desc{display:block;margin-top:4px;color:var(--muted);font-size:13px;line-height:1.45}
 .signal-fork-grid .fork-count{display:inline-block;margin-top:8px;font-size:12px;font-weight:800;color:var(--accent)}
 @media(min-width:901px){.signal-fork{bottom:24px}}
-/* traders zone v1222-2000 */
+/* traders zone v1222-2010 */
 .tr-ex{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:5px 0;border-bottom:1px dashed var(--line);font-size:13px}
 .tr-exname{font-weight:800;min-width:62px}
 .tr-bar{flex:1;min-width:70px;height:8px;border-radius:99px;background:var(--short);opacity:.85;overflow:hidden;display:inline-block}
@@ -346,7 +346,7 @@ details.analysis-fold>summary:active{opacity:.7}
 </style>
 </head>
 <body>
-<header class="topbar"><div class="wrap"><div class="logo" aria-hidden="true">C</div><h1>cheng 數據獵手</h1><span class="clock mono" id="twClock" title="台灣時間 UTC+8">UTC+8 --:--:--</span><span class="ver mono">v1222-2000</span></div></header>
+<header class="topbar"><div class="wrap"><div class="logo" aria-hidden="true">C</div><h1>cheng 數據獵手</h1><span class="clock mono" id="twClock" title="台灣時間 UTC+8">UTC+8 --:--:--</span><span class="ver mono">v1222-2010</span></div></header>
 
 <div class="statusbar">
 <div class="wrap status-row">
@@ -932,7 +932,7 @@ function analyze(sym, candlesIn, ticker, cat, tf, feePct, ctx = {}) {
   }
   if (oiChangePct != null) {
     if (oiChangePct >= 2)
-      derivAdj += 3;
+      derivAdj += dir > 0 ? 3 : -3;
     else if (oiChangePct <= -3)
       derivAdj -= 4;
   }
@@ -1119,6 +1119,12 @@ function analyze(sym, candlesIn, ticker, cat, tf, feePct, ctx = {}) {
     conflicts.push("大週期全逆勢（" + (mtfLabel ?? "") + "），不逆大勢給訊號");
   if (fundingRate != null && (dir > 0 && fundingRate >= 0.001 || dir < 0 && fundingRate <= -0.001))
     conflicts.push("資金費率極端擁擠（" + (fundingRate * 100).toFixed(3) + "%/8h），擠壓風險過高");
+  if ((ctx.xCount ?? 0) < 2)
+    conflicts.push("單所無跨所交叉驗證 fail-closed：需至少2所價格驗證才給合格");
+  if (!ticker || !(ticker.last > 0) || !(ticker.vol24 >= 5000000))
+    conflicts.push("流動性未達後端門檻（24h量需≥500萬USDT），探索池只觀察不給合格");
+  if (ticker && ticker.ask && ticker.bid && price > 0 && (ticker.ask - ticker.bid) / price * 100 > 0.1)
+    conflicts.push("買賣價差 >0.1%（10bps）fail-closed，與後端一致");
   if (xSpreadPct != null && xSpreadPct > 0.5)
     conflicts.push("跨所價差 " + xSpreadPct.toFixed(2) + "% > 0.5%，價格不可信 fail-closed（與後端一致）");
   if (Math.sign(align) === -dir && Math.abs(align) >= 1 && st.dir === -dir)
@@ -1132,10 +1138,10 @@ function analyze(sym, candlesIn, ticker, cat, tf, feePct, ctx = {}) {
   /* 硬規則 B12：缺資金費率/OI/深度/主動買賣流不用預設值補，
      標示缺失並降觀察（深檢未跑也算缺失，候選會先深檢再判） */
   const missingDerivs = [];
-  if (fundingRate == null) missingDerivs.push("資金費率");
-  if (oiChangePct == null) missingDerivs.push("OI");
-  if (bookImbalance == null) missingDerivs.push("訂單簿深度");
-  if (flowImbalance == null) missingDerivs.push("主動買賣流");
+  if (!isFinite(fundingRate)) missingDerivs.push("資金費率");
+  if (!isFinite(oiChangePct)) missingDerivs.push("OI");
+  if (!isFinite(bookImbalance)) missingDerivs.push("訂單簿深度");
+  if (!isFinite(flowImbalance)) missingDerivs.push("主動買賣流");
   if (missingDerivs.length)
     conflicts.push("資料不足 fail-closed：缺" + missingDerivs.join("、") + "，不用預設值補，降觀察不給價位");
   if (inefficientChop)
@@ -1332,7 +1338,7 @@ function analyze(sym, candlesIn, ticker, cat, tf, feePct, ctx = {}) {
   /* 硬規則 B10：來回成本至少計入 0.3%，手續費輸入調低也不能
      把成本算小來放寬 costR */
   const costPct = Math.max(fee * 2 + spreadPct + 0.05, 0.30);
-  const riskPct = risk / entryMid * 100;
+  const riskPct = Math.min(risk, 1.2 * atr) / entryMid * 100; /* costR以固定1.2ATR計，拉寬止損不能製造合格 */
   const costR = costPct / riskPct;
   base.costR = costR;
   const costRMax = atrPct >= TF_ATR_HIGH[tf] ? 0.10 : COST_R_MAX;
@@ -2805,7 +2811,7 @@ var state={
   progress:{spot:null,perp:null},
   prices:{spot:{},perp:{}}, priceAt:null, priceFreshAt:{spot:0,perp:0},
   okxSyms:{spot:null,perp:null}, lastMergeRender:0,
-  prevQualifiedByMarket:{}, gen:0, dirLocks:{}, portfolio:{spot:null,perp:null},
+  prevQualifiedByMarket:{}, gen:0, dirLocks:(function(){try{return JSON.parse(localStorage.getItem("dh_dirlocks")||"{}");}catch(e){return {};}})(), portfolio:{spot:null,perp:null},
   twBoard:null, twProgress:null, twFilter:"all", twSearch:"", twLimit:12, twPage:0, twFeatured:null, twScanning:false, twLastScan:0
 };
 
@@ -2926,7 +2932,7 @@ function applyDirectionLock(i){
   var locked=lock&&now<lock.lockedUntil;
   if(i.status!=="watch"){
     if(!lock||lock.dir===i.dir){
-      state.dirLocks[i.sym]={dir:i.dir,lockedUntil:now+DIR_LOCK_MS,score:i.score,at:now};
+      state.dirLocks[i.sym]={dir:i.dir,lockedUntil:now+DIR_LOCK_MS,score:i.score,at:now};try{localStorage.setItem("dh_dirlocks",JSON.stringify(state.dirLocks));}catch(e){}
       i.dirLock={dir:i.dir,lockedUntil:now+DIR_LOCK_MS,decision:lock?"same_dir_renewed":"locked"};
       i.evidence=(i.evidence||[]).concat(["方向鎖："+i.sym+" 方向鎖定"+dirName(i.dir)+"至 "+taipeiTime(now+DIR_LOCK_MS)+"（4 小時），期間反向訊號一律降觀察，方向不飄"]);
       return i;
@@ -2958,7 +2964,7 @@ function applyDirectionLock(i){
         "方向鎖翻向待確認（"+lock.pendingCount+"/"+DIR_FLIP_CONFIRM_SCANS+"）："+i.sym+" 原鎖定"+dirName(lock.dir)+"已到期、反向"+dirName(i.dir)+"分數 "+i.score+" 已達翻向門檻，但一次強訊號不翻向，等下一輪掃描仍同向才准翻。",
         "下一輪掃描反向仍達 ±"+(i.threshold+DIR_FLIP_BONUS)+" 才翻向（連續 2 次確認，目前 1/2）");
     }
-    state.dirLocks[i.sym]={dir:i.dir,lockedUntil:now+DIR_LOCK_MS,score:i.score,at:now};
+    state.dirLocks[i.sym]={dir:i.dir,lockedUntil:now+DIR_LOCK_MS,score:i.score,at:now};try{localStorage.setItem("dh_dirlocks",JSON.stringify(state.dirLocks));}catch(e){}
     i.dirLock={dir:i.dir,lockedUntil:now+DIR_LOCK_MS,decision:"flip_confirmed_consecutive_scans"};
     i.evidence=(i.evidence||[]).concat(["方向鎖翻向確認：原鎖定"+dirName(lock.dir)+"已到期、反向分數 "+i.score+" 達翻向門檻 ±"+(i.threshold+DIR_FLIP_BONUS)+" 且連續 2 次掃描一致，准翻"+dirName(i.dir)+"並重新鎖定 4 小時至 "+taipeiTime(now+DIR_LOCK_MS)]);
     return i;
@@ -4290,17 +4296,17 @@ priceLoop();
 setTimeout(function(){buildTwUniverse(false).catch(function(){});},9000);
 
 </script>
-<script src="push-config.js?v=12222000"></script>
-<script src="push.js?v=12222000"></script>
-<script src="liq.js?v=12222000"></script>
-<script src="us-cfd.js?v=12222000"></script>
-<script src="news.js?v=12222000"></script>
-<script src="quant.js?v=12222000"></script>
-<script src="traders.js?v=12222000"></script>
-<script src="calibration.js?v=12222000"></script>
-<script src="knowledge.js?v=12222000"></script>
+<script src="push-config.js?v=12222010"></script>
+<script src="push.js?v=12222010"></script>
+<script src="liq.js?v=12222010"></script>
+<script src="us-cfd.js?v=12222010"></script>
+<script src="news.js?v=12222010"></script>
+<script src="quant.js?v=12222010"></script>
+<script src="traders.js?v=12222010"></script>
+<script src="calibration.js?v=12222010"></script>
+<script src="knowledge.js?v=12222010"></script>
 <script src="agents.js?v=12221930"></script>
-<script src="selfheal.js?v=12222000"></script>
+<script src="selfheal.js?v=12222010"></script>
 <script>
 /* device-responsive-v1：自動偵測裝置類型，旋轉/視窗縮放即時更新 */
 (function(){
@@ -4317,9 +4323,9 @@ setTimeout(function(){buildTwUniverse(false).catch(function(){});},9000);
 })();
 </script>
 <script>
-/* auto-update v1222-2000：書籤/主畫面不用刪，偵測新版自動刷新 */
+/* auto-update v1222-2010：書籤/主畫面不用刪，偵測新版自動刷新 */
 (function(){
- var APP_VERSION="v1222-2000";
+ var APP_VERSION="v1222-2010";
  function tryUpdate(newV){
   try{
    var prev=JSON.parse(localStorage.getItem("dh_update_try")||"null");
