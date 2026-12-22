@@ -334,7 +334,7 @@ details.analysis-fold>summary:active{opacity:.7}
 .signal-fork-grid .fork-desc{display:block;margin-top:4px;color:var(--muted);font-size:13px;line-height:1.45}
 .signal-fork-grid .fork-count{display:inline-block;margin-top:8px;font-size:12px;font-weight:800;color:var(--accent)}
 @media(min-width:901px){.signal-fork{bottom:24px}}
-/* traders zone v1222-2050 */
+/* traders zone v1222-2100 */
 .tr-ex{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:5px 0;border-bottom:1px dashed var(--line);font-size:13px}
 .tr-exname{font-weight:800;min-width:62px}
 .tr-bar{flex:1;min-width:70px;height:8px;border-radius:99px;background:var(--short);opacity:.85;overflow:hidden;display:inline-block}
@@ -346,7 +346,7 @@ details.analysis-fold>summary:active{opacity:.7}
 </style>
 </head>
 <body>
-<header class="topbar"><div class="wrap"><div class="logo" aria-hidden="true">C</div><h1>cheng 數據獵手</h1><span class="clock mono" id="twClock" title="台灣時間 UTC+8">UTC+8 --:--:--</span><span class="ver mono">v1222-2050</span></div></header>
+<header class="topbar"><div class="wrap"><div class="logo" aria-hidden="true">C</div><h1>cheng 數據獵手</h1><span class="clock mono" id="twClock" title="台灣時間 UTC+8">UTC+8 --:--:--</span><span class="ver mono">v1222-2100</span></div></header>
 
 <div class="statusbar">
 <div class="wrap status-row">
@@ -2922,9 +2922,9 @@ async function restoreBoards(){
 /* ---------- 網站/後台不一致防線（假合格根源缺口） ----------
    同一合約幣網站判合格（long/short）、後台快照判 watch 或反向時，
    自動降觀察並清掉進場/止損/止盈價位，永不升級、永不放寬門檻。
-   後台快照超過 30 分鐘不用（舊判定不擋新掃描）；後台沒掃到的幣
+   後台快照超過 300 分鐘不用（覆蓋約4小時掃描節奏＋部署延遲；舊判定不擋新掃描）；後台沒掃到的幣
    維持原判定（網站幣池比後台大）。快照每 5 分鐘重抓，後台一發布
-   新快照，防線在 30 分鐘新鮮窗內自動生效。 */
+   新快照，防線在 300 分鐘新鮮窗內自動生效。 */
 var backendGuard={items:null,scannedAt:0,fetchedAt:0};
 function setBackendGuardSnapshot(payload){
   var board=payload&&payload.boards&&payload.boards.perp;
@@ -2941,7 +2941,7 @@ function setBackendGuardSnapshot(payload){
 function applyBackendMismatchGuardItems(items,backendItems,backendScannedAt,now){
   now=now||Date.now();
   if(!Array.isArray(items)||!Array.isArray(backendItems))return 0;
-  if(!backendScannedAt||now-backendScannedAt>30*60000||backendScannedAt>now+60000)return 0;
+  if(!backendScannedAt||now-backendScannedAt>300*60000||backendScannedAt>now+60000)return 0;
   var bySym={};
   backendItems.forEach(function(b){if(b&&b.sym)bySym[b.sym]=b;});
   var changed=0;
@@ -4386,18 +4386,18 @@ priceLoop();
 setTimeout(function(){buildTwUniverse(false).catch(function(){});},9000);
 
 </script>
-<script src="push-config.js?v=12222050"></script>
-<script src="push.js?v=12222050"></script>
-<script src="liq.js?v=12222050"></script>
-<script src="us-cfd.js?v=12222050"></script>
-<script src="news.js?v=12222050"></script>
-<script src="quant.js?v=12222050"></script>
-<script src="traders.js?v=12222050"></script>
-<script src="calibration.js?v=12222050"></script>
-<script src="knowledge.js?v=12222050"></script>
+<script src="push-config.js?v=12222100"></script>
+<script src="push.js?v=12222100"></script>
+<script src="liq.js?v=12222100"></script>
+<script src="us-cfd.js?v=12222100"></script>
+<script src="news.js?v=12222100"></script>
+<script src="quant.js?v=12222100"></script>
+<script src="traders.js?v=12222100"></script>
+<script src="calibration.js?v=12222100"></script>
+<script src="knowledge.js?v=12222100"></script>
 <script src="agents.js?v=12221930"></script>
-<script src="positions.js?v=12222050"></script>
-<script src="selfheal.js?v=12222050"></script>
+<script src="positions.js?v=12222100"></script>
+<script src="selfheal.js?v=12222100"></script>
 <script>
 /* device-responsive-v1：自動偵測裝置類型，旋轉/視窗縮放即時更新 */
 (function(){
@@ -4414,9 +4414,9 @@ setTimeout(function(){buildTwUniverse(false).catch(function(){});},9000);
 })();
 </script>
 <script>
-/* auto-update v1222-2050：書籤/主畫面不用刪，偵測新版自動刷新 */
+/* auto-update v1222-2100：書籤/主畫面不用刪，偵測新版自動刷新 */
 (function(){
- var APP_VERSION="v1222-2050";
+ var APP_VERSION="v1222-2100";
  function tryUpdate(newV){
   try{
    var prev=JSON.parse(localStorage.getItem("dh_update_try")||"null");
