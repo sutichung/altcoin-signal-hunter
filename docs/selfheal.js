@@ -179,7 +179,9 @@
                  !(i.sl < i.entryLow && i.tp1 > i.entryHigh && i.tp2 > i.tp1)) why = "多方止損/止盈順序錯誤";
         else if (i.status === "short" &&
                  !(i.sl > i.entryHigh && i.tp1 < i.entryLow && i.tp2 < i.tp1)) why = "空方止損/止盈順序錯誤";
-        else if (!i.analyzedAt || now() - i.analyzedAt > 15 * 60 * 1000) why = "分析逾 15 分鐘未刷新";
+        else if (!i.analyzedAt || now() - i.analyzedAt > 10 * 60 * 1000) why = "分析逾 10 分鐘未刷新（與主掃描失效窗一致）";
+        else if ((i.status === "long" && (i.mmPhaseCode === "suspected_distribution" || i.mmPhaseCode === "suspected_long_squeeze_distribution")) || (i.status === "short" && (i.mmPhaseCode === "suspected_accumulation" || i.mmPhaseCode === "suspected_short_squeeze"))) why = "莊家否決階段仍顯示合格（跨面板不一致）";
+        else if (i.altcoinGuard || i.backendGuard) why = "守衛已降級仍顯示合格（跨面板不一致）";
         if (why) { downgrade(i, why); fixed++; log("signal_downgraded", m + " " + (i.sym || "?") + " " + why, true); }
       });
     });

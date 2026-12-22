@@ -56,16 +56,23 @@
   }
   function scoreOf(snap, sym) {
     if (!snap) return null;
-    var items = snap.items || snap.coins || snap.results || [];
+    /* 真 bug 修復：scan-snapshot 結構是 boards.perp.items，舊版讀
+       snap.items/coins/results 永遠 null，倉位分析從未用過系統分數。 */
+    var items = (snap.boards && snap.boards.perp && snap.boards.perp.items) ||
+                snap.items || snap.coins || snap.results || [];
     for (var i = 0; i < items.length; i++) {
       var it = items[i];
       if ((it.sym || it.symbol) === sym && isFinite(it.score)) return it;
     }
     return null;
   }
+  function snapAgeMin(snap) {
+    var at = snap && (snap.scannedAt || snap.generatedAt);
+    return at > 0 ? Math.max(0, Math.round((Date.now() - at) / 60000)) : null;
+  }
 
   /* 與後台 quant/positions.py 同邏輯：出掉/減倉/留但收緊止損/留 */
-  function analyze(p, price, score, fund) {
+  function analyze(p, price, score, fund, scoreNote) {
     var dir = p.side === "long" ? 1 : -1;
     var pnlPct = dir * (price / p.entry - 1) * 100;
     var danger = 0, reasons = [];
@@ -78,10 +85,10 @@
     }
     if (score != null) {
       var aligned = (score > 0) === (p.side === "long");
-      if (!aligned && Math.abs(score) >= 35) { danger += 2; reasons.push("系統分數 " + score.toFixed(0) + " 與你的倉位反向，證據站在對面"); }
-      else if (aligned && Math.abs(score) >= 35) reasons.push("系統分數 " + score.toFixed(0) + " 與倉位同向");
-      else reasons.push("系統分數 " + score.toFixed(0) + "，證據不強");
-    } else reasons.push("後台掃描快照無此幣分數，不補假");
+      if (!aligned && Math.abs(score) >= 35) { danger += 2; reasons.push("後台分數 " + score.toFixed(0) + "（後台定義門檻±35，非網站即時分數）與你的倉位反向，證據站在對面"); }
+      else if (aligned && Math.abs(score) >= 35) reasons.push("後台分數 " + score.toFixed(0) + "（後台定義門檻±35）與倉位同向");
+      else reasons.push("後台分數 " + score.toFixed(0) + "（後台定義門檻±35），證據不強");
+    } else reasons.push(scoreNote || "後台掃描快照無此幣分數，不補假");
     if (fund != null) {
       if (p.side === "long" && fund >= 0.0005) { danger += 1; reasons.push("多頭擁擠，你在付資金費"); }
       if (p.side === "short" && fund <= -0.0005) { danger += 1; reasons.push("空頭擁擠，你在付資金費，逼空風險"); }
@@ -90,14 +97,19 @@
     return { pnlPct: pnlPct, liqDist: liqDist, verdict: verdict, reasons: reasons };
   }
 
-  function cardHTML(p, q, snapItem, fund) {
+  function cardHTML(p, q, snapItem, fund, snap) {
     var head = "<div class=\"reco-head\"><h2>" + esc(p.sym) + " " + (p.side === "long" ? "做多" : "做空") +
       "</h2><span class=\"reco-badge\">進場 " + fmt(p.entry) + (p.lev ? " · " + p.lev + "x" : "") + "</span></div>";
     if (!q) return "<section class=\"reco\">" + head +
       "<div class=\"reco-empty\">即時價抓不到（OKX/Binance/Bybit 公開行情全失敗），不補假價。稍後自動重試。</div>" +
       delBtn(p) + "</section>";
-    var score = snapItem ? snapItem.score : null;
-    var a = analyze(p, q.price, score, fund);
+    var ageMin = snapAgeMin(snap);
+    var staleSnap = ageMin == null || ageMin > 300; /* 5小時窗與守衛一致 */
+    var score = (!staleSnap && snapItem) ? snapItem.score : null;
+    var scoreNote = staleSnap
+      ? "後台掃描快照已逾5小時（" + (ageMin == null ? "時間不明" : ageMin + " 分鐘前") + "）過期，不用舊後台分數判倉位"
+      : null;
+    var a = analyze(p, q.price, score, fund, scoreNote);
     var color = a.verdict === "出掉" ? "#F6465D" : a.verdict === "減倉" ? "#F59E0B" : "#10B981";
     return "<section class=\"reco\">" + head +
       "<div style=\"font-size:22px;font-weight:800;color:" + color + "\">結論：" + a.verdict + "</div>" +
@@ -126,7 +138,7 @@
         return Promise.all([
           liveQuote(p.sym).catch(function () { return null; }),
           funding(p.sym)
-        ]).then(function (r) { return cardHTML(p, r[0], scoreOf(snap, p.sym), r[1]); });
+        ]).then(function (r) { return cardHTML(p, r[0], scoreOf(snap, p.sym), r[1], snap); });
       })).then(function (cards) {
         box.innerHTML = cards.join("");
         box.querySelectorAll("[data-delpos]").forEach(function (b) {
@@ -136,8 +148,10 @@
           });
         });
         var meta = document.getElementById("posMeta");
-        if (meta) meta.textContent = "更新 " + new Date().toLocaleTimeString("zh-TW", { hour12: false }) +
-          "（台北）· 每15秒刷新 · 系統分數來自後台掃描快照";
+        if (meta) var ageM = snapAgeMin(snap);
+        meta.textContent = "更新 " + new Date().toLocaleTimeString("zh-TW", { hour12: false }) +
+          "（台北）· 每15秒刷新 · 後台分數（門檻±35定義）來自掃描快照" +
+          (ageM == null ? "（時間不明）" : "（" + ageM + " 分鐘前" + (ageM > 300 ? "，⚠逾5小時過期不用" : "，5小時窗內") + "）");
       });
     });
   }
@@ -166,7 +180,7 @@
       if (v && !v.hidden && !document.hidden) render();
     }, 15000);
   }
-  window.DHPositions = { render: render, analyze: analyze };
+  window.DHPositions = { render: render, analyze: analyze, _scoreOf: scoreOf, _snapAgeMin: snapAgeMin };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
   else init();
 })();

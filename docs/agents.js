@@ -50,7 +50,7 @@
     if (!m || m.score == null) return vote("新聞", null, "新聞快照缺失，不補假");
     return vote("新聞", m.score >= 20 ? 1 : m.score <= -20 ? -1 : 0,
       "大盤新聞查證+論壇綜合 " + (m.score >= 0 ? "+" : "") + m.score + "（" + m.label + "）" +
-      (m.stale ? "，快照逾 6 小時只當背景" : ""));
+      (m.stale ? "，快照逾 5 小時已排除計分只當背景" : ""));
   }
   function agentQuant(i) {
     if (i.volRatio == null) return vote("量化", null, "量比缺資料");

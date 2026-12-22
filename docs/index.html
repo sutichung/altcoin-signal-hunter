@@ -334,7 +334,7 @@ details.analysis-fold>summary:active{opacity:.7}
 .signal-fork-grid .fork-desc{display:block;margin-top:4px;color:var(--muted);font-size:13px;line-height:1.45}
 .signal-fork-grid .fork-count{display:inline-block;margin-top:8px;font-size:12px;font-weight:800;color:var(--accent)}
 @media(min-width:901px){.signal-fork{bottom:24px}}
-/* traders zone v1222-2145 */
+/* traders zone v1222-2335 */
 .tr-ex{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:5px 0;border-bottom:1px dashed var(--line);font-size:13px}
 .tr-exname{font-weight:800;min-width:62px}
 .tr-bar{flex:1;min-width:70px;height:8px;border-radius:99px;background:var(--short);opacity:.85;overflow:hidden;display:inline-block}
@@ -346,7 +346,7 @@ details.analysis-fold>summary:active{opacity:.7}
 </style>
 </head>
 <body>
-<header class="topbar"><div class="wrap"><div class="logo" aria-hidden="true">C</div><h1>cheng 數據獵手</h1><span class="clock mono" id="twClock" title="台灣時間 UTC+8">UTC+8 --:--:--</span><span class="ver mono">v1222-2145</span></div></header>
+<header class="topbar"><div class="wrap"><div class="logo" aria-hidden="true">C</div><h1>cheng 數據獵手</h1><span class="clock mono" id="twClock" title="台灣時間 UTC+8">UTC+8 --:--:--</span><span class="ver mono">v1222-2335</span></div></header>
 
 <div class="statusbar">
 <div class="wrap status-row">
@@ -2919,6 +2919,15 @@ function sanitizeCachedItem(i){
   i.ohlc=Array.isArray(i.ohlc)?i.ohlc.filter(function(c){return Array.isArray(c)&&c.length>=4&&c.slice(0,4).every(function(x){return isFinite(Number(x));});}).map(function(c){return c.slice(0,4).map(Number);}).slice(-48):[];
   ["evidence","counter","missing","conflicts"].forEach(function(k){i[k]=Array.isArray(i[k])?i[k].map(String).slice(0,30):[];});
   if(i.status!=="watch"&&(i.entryLow==null||i.entryHigh==null||i.sl==null||i.tp1==null||i.tp2==null))i.status="watch";
+  /* 快取/快照還原不經 analyze()：莊家否決與守衛降級紀錄必須仍擋合格，
+     否則舊版快取或後台快照可繞過否決顯示假合格（跨面板一致性）。 */
+  var mmAdverse=(i.status==="long"&&(i.mmPhaseCode==="suspected_distribution"||i.mmPhaseCode==="suspected_long_squeeze_distribution"))||(i.status==="short"&&(i.mmPhaseCode==="suspected_accumulation"||i.mmPhaseCode==="suspected_short_squeeze"));
+  if(i.status!=="watch"&&(mmAdverse||i.altcoinGuard||i.backendGuard)){
+    i.status="watch";i.trendStart=false;i.grade=null;
+    i.entryLow=i.entryHigh=i.sl=i.tp1=i.tp2=null;i.invalidation=null;
+    i.watchReason=mmAdverse?"莊家邏輯硬否決（快取還原檢查）：疑似出貨/吸籌階段不得合格，降觀察清價位。":"守衛已降級（山寨脈絡/後台不一致，快取還原檢查），不得還原為合格，降觀察清價位。";
+    i.missing=["等即時重掃且否決解除後重新合格"];
+  }
   if(i.status!=="watch"&&(!i.analyzedAt||i.analyzedAt>Date.now()+60000||Date.now()-i.analyzedAt>600000)){
     i.status="watch";i.trendStart=false;i.grade=null;
     i.entryLow=i.entryHigh=i.sl=i.tp1=i.tp2=null;i.invalidation=null;
@@ -2943,7 +2952,7 @@ function restoreBoardsPayload(payload,source){
     payload.twBoard.items=payload.twBoard.items.filter(function(i){return i&&/^\d{4,6}[A-Z]?$/.test(i.code||"");});
     state.twBoard=payload.twBoard;applied=true;
   }
-  if(applied){renderCrypto();if(state.view==="tw")renderTw();updateLiveLine();}
+  if(applied){applyBackendGuardToBoard("perp");applyBackendGuardToBoard("spot");applyAltcoinGuardToBoard("perp");applyAltcoinGuardToBoard("spot");renderCrypto();if(state.view==="tw")renderTw();updateLiveLine();} /* 還原顯示前先套雙防線，不先閃假合格 */
   return applied;
 }
 async function restoreBoards(){
@@ -2952,9 +2961,18 @@ async function restoreBoards(){
   restoreBoardsPayload(local,"local");
   try{
     var r=await fetch("scan-snapshot.json?t="+Date.now(),{cache:"no-store"});
-    if(r.ok){var payload=await r.json();setBackendGuardSnapshot(payload);restoreBoardsPayload(payload,"snapshot");applyBackendGuardToBoard("perp");}
+    if(r.ok){var payload=await r.json();setBackendGuardSnapshot(payload);restoreBoardsPayload(payload,"snapshot");applyBackendGuardToBoard("perp");applyBackendGuardToBoard("spot");applyAltcoinGuardToBoard("perp");applyAltcoinGuardToBoard("spot");}
   }catch(e){}
 }
+/* 快照守衛新鮮窗（問題1一致化）：altcoin/news 後台每小時產生、只隨約4小時
+   排程推送到 Pages，再加產生/Pages 部署延遲，正常最舊可達約5小時。
+   舊窗 3 小時會讓守衛在推送間隔後半段系統性失效（面板標過期、否決停用，
+   但快照其實是排程內最新版）。統一 300 分鐘與後台防線同窗。
+   取捨：窗太長＝用舊脈絡否決（假否決只漏訊號、不出假合格，偏安全）；
+   窗太短＝守衛失效（假合格風險）。否決型守衛只降級永不背書，風險不對稱，
+   故選 5 小時；3-5 小時面板標「偏舊仍否決」，逾5小時才停用標過期。
+   不改推送頻率，不造成每小時核准卡。 */
+var SNAPSHOT_GUARD_MAX_MIN=300, SNAPSHOT_AGING_MIN=180;
 /* ---------- 網站/後台不一致防線（假合格根源缺口） ----------
    同一合約幣網站判合格（long/short）、後台快照判 watch 或反向時，
    自動降觀察並清掉進場/止損/止盈價位，永不升級、永不放寬門檻。
@@ -2977,7 +2995,7 @@ function setBackendGuardSnapshot(payload){
 function applyBackendMismatchGuardItems(items,backendItems,backendScannedAt,now){
   now=now||Date.now();
   if(!Array.isArray(items)||!Array.isArray(backendItems))return 0;
-  if(!backendScannedAt||now-backendScannedAt>300*60000||backendScannedAt>now+60000)return 0;
+  if(!backendScannedAt||now-backendScannedAt>SNAPSHOT_GUARD_MAX_MIN*60000||backendScannedAt>now+60000)return 0;
   var bySym={};
   backendItems.forEach(function(b){if(b&&b.sym)bySym[b.sym]=b;});
   var changed=0;
@@ -3010,7 +3028,8 @@ function applyBackendGuardToBoard(market){
 }
 /* ---------- 山寨脈絡跨面板一致性防線（2026-12-22） ----------
    山寨脈絡判「降級」的幣不得同時顯示合格做多（現貨買點/合約做多）。
-   快照逾 3 小時視為過期：不拿舊脈絡降級、也不拿來背書，面板標過期。
+   快照逾 5 小時（SNAPSHOT_GUARD_MAX_MIN，與4小時推送+延遲對齊）視為過期：
+   不拿舊脈絡降級、也不拿來背書，面板標過期；3-5小時偏舊仍否決。
    只降級清價位，永不升級、永不放寬門檻。 */
 var altcoinGuard={coins:null,generatedAt:0};
 function setAltcoinGuardSnapshot(d){
@@ -3020,13 +3039,13 @@ function setAltcoinGuardSnapshot(d){
 function applyAltcoinGuardItems(items,coins,generatedAt,now){
   now=now||Date.now();
   if(!Array.isArray(items)||!coins)return 0;
-  if(!generatedAt||now-generatedAt>180*60000||generatedAt>now+60000)return 0;
+  if(!generatedAt||now-generatedAt>SNAPSHOT_GUARD_MAX_MIN*60000||generatedAt>now+60000)return 0;
   var changed=0;
   items.forEach(function(i){
     if(!i||i.status!=="long")return;
     var c=coins[i.sym];
     if(!c||c.level!=="downgrade")return;
-    var reason="山寨脈絡降級否決做多合格："+(c.conclusion||"山寨脈絡判降級")+"（"+((c.reasons||[]).slice(0,3).join("；"))+"）。跨面板一致性：脈絡判不做、主訊號不得同時合格做多，降觀察清價位。";
+    var reason="山寨脈絡降級否決做多合格（快照 "+taipeiTime(generatedAt)+"，"+Math.max(0,Math.round((now-generatedAt)/60000))+" 分鐘前，5小時窗內）："+(c.conclusion||"山寨脈絡判降級")+"（"+((c.reasons||[]).slice(0,3).join("；"))+"）。跨面板一致性：脈絡判不做、主訊號不得同時合格做多，降觀察清價位。";
     i.status="watch";i.grade=null;i.trendStart=false;
     i.entryLow=i.entryHigh=i.sl=i.tp1=i.tp2=null;i.invalidation=null;
     i.maxLev=null;i.liqPrice=null;i.liqDistPct=null;i.levNote=null;
@@ -3271,6 +3290,9 @@ function applyPortfolioGates(market){
    只做診斷顯示，不改任何門檻或訊號。 */
 var FUNNEL_BUCKETS=[
   [/網站與後台判定不一致/,"網站/後台不一致"],
+  [/山寨脈絡降級/,"山寨脈絡否決"],
+  [/莊家邏輯硬否決/,"莊家否決"],
+  [/守衛已降級/,"守衛降級"],
   [/方向鎖/,"方向鎖擋翻向"],
   [/市場廣度|逆廣度/,"廣度逆勢"],
   [/相關性/,"相關性集群"],
@@ -3312,6 +3334,7 @@ function mergeBoard(market,settled){
       scannedAt:Date.now(),poolInfo:"",items:sortItems(settled)};
     applyPortfolioGates(market);
     applyBackendGuardToBoard(market);
+    applyAltcoinGuardToBoard(market); /* 首板建立也要套山寨防線，舊版漏套會短暫顯示假合格 */
     return;
   }
   var bySym={};
@@ -3997,7 +4020,7 @@ function thinkingHTML(i){
     steps.push(["11 結論",i.status!=="watch"
       ?("合格"+(i.status==="long"?(i.market==="spot"?"買點":"做多"):"做空")+" "+(i.grade||"")+" 級：分數 "+i.score+" / ±"+i.threshold+"，進場 "+fmt(i.entryLow)+" – "+fmt(i.entryHigh)+"，止損 "+fmt(i.sl)+"，TP1 "+fmt(i.tp1)+"，TP2 "+fmt(i.tp2)+"。勝率校準見上一步，樣本不足不宣稱勝率。")
       :("只觀察不給價位：分數 "+i.score+" / ±"+i.threshold+(i.missing&&i.missing.length?"，還缺："+i.missing[0]:"")+"。證據不足不硬湊。")]);
-    steps.push(["分數定義","網站分數（即時價重算、門檻 ±55/65/70 依狀態）與後台分數（4H 已收盤、門檻 ±35/高波動 ±55）定義不同、不可直接比大小；合格判定以較嚴者為準，任一邊判觀察/反向即降觀察（ONDO 假合格防線）。分數不是勝率。"]);
+    steps.push(["分數定義","兩套分數不可直接比大小：網站分數＝即時價拼入形成中K線連續計分（趨勢/RSI/MACD/結構/量能/多週期/大戶/衍生品調整，門檻 ±55趨勢/±65盤整/±70高波動，逆BTC regime +15；現貨+合約、全幣池）；後台分數＝1H K線+4H趨勢離散證據點（EMA/RSI區間/MACD/突破/主動流/訂單簿/Supertrend/ADX/布林/費率擁擠，門檻 ±35、高波動 ±55、逆勢+15；合約深掃池）。不合併原因：校準區間與封存紙上帳本綁後台 score_version，改定義會使既有校準失效且需重新封存驗證；網站需即時價與多週期、後台需已收盤證據，硬合併只會二選一丟資訊。合格以較嚴者為準：後台快照5小時窗內判觀察/反向即降觀察（ONDO防線），後台未掃到的幣只受網站門檻+山寨/莊家否決，誠實標示非雙重驗證。校準區間只套後台分數，網站分數不塞入後台區間。分數不是勝率。"]);
   }
   return '<div class="thinking"><h4>思考引擎</h4><div class="think-steps">'
     +steps.map(function(st,idx){return '<div class="think-step'+(idx===steps.length-1?" conclusion":"")+'"><b>'+esc(st[0])+'</b>'+esc(st[1])+'</div>';}).join("")
@@ -4471,19 +4494,19 @@ priceLoop();
 setTimeout(function(){buildTwUniverse(false).catch(function(){});},9000);
 
 </script>
-<script src="push-config.js?v=12222145"></script>
-<script src="push.js?v=12222145"></script>
-<script src="liq.js?v=12222145"></script>
-<script src="us-cfd.js?v=12222145"></script>
-<script src="news.js?v=12222145"></script>
-<script src="altcoin.js?v=12222145"></script>
-<script src="quant.js?v=12222145"></script>
-<script src="traders.js?v=12222145"></script>
-<script src="calibration.js?v=12222145"></script>
-<script src="knowledge.js?v=12222145"></script>
-<script src="agents.js?v=12221930"></script>
-<script src="positions.js?v=12222145"></script>
-<script src="selfheal.js?v=12222145"></script>
+<script src="push-config.js?v=12222335"></script>
+<script src="push.js?v=12222335"></script>
+<script src="liq.js?v=12222335"></script>
+<script src="us-cfd.js?v=12222335"></script>
+<script src="news.js?v=12222335"></script>
+<script src="altcoin.js?v=12222335"></script>
+<script src="quant.js?v=12222335"></script>
+<script src="traders.js?v=12222335"></script>
+<script src="calibration.js?v=12222335"></script>
+<script src="knowledge.js?v=12222335"></script>
+<script src="agents.js?v=12222335"></script>
+<script src="positions.js?v=12222335"></script>
+<script src="selfheal.js?v=12222335"></script>
 <script>
 /* device-responsive-v1：自動偵測裝置類型，旋轉/視窗縮放即時更新 */
 (function(){
@@ -4500,9 +4523,9 @@ setTimeout(function(){buildTwUniverse(false).catch(function(){});},9000);
 })();
 </script>
 <script>
-/* auto-update v1222-2145：書籤/主畫面不用刪，偵測新版自動刷新 */
+/* auto-update v1222-2335：書籤/主畫面不用刪，偵測新版自動刷新 */
 (function(){
- var APP_VERSION="v1222-2145";
+ var APP_VERSION="v1222-2335";
  function tryUpdate(newV){
   try{
    var prev=JSON.parse(localStorage.getItem("dh_update_try")||"null");

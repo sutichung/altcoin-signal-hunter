@@ -3,7 +3,10 @@
    calibration-snapshot.json。任一層樣本 <30 不顯示勝率百分比，
    只顯示 n/30 與勝敗筆數——1 勝 0 敗不是 100% 勝率。
    層級：該幣×區間 -> 該幣 -> 區間；整體只作背景。
-   校準不加分、不放寬門檻、不改價位。 */
+   校準不加分、不放寬門檻、不改價位。
+   分數定義（問題3）：區間綁後台 score_version 的封存分數（門檻±35/±55），
+   網站即時分數（±55/65/70）定義不同，禁止塞入後台區間（會系統性高估區間）；
+   網站訊號只查該幣層+整體背景，後台快照訊號（snapshot=true）才查區間層。 */
 (function () {
   var BUCKETS = [[35, 50], [50, 65], [65, 80], [80, Infinity]];
   var snap = null, loadFailed = false;
@@ -28,9 +31,9 @@
     return "資料不足 n=" + g.n + "/" + (g.min_sample || 30) +
       "（" + g.wins + " 勝 " + g.losses + " 敗，不給勝率%）";
   }
-  function lookup(sym, score) {
+  function lookup(sym, score, isBackendScore) {
     if (!snap) return null;
-    var label = bucketLabel(score);
+    var label = isBackendScore ? bucketLabel(score) : null; /* 網站分數不入後台區間 */
     var symG = sym && snap.symbols ? snap.symbols[String(sym).toUpperCase()] : null;
     var bothG = symG && label && symG.buckets ? symG.buckets[label] : null;
     var bucketG = label && snap.buckets ? snap.buckets[label] : null;
@@ -47,7 +50,7 @@
   function short(i) {
     if (!i || i.code) return "未校準（台股無結算帳本）";
     if (!snap) return loadFailed ? "未校準（校準快照載入失敗，不補假）" : "校準載入中";
-    var r = lookup(i.sym, i.score);
+    var r = lookup(i.sym, i.score, i.snapshot === true);
     if (r && r.source) return r.source + " " + fmtGroup(r.group);
     var sn = r && r.symG ? r.symG.n : 0;
     var bn = r && r.bucketG ? r.bucketG.n : 0;
@@ -59,7 +62,7 @@
     if (!snap) return loadFailed
       ? "校準快照載入失敗，勝率未校準，不補假、不宣稱勝率。"
       : "校準快照載入中，本步不補假、不宣稱勝率。";
-    var r = lookup(i.sym, i.score);
+    var r = lookup(i.sym, i.score, i.snapshot === true);
     var head = "紙上結算校準（整體 n=" + snap.overall.n + "，" +
       snap.overall.wins + " 勝 " + snap.overall.losses + " 敗，累計淨 " +
       (snap.overall.cum_net_r >= 0 ? "+" : "") +
@@ -67,7 +70,7 @@
     if (r.source) return head + "以「" + r.source + "」層級，" + fmtGroup(r.group) +
       "。勝率含成本（淨 R>0 才算勝），仍非獲利保證。";
     return head + i.sym + " " + fmtGroup(r.symG) + "；" +
-      (r.label || "分數未達合格區間") + " " + fmtGroup(r.bucketG) +
+      (r.label ? r.label + " " + fmtGroup(r.bucketG) : "分數區間層不套用（網站即時分數與後台封存分數定義不同，只查該幣層）") +
       "。任一層未滿 30 筆不給勝率%，分數不是勝率。";
   }
   function esc(s) {
@@ -108,7 +111,7 @@
       '<p class="pool-info">來源：封存紙上帳本前向結算（非回測、非真單），評分版本 ' +
       esc(snap.score_version || "—") + "，快照 " + esc(when) + "（UTC+8）。" +
       "勝＝淨 R&gt;0（含成本）；任一層滿 30 筆才顯示校準勝率（Laplace 平滑＋95% 區間＋平均淨 R），" +
-      "未滿只顯示 n/30。校準只供參考，不加分、不放寬門檻、不保證獲利。</p>" +
+      "未滿只顯示 n/30。分數區間為後台封存分數定義（±35/±55門檻），網站即時分數（±55/65/70）不塞入此區間。校準只供參考，不加分、不放寬門檻、不保證獲利。</p>" +
       '<div class="pool-info"><b>分數區間</b>' + rows + "</div>" +
       '<div class="pool-info" style="margin-top:8px"><b>每幣</b>' + symRows + "</div>";
   }

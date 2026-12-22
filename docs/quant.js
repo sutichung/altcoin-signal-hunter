@@ -6,7 +6,10 @@
    4 多週期共振（日線/4H/週線綜合評級一致性）
    嚴格共識才給方向：|集成票|≥0.5 且至少 3 個方向模型同向，否則只觀察不給假價位。
    數據：TradingView 公開 scanner（瀏覽器直連），可能延遲、CFD/外匯為指示性報價。
-   模型為公開規則集成，未經樣本外回測驗證勝率，不保證獲利；預估區間為 ATR 統計波動範圍，非價格保證。 */
+   模型為公開規則集成，未經樣本外回測驗證勝率，不保證獲利；預估區間為 ATR 統計波動範圍，非價格保證。
+   分數定義（問題3）：集成票與網站主訊號分數、後台封存分數三套定義不同，
+   等級字樣相同不代表同等合格；加密標的與主訊號不一致時以主訊號為準、
+   本面板不給進場價位（跨面板一致性，較嚴者準則）。 */
 (function(){
 var COLS=["name","description","close","change","RSI","Stoch.K",
 "EMA20","EMA50","EMA200","MACD.macd","MACD.signal","ADX","ATR",
@@ -150,12 +153,29 @@ function voteBadge(m){
   var col=v>0.1?"var(--long)":v<-0.1?"var(--short)":"var(--muted)";
   return '<b style="color:'+col+'">'+txt+" "+(v>=0?"+":"")+v.toFixed(2)+"</b>";
 }
+function mainSignalConflict(o){
+  /* 只查加密標的：主面板現貨/合約任一同向合格才算一致；
+     主面板已掃但無同向合格（含山寨/莊家/後台否決降觀察）=衝突。 */
+  if(o.m!=="crypto"||o.dir==="watch")return null;
+  var st=window.state; if(!st||!st.boards)return "unverified";
+  var scanned=false,aligned=false;
+  ["spot","perp"].forEach(function(m){
+    var b=st.boards[m]; if(!b||!Array.isArray(b.items)||!b.items.length)return;
+    scanned=true;
+    b.items.forEach(function(i){ if(i.sym===o.name&&i.status===o.dir)aligned=true; });
+  });
+  if(!scanned)return "unverified";
+  return aligned?null:"conflict";
+}
 function cardHtml(o){
   var chg=num(o.change),cls=chg==null?"":(chg>=0?"up":"down");
-  var badge=o.dir==="long"?"做多預測":o.dir==="short"?"做空預測":"觀察";
+  var conflict=mainSignalConflict(o);
+  var badge=o.dir==="long"?"量化偏多（非主訊號合格）":o.dir==="short"?"量化偏空（非主訊號合格）":"觀察";
   var dirCls=o.dir==="long"?"qualified-long":o.dir==="short"?"qualified-short":"";
   var lv="";
-  if(o.sl!=null){
+  if(conflict==="conflict"){
+    lv='<div class="observe-note">⚠ 與主訊號不一致：主面板（現貨/合約，含山寨/莊家/後台否決）未給同向合格，依較嚴者準則本面板不給進場/止損/止盈價位，只當背景預測。</div>';
+  }else if(o.sl!=null){
     lv='<div class="levels">'
       +'<div class="level"><div class="l">進場區</div><div class="v mono">'+fmtP(o.entryLo)+'–'+fmtP(o.entryHi)+'</div></div>'
       +'<div class="level sl"><div class="l">止損</div><div class="v mono">'+fmtP(o.sl)+'</div></div>'
@@ -182,7 +202,7 @@ function cardHtml(o){
     +'<div class="score-row"><span>集成 '+(ens==null?"—":ens)+'</span>'
     +'<div class="score-bar"><i style="left:'+(ens==null?50:(ens>=0?50:50+ens/2))+'%;width:'+(ens==null?0:Math.abs(ens)/2)+'%;background:var(--'+(ens>=0?"long":"short")+')"></i><span class="zero"></span></div>'
     +'<span>'+(o.dir==="watch"?"觀察":o.dir==="long"?"偏多":"偏空")+'</span></div>'
-    +'<div class="observe-note" style="text-align:left">'+esc2(o.conclusion||"")+"</div>"
+    +'<div class="observe-note" style="text-align:left">'+esc2(o.conclusion||"")+(conflict==="unverified"&&o.m==="crypto"&&o.dir!=="watch"?" 主訊號尚未掃完核對，價位僅量化預測、非主訊號合格。":"")+"</div>"
     +lv+range
     +'<details class="analysis-fold"><summary>四模型投票明細</summary>'+modelRows+"</details>"
     +"</article>";
@@ -234,7 +254,7 @@ async function scanQuant(force){
         COLS.forEach(function(c,i){o[c]=d[i];});
         var info=metaMap[r.s]||{};
         o.name=(o.name||r.s.split(":")[1]||r.s).replace(/USDT$/,"");
-        o.zh=info.zh||o.description||"";o.cls=info.cls||"";
+        o.zh=info.zh||o.description||"";o.cls=info.cls||"";o.m=info.m||""; /* 跨面板衝突檢查需市場欄位，舊版未帶入 */
         all.push(analyze(o));
       });
     }
@@ -264,5 +284,5 @@ function bind(){
 }
 bind();
 window.scanQuant=scanQuant;
-window.__quantAnalyze=analyze; /* 供測試 */
+window.__quantAnalyze=analyze; window.__quantCardHtml=cardHtml; window.__quantMainConflict=mainSignalConflict; /* 供測試 */
 })();

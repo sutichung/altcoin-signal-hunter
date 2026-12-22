@@ -3,7 +3,7 @@
    只快取同站靜態殼層（html/js/svg/manifest）stale-while-revalidate：
    進站先開舊殼、背景抓新版；行情 API 與 scan-snapshot.json 永不快取，
    訊號價位只來自即時掃描或標時間的快照，不拿舊頁面價位開單。 */
-var SHELL_CACHE = "dh-shell-v1222-2145";
+var SHELL_CACHE = "dh-shell-v1222-2335";
 var SHELL = ["./", "index.html", "push.js", "push-config.js", "liq.js", "us-cfd.js", "news.js", "altcoin.js", "quant.js", "traders.js", "calibration.js", "knowledge.js", "agents.js", "positions.js", "selfheal.js", "icon.svg", "manifest.webmanifest"];
 self.addEventListener("install", function (e) {
   e.waitUntil(caches.open(SHELL_CACHE).then(function (c) { return c.addAll(SHELL); }).catch(function () {}).then(function () { return self.skipWaiting(); }));
@@ -29,8 +29,9 @@ self.addEventListener("fetch", function (e) {
     });
   }));
 });
-/* Periodic Background Sync（支援的瀏覽器）：背景抓最新快照暖快取，
-   不假裝能完整掃描；iOS 不支援時靠後台掃描快照 + 本機快取。 */
+/* Periodic Background Sync（支援的瀏覽器）：背景觸發抓取快照確認可達，
+   快照永不進快取（上方 fetch 直接放行），不假裝暖快取或完整掃描；
+   iOS 不支援時靠後台掃描快照 + 本機快取。 */
 self.addEventListener("periodicsync", function (e) {
   if (e.tag === "dh-snapshot") e.waitUntil(fetch("scan-snapshot.json?t=" + Date.now(), { cache: "no-store" }).catch(function () {}));
 });

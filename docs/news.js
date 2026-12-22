@@ -48,8 +48,10 @@
   function marketConclusion(market) {
     var news = state.snap && state.snap.markets ? state.snap.markets[market] : null;
     var forum = state.forumScore[market];
-    var stale = state.snap && Date.now() - state.snap.generatedAt > 6 * 3600e3;
+    var stale = state.snap && Date.now() - state.snap.generatedAt > 5 * 3600e3; /* 與守衛同窗：每小時產生、約4小時推送+延遲 */
     var score = null, basis = "";
+    /* 逾5小時新聞快照不計入分數（舊版只寫「權重降低」但分數未降，是假標示） */
+    if (stale) news = null;
     if (news && news.score != null && forum != null) { score = Math.round(news.score * 0.7 + forum * 0.3); basis = "新聞查證 70%＋論壇 30%"; }
     else if (news && news.score != null) { score = news.score; basis = "僅新聞查證（論壇缺失）"; }
     else if (forum != null) { score = forum; basis = "僅論壇情緒（新聞快照缺失）"; }
@@ -59,16 +61,16 @@
       : score <= -35 ? "新聞面逆風/恐慌，追多降倉、等止跌確認"
       : score <= -12 ? "新聞面微逆風，進場更嚴格等確認"
       : "新聞面中性，不構成進出場理由";
-    if (stale) action += "；⚠ 新聞快照已逾 6 小時，權重自動降低、只當背景";
+    if (stale) action += "；⚠ 新聞快照已逾 5 小時過期，已排除計分、只當背景（快照 " + taipei(state.snap.generatedAt) + "）";
     return { market: market, score: score, label: label(score), action: action, basis: basis,
-             news: news, forum: forum, stale: !!stale };
+             news: news, forum: forum, stale: !!stale, snapAt: state.snap ? state.snap.generatedAt : null };
   }
 
   /* 思考引擎用：單一幣種/標的新聞查證結論 */
   function forSym(sym, dir) {
     if (!state.snap) return "新聞查證載入中或快照缺失，本步不補假、不影響原門檻。";
     var staleH = (Date.now() - state.snap.generatedAt) / 3600e3;
-    if (staleH > 24) return "新聞快照已逾 24 小時過期，本步停用不採用舊新聞。";
+    if (staleH > 5) return "新聞快照已逾 5 小時過期（快照 " + taipei(state.snap.generatedAt) + "），本步停用不採用舊新聞、不拿舊情緒背書或否決。";
     var b = state.snap.bySym ? state.snap.bySym[sym] : null;
     var mkt = marketConclusion("crypto");
     var trend = state.trending.indexOf(sym) >= 0 ? "；CoinGecko 熱門搜尋榜上有名（散戶關注升溫，追高防出貨）" : "";
@@ -146,7 +148,7 @@
         }).join("") + "</ul>";
     }
     html += '<p class="pool-info">更新 ' + taipei(state.loadedAt || Date.now()) + "（UTC+8）" +
-      (state.snap ? "；新聞快照 " + taipei(state.snap.generatedAt) + "、" + (state.snap.sourcesOk || []).length + " 源成功" +
+      (state.snap ? "；新聞快照 " + taipei(state.snap.generatedAt) + "（" + ageText(state.snap.generatedAt) + (Date.now()-state.snap.generatedAt>5*3600e3 ? "，⚠逾5小時過期已排除計分" : "，5小時窗內") + "）、" + (state.snap.sourcesOk || []).length + " 源成功" +
         ((state.snap.sourcesFail || []).length ? "、失敗 " + state.snap.sourcesFail.length + " 源" : "") : "；新聞快照缺失") +
       (state.errors.length ? "；即時源失敗：" + esc(state.errors.join("、")) : "") +
       "。情緒為標題關鍵字估計非事實查核；單源未查證不當進場理由；不加分不放寬門檻。</p>";
