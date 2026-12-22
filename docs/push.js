@@ -1,6 +1,7 @@
 "use strict";
 /* 合格訊號推播（PWA Web Push + 本機通知 fallback）
-   - 真推播（App 關閉也收到）：PushManager 訂閱存 Supabase，後台掃描器用 VAPID 私鑰發送。
+   - 真推播（App 關閉也收到）：PushManager 訂閱產生訂閱碼，使用者貼給 Muse 一次，
+     後台存本機訂閱檔並用 VAPID 私鑰發送（2026-12-22 使用者要求不用 Supabase）。
    - 本機通知：頁面開著掃到新合格訊號時，經 Service Worker 跳系統通知（去重 72 小時）。
    - iPhone：iOS 16.4+ 且必須「加入主畫面」後從圖示開啟，Safari 分頁內無法訂閱推播。 */
 (function () {
@@ -47,17 +48,8 @@
     if (sync !== false) syncPrefs();
   }
   async function syncPrefs() {
-    /* 已訂閱才同步；未訂閱時偏好先存本機，按開啟推播時一併寫入訂閱列 */
-    try {
-      if (!pushSupported() || !cfg.supabaseUrl || !cfg.supabaseAnonKey) return;
-      reg = reg || await navigator.serviceWorker.ready;
-      var sub = await reg.pushManager.getSubscription();
-      if (!sub) return;
-      await saveSubscription(sub);
-      setWatchStatus("關注設定已同步：App 關閉時後台只推你選的幣與 BTC 方向變化。");
-    } catch (e) {
-      setWatchStatus("關注設定已存本機，後台同步待完成（" + (e && e.message ? e.message : e) + "）。頁面開著的通知不受影響。");
-    }
+    /* 不用 Supabase：偏好存本機，綁定時併入訂閱碼；改偏好後再按推播按鈕複製新碼貼給 Muse */
+    setWatchStatus("關注設定已存本機。改完關注後，按上方推播按鈕複製新訂閱碼貼到 Muse 聊天，後台才會同步。");
   }
   function setWatchStatus(t) { var el = document.getElementById("watchStatus"); if (el) el.textContent = t; }
   function renderWatch() {
@@ -169,52 +161,24 @@
     return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
   }
 
+  function subscriptionCode(json) {
+    var payload = { endpoint: json.endpoint, p256dh: json.keys && json.keys.p256dh,
+      auth: json.keys && json.keys.auth, watch_coins: prefs.coins,
+      notify_btc: prefs.btc, notify_watch_qualified: prefs.watchQualified,
+      notify_watch_dir: prefs.watchDir, notify_all_qualified: prefs.allQualified,
+      notify_funding: prefs.funding, notify_distribution: true };
+    var raw = unescape(encodeURIComponent(JSON.stringify(payload)));
+    return "DHPS1." + btoa(raw).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  }
+  async function copySubscriptionCode(sub) {
+    var code = subscriptionCode(sub.toJSON());
+    try { await navigator.clipboard.writeText(code); return { code: code, copied: true }; }
+    catch (e) { return { code: code, copied: false }; }
+  }
   async function saveSubscription(sub) {
     var json = sub.toJSON();
     try { localStorage.setItem("dh_push_sub", JSON.stringify(json)); } catch (e) {}
-    if (!cfg.supabaseUrl || !cfg.supabaseAnonKey) return "local";
-    var res = await fetch(cfg.supabaseUrl + "/rest/v1/push_subscriptions?on_conflict=endpoint", {
-      method: "POST",
-      headers: {
-        "apikey": cfg.supabaseAnonKey,
-        "Authorization": "Bearer " + cfg.supabaseAnonKey,
-        "Content-Type": "application/json",
-        "Prefer": "resolution=merge-duplicates,return=minimal"
-      },
-      body: JSON.stringify({
-        endpoint: json.endpoint,
-        p256dh: json.keys && json.keys.p256dh,
-        auth: json.keys && json.keys.auth,
-        user_agent: navigator.userAgent.slice(0, 200),
-        watch_coins: prefs.coins,
-        notify_btc: prefs.btc,
-        notify_watch_qualified: prefs.watchQualified,
-        notify_watch_dir: prefs.watchDir,
-        notify_all_qualified: prefs.allQualified,
-        notify_funding: prefs.funding
-      })
-    });
-    if (!res.ok) {
-      /* 舊版訂閱表還沒有關注欄位時，退回只寫基本訂閱，不讓推播開不起來 */
-      var retry = await fetch(cfg.supabaseUrl + "/rest/v1/push_subscriptions?on_conflict=endpoint", {
-        method: "POST",
-        headers: {
-          "apikey": cfg.supabaseAnonKey,
-          "Authorization": "Bearer " + cfg.supabaseAnonKey,
-          "Content-Type": "application/json",
-          "Prefer": "resolution=merge-duplicates,return=minimal"
-        },
-        body: JSON.stringify({
-          endpoint: json.endpoint,
-          p256dh: json.keys && json.keys.p256dh,
-          auth: json.keys && json.keys.auth,
-          user_agent: navigator.userAgent.slice(0, 200)
-        })
-      });
-      if (!retry.ok) throw new Error("後台訂閱表未就緒（HTTP " + retry.status + "），需先跑 push-setup.sql");
-      return "remote-basic";
-    }
-    return "remote";
+    return "local-code";
   }
 
   async function refreshBtn() {
@@ -240,19 +204,23 @@
     if (perm !== "granted") { setStatus("通知權限未允許，推播無法開啟。可在系統設定 → 通知裡重新允許。"); refreshBtn(); return; }
     reg = reg || await navigator.serviceWorker.ready;
     var sub = await reg.pushManager.getSubscription();
-    if (sub) { // 已訂閱：送一則本機測試通知
+    if (sub) { // 已訂閱：複製訂閱碼供綁定/同步偏好，並送本機測試通知
+      var c0 = await copySubscriptionCode(sub);
       await reg.showNotification("cheng 數據獵手", { body: "推播測試：合格訊號會這樣通知你。", tag: "dh-test", icon: "icon.svg" });
-      setStatus("推播已開啟，測試通知已送出。");
+      setStatus(c0.copied
+        ? "訂閱碼已複製：貼到 Muse 聊天一次完成綁定，之後 App 關閉也會收到系統通知。"
+        : "複製失敗，請長按複製這串訂閱碼貼到 Muse 聊天：" + c0.code);
       return;
     }
     sub = await reg.pushManager.subscribe({
       userVisibleOnly: true,
       applicationServerKey: urlB64ToUint8(cfg.vapidPublicKey)
     });
-    var where = await saveSubscription(sub);
-    setStatus(where === "remote"
-      ? "推播訂閱完成：App 關閉時，後台掃到新合格訊號也會推播到這支手機。"
-      : "已訂閱（本機保存）；後台訂閱表就緒後重新按一次即可同步。");
+    await saveSubscription(sub);
+    var c1 = await copySubscriptionCode(sub);
+    setStatus(c1.copied
+      ? "訂閱碼已複製：貼到 Muse 聊天一次完成綁定，之後 App 關閉也會收到系統通知。"
+      : "複製失敗，請長按複製這串訂閱碼貼到 Muse 聊天：" + c1.code);
     await reg.showNotification("cheng 數據獵手", { body: "推播已開啟：新合格訊號會通知你。", tag: "dh-test", icon: "icon.svg" });
     refreshBtn();
   }
