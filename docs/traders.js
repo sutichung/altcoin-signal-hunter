@@ -19,10 +19,17 @@ function twTime(ts){try{return new Date(ts).toLocaleString("zh-TW",{timeZone:"As
 function money(v){if(v==null||!isFinite(v))return"—";var a=Math.abs(v),s=v<0?"-":"";
  if(a>=1e8)return s+"$"+(a/1e8).toFixed(2)+"億";if(a>=1e4)return s+"$"+(a/1e4).toFixed(1)+"萬";return s+"$"+a.toFixed(0);}
 async function getJSON(url,opts){
- var ctrl=new AbortController();var t=setTimeout(function(){ctrl.abort();},9000);
- try{var r=await fetch(url,Object.assign({signal:ctrl.signal},opts||{}));
-  if(!r.ok)throw new Error("HTTP "+r.status);return await r.json();}
- finally{clearTimeout(t);}
+ var urls=[url];
+ if(url.indexOf("https://www.okx.com")===0)urls.push(url.replace("https://www.okx.com","https://openapi.okx.com"));
+ if(url.indexOf("https://fapi.binance.com")===0)urls.push(url.replace("https://fapi.binance.com","https://www.binance.com"));
+ var lastErr;
+ for(var i=0;i<urls.length;i++){
+  var ctrl=new AbortController();var t=setTimeout(function(){ctrl.abort();},9000);
+  try{var r=await fetch(urls[i],Object.assign({signal:ctrl.signal},opts||{}));
+   if(!r.ok)throw new Error("HTTP "+r.status);return await r.json();}
+  catch(e){lastErr=e;}finally{clearTimeout(t);}
+ }
+ throw lastErr;
 }
 async function pool(jobs,n){
  var i=0;async function worker(){while(i<jobs.length){var j=jobs[i++];try{await j();}catch(e){}}}
@@ -34,9 +41,9 @@ function blankCoin(sym){return{sym:sym,ex:{},consensus:null};}
 async function fetchCoin(c){
  var sym=c.sym,jobs=[];
  jobs.push(async function(){ /* Binance 頂尖持倉＋全體 */
-  var top=await getJSON("https://www.binance.com/futures/data/topLongShortPositionRatio?symbol="+sym+"USDT&period=1h&limit=7");
+  var top=await getJSON("https://fapi.binance.com/futures/data/topLongShortPositionRatio?symbol="+sym+"USDT&period=1h&limit=7");
   var last=top[top.length-1],first=top[0];
-  var g=await getJSON("https://www.binance.com/futures/data/globalLongShortAccountRatio?symbol="+sym+"USDT&period=1h&limit=1");
+  var g=await getJSON("https://fapi.binance.com/futures/data/globalLongShortAccountRatio?symbol="+sym+"USDT&period=1h&limit=1");
   var gl=g[g.length-1];
   c.ex.Binance={topLong:parseFloat(last.longAccount)*100,
     allLong:gl?parseFloat(gl.longAccount)*100:null,
@@ -67,11 +74,20 @@ async function fetchCoin(c){
   if(!isFinite(v))throw new Error("empty");
   c.ex.OKX={topLong:null,allLong:ratioToLongPct(v),taker:taker,ts:parseInt(j.data[0][0])};
  });
- jobs.push(async function(){ /* Bybit 全體帳戶比（可能區域封鎖） */
-  var j=await getJSON("https://api.bybit.com/v5/market/account-ratio?category=linear&symbol="+sym+"USDT&period=1h&limit=1");
+ jobs.push(async function(){ /* Bybit 全體帳戶比：手機瀏覽器直連官方雙網域
+   api.bybit.com 主網域＋api.bytick.com 官方備用（Bybit Integration Guidance 明列兩者皆可用）。
+   後端伺服器出口在限制地區（美/陸 IP 官方明訂 403）兩網域同被 CloudFront 擋；
+   台灣不在 Bybit 服務限制名單，使用者手機台灣 IP 直連有機會通（仍受 CORS 政策影響，
+   讀不到就誠實標示，不用代理/VPN 繞）。 */
+  var hosts=["https://api.bybit.com","https://api.bytick.com"],j=null,used=null;
+  for(var h=0;h<hosts.length;h++){
+   try{j=await getJSON(hosts[h]+"/v5/market/account-ratio?category=linear&symbol="+sym+"USDT&period=1h&limit=1");
+    used=hosts[h];break;}catch(e){}
+  }
   var r=j&&j.result&&j.result.list&&j.result.list[0];
   if(!r)throw new Error("empty");
-  c.ex.Bybit={topLong:null,allLong:parseFloat(r.buyRatio)*100,ts:parseInt(r.timestamp)};
+  c.ex.Bybit={topLong:null,allLong:parseFloat(r.buyRatio)*100,ts:parseInt(r.timestamp),
+   note:"手機直連 "+used.replace("https://","")};
  });
  await pool(jobs,5);
  return c;
@@ -123,6 +139,7 @@ function exRow(name,d){
  if(d.posLong!=null&&d.allLong!=null)extra.push("帳戶 "+pct(d.allLong));
  if(d.taker!=null&&isFinite(d.taker))extra.push("主動買賣比 "+d.taker.toFixed(2));
  if(d.chg6h!=null&&isFinite(d.chg6h))extra.push("頂尖比6h "+(d.chg6h>=0?"+":"")+d.chg6h.toFixed(1)+"%");
+ if(d.note)extra.push(d.note);
  return '<div class="tr-ex"><span class="tr-exname">'+name+'</span>'+bar+
   '<span class="tr-val mono">'+kind+" "+pct(main)+'</span>'+
   (extra.length?'<span class="tr-extra">'+esc(extra.join(" · "))+"</span>":"")+"</div>";

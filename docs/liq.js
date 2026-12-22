@@ -116,12 +116,18 @@
   function $(id) { return document.getElementById(id); }
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
   async function fetchJSON(url) {
-    var ctrl = new AbortController(), t = setTimeout(function () { ctrl.abort(); }, 8000);
-    try {
-      var r = await fetch(url, { signal: ctrl.signal });
-      if (!r.ok) throw new Error("HTTP " + r.status);
-      return await r.json();
-    } finally { clearTimeout(t); }
+    var urls = [url];
+    if (url.indexOf("https://www.okx.com") === 0) urls.push(url.replace("https://www.okx.com", "https://openapi.okx.com"));
+    var lastErr;
+    for (var i = 0; i < urls.length; i++) {
+      var ctrl = new AbortController(), t = setTimeout(function () { ctrl.abort(); }, 8000);
+      try {
+        var r = await fetch(urls[i], { signal: ctrl.signal });
+        if (!r.ok) throw new Error("HTTP " + r.status);
+        return await r.json();
+      } catch (e) { lastErr = e; } finally { clearTimeout(t); }
+    }
+    throw lastErr;
   }
   var cache = {}; /* sym -> {at, result} */
   async function loadLiq(sym) {
