@@ -333,7 +333,7 @@ details.analysis-fold>summary:active{opacity:.7}
 .signal-fork-grid .fork-desc{display:block;margin-top:4px;color:var(--muted);font-size:13px;line-height:1.45}
 .signal-fork-grid .fork-count{display:inline-block;margin-top:8px;font-size:12px;font-weight:800;color:var(--accent)}
 @media(min-width:901px){.signal-fork{bottom:24px}}
-/* traders zone v1222-1830 */
+/* traders zone v1222-1930 */
 .tr-ex{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:5px 0;border-bottom:1px dashed var(--line);font-size:13px}
 .tr-exname{font-weight:800;min-width:62px}
 .tr-bar{flex:1;min-width:70px;height:8px;border-radius:99px;background:var(--short);opacity:.85;overflow:hidden;display:inline-block}
@@ -345,7 +345,7 @@ details.analysis-fold>summary:active{opacity:.7}
 </style>
 </head>
 <body>
-<header class="topbar"><div class="wrap"><div class="logo" aria-hidden="true">C</div><h1>cheng 數據獵手</h1><span class="clock mono" id="twClock" title="台灣時間 UTC+8">UTC+8 --:--:--</span><span class="ver mono">v1222-1830</span></div></header>
+<header class="topbar"><div class="wrap"><div class="logo" aria-hidden="true">C</div><h1>cheng 數據獵手</h1><span class="clock mono" id="twClock" title="台灣時間 UTC+8">UTC+8 --:--:--</span><span class="ver mono">v1222-1930</span></div></header>
 
 <div class="statusbar">
 <div class="wrap status-row">
@@ -1118,8 +1118,8 @@ function analyze(sym, candlesIn, ticker, cat, tf, feePct, ctx = {}) {
     conflicts.push("大週期全逆勢（" + (mtfLabel ?? "") + "），不逆大勢給訊號");
   if (fundingRate != null && (dir > 0 && fundingRate >= 0.001 || dir < 0 && fundingRate <= -0.001))
     conflicts.push("資金費率極端擁擠（" + (fundingRate * 100).toFixed(3) + "%/8h），擠壓風險過高");
-  if (xSpreadPct != null && xSpreadPct > 0.8)
-    conflicts.push("跨所價差 " + xSpreadPct.toFixed(2) + "% > 0.8%，價格不可信 fail-closed");
+  if (xSpreadPct != null && xSpreadPct > 0.5)
+    conflicts.push("跨所價差 " + xSpreadPct.toFixed(2) + "% > 0.5%，價格不可信 fail-closed（與後端一致）");
   if (Math.sign(align) === -dir && Math.abs(align) >= 1 && st.dir === -dir)
     conflicts.push("EMA 排列與 Supertrend 雙雙逆向，趨勢證據自相矛盾");
   if (adx != null && adx < 15 && Math.abs(score) >= threshold)
@@ -1141,6 +1141,26 @@ function analyze(sym, candlesIn, ticker, cat, tf, feePct, ctx = {}) {
     conflicts.push("低效盤整（ER " + effRatio.toFixed(2) + " <0.12 且 Choppiness " + chopIdx.toFixed(0) + " >61.8），趨勢效率不足，訊號再好也降觀察");
   if (whale && whale.bookSpreadPct != null && whale.bookSpreadPct >= 0.5)
     conflicts.push("訂單簿買賣價差 " + whale.bookSpreadPct.toFixed(2) + "% ≥0.5%，流動性壓力過高，滑價風險大，降觀察");
+  /* 高波動嚴格門檻（2026-12-22 與後端 volatile_strict 對齊）：
+     ATR% 達該週期高波動線時，量比≥1.2、主動流＋訂單簿雙同向≥0.10、
+     ADX≥25、資金費同向擁擠<0.05%、趨勢同向，缺一降觀察。
+     舊網站缺這組確認，ONDO 因此在網站合格、後端不合格。 */
+  const volatileStrict = atrPct >= TF_ATR_HIGH[tf];
+  const volatileFailures = [];
+  if (volatileStrict) {
+    if (volRatio < 1.2)
+      volatileFailures.push("量比 " + volRatio.toFixed(2) + " <1.2");
+    if (!(flowImbalance != null && bookImbalance != null && flowImbalance * dir >= 0.10 && bookImbalance * dir >= 0.10))
+      volatileFailures.push("微結構未雙確認（主動流 " + (flowImbalance == null ? "缺失" : flowImbalance.toFixed(2)) + "、訂單簿 " + (bookImbalance == null ? "缺失" : bookImbalance.toFixed(2)) + "，需雙雙同向 ≥0.10）");
+    if (adx == null || adx < 25)
+      volatileFailures.push("ADX " + (adx == null ? "缺失" : adx.toFixed(1)) + " <25");
+    if (fundingRate != null && fundingRate * dir >= 0.0005)
+      volatileFailures.push("資金費率同向擁擠 " + (fundingRate * 100).toFixed(3) + "%/8h ≥0.05%");
+    if (Math.sign(e20 - e50) !== dir || st.dir !== dir)
+      volatileFailures.push("EMA/Supertrend 未全同向");
+    if (volatileFailures.length)
+      conflicts.push("高波動嚴格門檻未過（ATR% " + atrPct.toFixed(2) + "）：" + volatileFailures.join("；") + "，降觀察不給價位");
+  }
   if (whaleScore != null && whaleScore * dir <= -55 && Math.abs(score) < threshold + 12)
     conflicts.push("大戶強勢反向（" + whaleLabel + "，指標 " + whaleScore + "），與訊號方向對作，證據未強到可逆大戶");
   const base = {
@@ -1160,6 +1180,7 @@ function analyze(sym, candlesIn, ticker, cat, tf, feePct, ctx = {}) {
       inefficientChop: inefficientChop ? "fail" : "pass",
       supertrendFlip: st.flipAge <= 1 ? "fail" : "pass",
       extensionChase: extensionChase ? "fail" : "pass",
+      volatileStrict: volatileFailures.length ? "fail" : "pass",
       derivativesData: missingDerivs.length ? "missing:" + missingDerivs.join(",") : "pass",
       marketRegime: regimeFailures.length ? "fail" : "pass",
       conflicts: conflicts.length ? "fail" : "pass"
@@ -1313,8 +1334,9 @@ function analyze(sym, candlesIn, ticker, cat, tf, feePct, ctx = {}) {
   const riskPct = risk / entryMid * 100;
   const costR = costPct / riskPct;
   base.costR = costR;
-  if (costR > COST_R_MAX) {
-    return watchOut("costR = " + costR.toFixed(3) + " 超過門檻 " + COST_R_MAX + "（來回成本約 " + costPct.toFixed(3) + "% ÷ 止損距離 " + riskPct.toFixed(2) + "%），成本吃掉太多風險額度，只觀察。", ["costR " + costR.toFixed(3) + " 需降到 ≤" + COST_R_MAX + "（等止損距離拉開或價差收窄）"]);
+  const costRMax = atrPct >= TF_ATR_HIGH[tf] ? 0.10 : COST_R_MAX;
+  if (costR > costRMax) {
+    return watchOut("costR = " + costR.toFixed(3) + " 超過門檻 " + costRMax + (costRMax < COST_R_MAX ? "（高波動嚴格門檻，與後端一致）" : "") + "（來回成本約 " + costPct.toFixed(3) + "% ÷ 止損距離 " + riskPct.toFixed(2) + "%），成本吃掉太多風險額度，只觀察。", ["costR " + costR.toFixed(3) + " 需降到 ≤" + costRMax + "（等止損距離拉開或價差收窄）"]);
   }
   {
     const win50 = candles.slice(-51, -1);
@@ -1364,7 +1386,7 @@ function analyze(sym, candlesIn, ticker, cat, tf, feePct, ctx = {}) {
   base.status = dir > 0 ? "long" : "short";
   /* 硬規則 B9：發出時凍結價格/時間/分數/各 gate 結果，事後只
      追加結果、不改原訊號 */
-  base.gateResults.costR = costR <= COST_R_MAX ? "pass" : "fail";
+  base.gateResults.costR = costR <= (atrPct >= TF_ATR_HIGH[tf] ? 0.10 : COST_R_MAX) ? "pass" : "fail";
   base.frozen = Object.freeze({
     price: price, analyzedAt: base.analyzedAt, score: score,
     threshold: threshold, dir: dir,
@@ -4264,7 +4286,7 @@ setTimeout(function(){buildTwUniverse(false).catch(function(){});},9000);
 <script src="traders.js?v=12200955"></script>
 <script src="calibration.js?v=12200900"></script>
 <script src="knowledge.js?v=12200900"></script>
-<script src="agents.js?v=12221830"></script>
+<script src="agents.js?v=12221930"></script>
 <script src="selfheal.js?v=12200835"></script>
 <script>
 /* device-responsive-v1：自動偵測裝置類型，旋轉/視窗縮放即時更新 */
@@ -4282,9 +4304,9 @@ setTimeout(function(){buildTwUniverse(false).catch(function(){});},9000);
 })();
 </script>
 <script>
-/* auto-update v1222-1830：書籤/主畫面不用刪，偵測新版自動刷新 */
+/* auto-update v1222-1930：書籤/主畫面不用刪，偵測新版自動刷新 */
 (function(){
- var APP_VERSION="v1222-1830";
+ var APP_VERSION="v1222-1930";
  function tryUpdate(newV){
   try{
    var prev=JSON.parse(localStorage.getItem("dh_update_try")||"null");
