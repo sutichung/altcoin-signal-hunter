@@ -333,7 +333,7 @@ details.analysis-fold>summary:active{opacity:.7}
 .signal-fork-grid .fork-desc{display:block;margin-top:4px;color:var(--muted);font-size:13px;line-height:1.45}
 .signal-fork-grid .fork-count{display:inline-block;margin-top:8px;font-size:12px;font-weight:800;color:var(--accent)}
 @media(min-width:901px){.signal-fork{bottom:24px}}
-/* traders zone v1222-1810 */
+/* traders zone v1222-1830 */
 .tr-ex{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:5px 0;border-bottom:1px dashed var(--line);font-size:13px}
 .tr-exname{font-weight:800;min-width:62px}
 .tr-bar{flex:1;min-width:70px;height:8px;border-radius:99px;background:var(--short);opacity:.85;overflow:hidden;display:inline-block}
@@ -345,7 +345,7 @@ details.analysis-fold>summary:active{opacity:.7}
 </style>
 </head>
 <body>
-<header class="topbar"><div class="wrap"><div class="logo" aria-hidden="true">C</div><h1>cheng 數據獵手</h1><span class="clock mono" id="twClock" title="台灣時間 UTC+8">UTC+8 --:--:--</span><span class="ver mono">v1222-1810</span></div></header>
+<header class="topbar"><div class="wrap"><div class="logo" aria-hidden="true">C</div><h1>cheng 數據獵手</h1><span class="clock mono" id="twClock" title="台灣時間 UTC+8">UTC+8 --:--:--</span><span class="ver mono">v1222-1830</span></div></header>
 
 <div class="statusbar">
 <div class="wrap status-row">
@@ -3783,7 +3783,8 @@ function thinkingHTML(i){
     steps.push(["7 新聞查證與論壇",window.DHNews?DHNews.forSym(i.sym,i.dir):"新聞模組載入中，本步不補假、不影響原門檻。"]);
     steps.push(["8 勝率校準",window.DHCalib?DHCalib.forItem(i):"校準模組載入中，本步不補假、不宣稱勝率。"]);
     steps.push(["9 後台學習（盤勢·心理·金融）",window.DHKnowledge?DHKnowledge.forItem(i):"學習模組載入中，本步不補假、不影響原門檻。"]);
-    steps.push(["10 結論",i.status!=="watch"
+    steps.push(["10 多Agent彙整（技術/莊家/新聞/量化/風險/宏觀）",window.DHAgents?DHAgents.summaryText(i):"Agent 模組載入中，本步不補假、不影響原門檻。"]);
+    steps.push(["11 結論",i.status!=="watch"
       ?("合格"+(i.status==="long"?(i.market==="spot"?"買點":"做多"):"做空")+" "+(i.grade||"")+" 級：分數 "+i.score+" / ±"+i.threshold+"，進場 "+fmt(i.entryLow)+" – "+fmt(i.entryHigh)+"，止損 "+fmt(i.sl)+"，TP1 "+fmt(i.tp1)+"，TP2 "+fmt(i.tp2)+"。勝率校準見上一步，樣本不足不宣稱勝率。")
       :("只觀察不給價位：分數 "+i.score+" / ±"+i.threshold+(i.missing&&i.missing.length?"，還缺："+i.missing[0]:"")+"。證據不足不硬湊。")]);
   }
@@ -4263,6 +4264,7 @@ setTimeout(function(){buildTwUniverse(false).catch(function(){});},9000);
 <script src="traders.js?v=12200955"></script>
 <script src="calibration.js?v=12200900"></script>
 <script src="knowledge.js?v=12200900"></script>
+<script src="agents.js?v=12221830"></script>
 <script src="selfheal.js?v=12200835"></script>
 <script>
 /* device-responsive-v1：自動偵測裝置類型，旋轉/視窗縮放即時更新 */
@@ -4280,9 +4282,9 @@ setTimeout(function(){buildTwUniverse(false).catch(function(){});},9000);
 })();
 </script>
 <script>
-/* auto-update v1222-1810：書籤/主畫面不用刪，偵測新版自動刷新 */
+/* auto-update v1222-1830：書籤/主畫面不用刪，偵測新版自動刷新 */
 (function(){
- var APP_VERSION="v1222-1810";
+ var APP_VERSION="v1222-1830";
  function tryUpdate(newV){
   try{
    var prev=JSON.parse(localStorage.getItem("dh_update_try")||"null");
