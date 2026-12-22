@@ -216,7 +216,7 @@ footer{padding:18px 0 26px;color:var(--muted);font-size:12px;text-align:center}
 .bottomnav{display:none}
 @media(max-width:900px){
 body{padding-bottom:calc(64px + env(safe-area-inset-bottom,0px))}
-.bottomnav{display:grid;grid-template-columns:repeat(7,1fr);position:fixed;left:0;right:0;bottom:0;z-index:40;background:var(--panel);border-top:1px solid var(--line);padding:4px 8px calc(4px + env(safe-area-inset-bottom,0px))}
+.bottomnav{display:grid;grid-template-columns:repeat(8,1fr);position:fixed;left:0;right:0;bottom:0;z-index:40;background:var(--panel);border-top:1px solid var(--line);padding:4px 8px calc(4px + env(safe-area-inset-bottom,0px))}
 .bottomnav button{border:0;background:transparent;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:1px;min-height:52px;border-radius:10px;font-size:12px;font-weight:700;padding:5px 2px}
 .bottomnav button svg{width:21px;height:21px}
 .bottomnav button[aria-current="page"]{color:var(--accent)}
@@ -334,7 +334,7 @@ details.analysis-fold>summary:active{opacity:.7}
 .signal-fork-grid .fork-desc{display:block;margin-top:4px;color:var(--muted);font-size:13px;line-height:1.45}
 .signal-fork-grid .fork-count{display:inline-block;margin-top:8px;font-size:12px;font-weight:800;color:var(--accent)}
 @media(min-width:901px){.signal-fork{bottom:24px}}
-/* traders zone v1222-2010 */
+/* traders zone v1222-2040 */
 .tr-ex{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:5px 0;border-bottom:1px dashed var(--line);font-size:13px}
 .tr-exname{font-weight:800;min-width:62px}
 .tr-bar{flex:1;min-width:70px;height:8px;border-radius:99px;background:var(--short);opacity:.85;overflow:hidden;display:inline-block}
@@ -346,7 +346,7 @@ details.analysis-fold>summary:active{opacity:.7}
 </style>
 </head>
 <body>
-<header class="topbar"><div class="wrap"><div class="logo" aria-hidden="true">C</div><h1>cheng 數據獵手</h1><span class="clock mono" id="twClock" title="台灣時間 UTC+8">UTC+8 --:--:--</span><span class="ver mono">v1222-2010</span></div></header>
+<header class="topbar"><div class="wrap"><div class="logo" aria-hidden="true">C</div><h1>cheng 數據獵手</h1><span class="clock mono" id="twClock" title="台灣時間 UTC+8">UTC+8 --:--:--</span><span class="ver mono">v1222-2040</span></div></header>
 
 <div class="statusbar">
 <div class="wrap status-row">
@@ -542,6 +542,23 @@ details.analysis-fold>summary:active{opacity:.7}
 <div id="tradersLead"></div>
 </div>
 
+<div id="posView" hidden>
+<section class="reco" aria-label="我的倉位即時分析">
+<div class="reco-head"><h2>我的倉位</h2><span class="reco-badge">即時結合系統 · 零金鑰</span></div>
+<div class="reco-empty">輸入你的倉位，系統每15秒抓即時價＋掃描分數，給出／減倉／留結論與爆倉距離。資料只存這支手機，不上傳。真唯讀API自動同步只能在後台跑（金鑰進Secure Vault、絕不進網站），需要時跟Muse說。</div>
+<form id="posForm" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px">
+<input id="posSym" placeholder="幣種，如 ONDO" aria-label="幣種" style="font-size:16px;padding:10px;border-radius:12px">
+<select id="posSide" aria-label="方向" style="font-size:16px;padding:10px;border-radius:12px"><option value="long">做多</option><option value="short">做空</option></select>
+<input id="posEntry" type="number" step="any" inputmode="decimal" placeholder="進場價" aria-label="進場價" style="font-size:16px;padding:10px;border-radius:12px">
+<input id="posLiq" type="number" step="any" inputmode="decimal" placeholder="爆倉價（選填）" aria-label="爆倉價" style="font-size:16px;padding:10px;border-radius:12px">
+<input id="posLev" type="number" step="any" inputmode="decimal" placeholder="槓桿（選填）" aria-label="槓桿" style="font-size:16px;padding:10px;border-radius:12px">
+<button type="submit" class="btn">加入並即時分析</button>
+</form>
+<div id="posMeta" class="mono" style="margin-top:8px"></div>
+</section>
+<div id="posCards"></div>
+</div>
+
 </main>
 
 
@@ -575,6 +592,10 @@ CFD<span class="count mono" id="navCfdCount">–</span>
 <button type="button" data-tab="traders" aria-current="false">
 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/></svg>
 頂尖<span class="count mono" id="navTradersCount">–</span>
+</button>
+<button type="button" data-tab="pos" aria-current="false">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+倉位<span class="count mono" id="navPosCount">–</span>
 </button>
 </nav>
 
@@ -4166,9 +4187,10 @@ function showView(v){
   $("cfdView").hidden=v!=="cfd";
   $("quantView").hidden=v!=="quant";
   $("tradersView").hidden=v!=="traders";
+  $("posView").hidden=v!=="pos";
   document.querySelectorAll(".bottomnav button").forEach(function(b){
     var t=b.getAttribute("data-tab");
-    b.setAttribute("aria-current",(t==="reco"&&v==="home")||(t==="signals"&&v==="signals")||(t==="tw"&&v==="tw")||(t==="us"&&v==="us")||(t==="cfd"&&v==="cfd")||(t==="quant"&&v==="quant")||(t==="traders"&&v==="traders")?"page":"false");
+    b.setAttribute("aria-current",(t==="reco"&&v==="home")||(t==="signals"&&v==="signals")||(t==="tw"&&v==="tw")||(t==="us"&&v==="us")||(t==="cfd"&&v==="cfd")||(t==="quant"&&v==="quant")||(t==="traders"&&v==="traders")||(t==="pos"&&v==="pos")?"page":"false");
   });
   window.scrollTo({top:0,behavior:"smooth"});
 }
@@ -4180,8 +4202,9 @@ function setMarketTab(m){
   else if(m==="cfd"){showView("cfd");if(window.scanCfd)window.scanCfd(false);}
   else if(m==="quant"){showView("quant");if(window.scanQuant)window.scanQuant(false);}
   else if(m==="traders"){showView("traders");if(window.scanTraders)window.scanTraders(false);}
+  else if(m==="pos"){showView("pos");if(window.DHPositions)DHPositions.render();}
   else{
-    if(state.view==="tw"||state.view==="us"||state.view==="cfd"||state.view==="quant"||state.view==="traders")showView("home");
+    if(state.view==="tw"||state.view==="us"||state.view==="cfd"||state.view==="quant"||state.view==="traders"||state.view==="pos")showView("home");
     renderCrypto();
   }
   updateLiveLine();
@@ -4251,7 +4274,7 @@ document.querySelectorAll("[data-signal-fork]").forEach(function(b){
 $("signalForkBackdrop").addEventListener("click",closeSignalFork);
 document.addEventListener("keydown",function(e){if(e.key==="Escape")closeSignalFork();});
 function goTab(tab){
-  if(tab==="tw"||tab==="us"||tab==="cfd"||tab==="quant"||tab==="traders"){setMarketTab(tab);return;}
+  if(tab==="tw"||tab==="us"||tab==="cfd"||tab==="quant"||tab==="traders"||tab==="pos"){setMarketTab(tab);return;}
   state.marketTab="all";
   showView(tab==="signals"?"signals":"home");
   renderCrypto();
@@ -4296,17 +4319,18 @@ priceLoop();
 setTimeout(function(){buildTwUniverse(false).catch(function(){});},9000);
 
 </script>
-<script src="push-config.js?v=12222010"></script>
-<script src="push.js?v=12222010"></script>
-<script src="liq.js?v=12222010"></script>
-<script src="us-cfd.js?v=12222010"></script>
-<script src="news.js?v=12222010"></script>
-<script src="quant.js?v=12222010"></script>
-<script src="traders.js?v=12222010"></script>
-<script src="calibration.js?v=12222010"></script>
-<script src="knowledge.js?v=12222010"></script>
+<script src="push-config.js?v=12222040"></script>
+<script src="push.js?v=12222040"></script>
+<script src="liq.js?v=12222040"></script>
+<script src="us-cfd.js?v=12222040"></script>
+<script src="news.js?v=12222040"></script>
+<script src="quant.js?v=12222040"></script>
+<script src="traders.js?v=12222040"></script>
+<script src="calibration.js?v=12222040"></script>
+<script src="knowledge.js?v=12222040"></script>
 <script src="agents.js?v=12221930"></script>
-<script src="selfheal.js?v=12222010"></script>
+<script src="positions.js?v=12222040"></script>
+<script src="selfheal.js?v=12222040"></script>
 <script>
 /* device-responsive-v1：自動偵測裝置類型，旋轉/視窗縮放即時更新 */
 (function(){
@@ -4323,9 +4347,9 @@ setTimeout(function(){buildTwUniverse(false).catch(function(){});},9000);
 })();
 </script>
 <script>
-/* auto-update v1222-2010：書籤/主畫面不用刪，偵測新版自動刷新 */
+/* auto-update v1222-2040：書籤/主畫面不用刪，偵測新版自動刷新 */
 (function(){
- var APP_VERSION="v1222-2010";
+ var APP_VERSION="v1222-2040";
  function tryUpdate(newV){
   try{
    var prev=JSON.parse(localStorage.getItem("dh_update_try")||"null");
