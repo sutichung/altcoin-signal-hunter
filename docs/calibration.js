@@ -19,7 +19,7 @@
   function pct(x) { return (x * 100).toFixed(1) + "%"; }
   function fmtGroup(g) {
     if (!g) return "n=0/30";
-    if (g.sufficient && g.win_rate != null) {
+    if (g.sufficient && g.n>=30 && g.win_rate != null && g.win_rate>=0 && g.win_rate<=1) {
       var ci = g.win_ci95 ? "（95% 區間 " + pct(g.win_ci95[0]) + "–" + pct(g.win_ci95[1]) + "）" : "";
       return "校準勝率 " + pct(g.win_rate) + ci + "，n=" + g.n +
         "（" + g.wins + " 勝 " + g.losses + " 敗，平均淨 " +
@@ -36,7 +36,7 @@
     var bucketG = label && snap.buckets ? snap.buckets[label] : null;
     var levels = [["該幣×區間", bothG], ["該幣", symG], ["分數區間", bucketG]];
     for (var k = 0; k < levels.length; k++) {
-      if (levels[k][1] && levels[k][1].sufficient)
+      if (levels[k][1] && levels[k][1].sufficient && levels[k][1].n>=30)
         return { source: levels[k][0], group: levels[k][1], label: label,
                  symG: symG, bucketG: bucketG, bothG: bothG };
     }

@@ -133,7 +133,7 @@
       var scls = c.sent > 0.3 ? "up" : c.sent < -0.3 ? "down" : "";
       return "<li>" + badge + ' <span class="pool-info">' + MARKETS[c.market] + " · " + esc(c.sources.join("/")) +
         " · " + ageText(c.ts) + '</span> <span class="' + scls + '">' +
-        (c.url ? '<a href="' + esc(c.url) + '" target="_blank" rel="noopener noreferrer">' + esc(c.title) + "</a>" : esc(c.title)) +
+        (c.url ? '<a href="' + esc(/^https?:\/\//i.test(c.url||'')?c.url:'#') + '" target="_blank" rel="noopener noreferrer">' + esc(c.title) + "</a>" : esc(c.title)) +
         "</span>" + (c.syms && c.syms.length ? ' <span class="pool-info">' + c.syms.map(esc).join(" ") + "</span>" : "") + "</li>";
     }).join("") + "</ul>"
       : '<p class="pool-info">新聞快照載入中或此市場暫無新聞…</p>';
@@ -142,7 +142,7 @@
       html += '<h4 style="margin:10px 0 4px">市場論壇熱帖（即時）</h4><ul class="news-list">' +
         state.forum.slice(0, 10).map(function (p) {
           return '<li><span class="pool-info">' + esc(p.forum) + " · " + MARKETS[p.market] + " · 熱度 " + p.heat + "</span> " +
-            (p.url ? '<a href="' + esc(p.url) + '" target="_blank" rel="noopener noreferrer">' + esc(p.title) + "</a>" : esc(p.title)) + "</li>";
+            (p.url ? '<a href="' + esc(/^https?:\/\//i.test(p.url||'')?p.url:'#') + '" target="_blank" rel="noopener noreferrer">' + esc(p.title) + "</a>" : esc(p.title)) + "</li>";
         }).join("") + "</ul>";
     }
     html += '<p class="pool-info">更新 ' + taipei(state.loadedAt || Date.now()) + "（UTC+8）" +

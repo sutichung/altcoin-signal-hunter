@@ -3,7 +3,7 @@
    只快取同站靜態殼層（html/js/svg/manifest）stale-while-revalidate：
    進站先開舊殼、背景抓新版；行情 API 與 scan-snapshot.json 永不快取，
    訊號價位只來自即時掃描或標時間的快照，不拿舊頁面價位開單。 */
-var SHELL_CACHE = "dh-shell-v1222-1930";
+var SHELL_CACHE = "dh-shell-v1222-2000";
 var SHELL = ["./", "index.html", "push.js", "push-config.js", "liq.js", "us-cfd.js", "news.js", "quant.js", "traders.js", "calibration.js", "knowledge.js", "agents.js", "selfheal.js", "icon.svg", "manifest.webmanifest"];
 self.addEventListener("install", function (e) {
   e.waitUntil(caches.open(SHELL_CACHE).then(function (c) { return c.addAll(SHELL); }).catch(function () {}).then(function () { return self.skipWaiting(); }));
@@ -16,7 +16,7 @@ self.addEventListener("activate", function (e) {
 self.addEventListener("fetch", function (e) {
   var url = new URL(e.request.url);
   if (e.request.method !== "GET" || url.origin !== self.location.origin) return;
-  if (url.pathname.endsWith("scan-snapshot.json") || url.pathname.endsWith("news-snapshot.json") || url.pathname.endsWith("calibration-snapshot.json") || url.pathname.endsWith("knowledge-snapshot.json") || url.pathname.endsWith("traders-snapshot.json") || url.pathname.endsWith("version.json")) return; /* 永遠抓最新 */
+  if (url.pathname.endsWith("scan-snapshot.json") || url.pathname.endsWith("news-snapshot.json") || url.pathname.endsWith("calibration-snapshot.json") || url.pathname.endsWith("knowledge-snapshot.json") || url.pathname.endsWith("traders-snapshot.json") || url.pathname.endsWith("version.json") || url.pathname.endsWith("universe-snapshot.json")) return; /* 永遠抓最新 */
   var isNav = e.request.mode === "navigate" || url.pathname.endsWith("/") || url.pathname.endsWith("index.html");
   e.respondWith(caches.open(SHELL_CACHE).then(function (cache) {
     return cache.match(e.request, { ignoreSearch: true }).then(function (hit) {
@@ -25,7 +25,7 @@ self.addEventListener("fetch", function (e) {
         if (res && res.ok) cache.put(e.request, res.clone());
         return res;
       }).catch(function () { return hit; });
-      return isNav ? fresh.then(function (r) { return r || hit; }) : (hit || fresh);
+      return fresh.then(function (r) { return r || hit; }); /* JS/HTML一律network-first防混版 */
     });
   }));
 });
@@ -64,7 +64,7 @@ self.addEventListener("notificationclick", function (e) {
   var url = (e.notification.data && e.notification.data.url) || "./";
   e.waitUntil(self.clients.matchAll({ type: "window", includeUncontrolled: true }).then(function (list) {
     for (var i = 0; i < list.length; i++) {
-      if ("focus" in list[i]) { list[i].navigate(url); return list[i].focus(); }
+      if ("focus" in list[i]) { list[i].navigate(new URL(url,self.location.origin).origin===self.location.origin?url:"./"); return list[i].focus(); }
     }
     return self.clients.openWindow(url);
   }));

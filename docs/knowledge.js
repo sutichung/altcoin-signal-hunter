@@ -10,7 +10,7 @@
 
   function fresh() {
     if (!snap) return false;
-    return Date.now() - snap.generatedAt < 24 * 3600 * 1000;
+    return snap.generatedAt>0 && snap.generatedAt<=Date.now()+60000 && Date.now() - snap.generatedAt < 24 * 3600 * 1000 && snap.market && snap.learning;
   }
   function forItem(i) {
     if (!loaded) return "後台學習模組載入中，本步不補假、不影響原門檻。";

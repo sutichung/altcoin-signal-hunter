@@ -34,8 +34,9 @@ function fmtPct(n){if(n==null)return "—";return (n>=0?"+":"")+n.toFixed(2)+"%"
 function esc2(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
 function twTime(ts){try{return new Date(ts).toLocaleString("zh-TW",{timeZone:"Asia/Taipei",hour12:false,month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit"});}catch(e){return "";}}
 async function tvScan(market,body){
-  var r=await fetch("https://scanner.tradingview.com/"+market+"/scan",{method:"POST",
-    headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
+  var ctl=new AbortController();var to=setTimeout(function(){ctl.abort();},12000);
+  var r;try{r=await fetch("https://scanner.tradingview.com/"+market+"/scan",{method:"POST",signal:ctl.signal,
+    headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});}finally{clearTimeout(to);}
   if(!r.ok)throw new Error("TradingView scanner HTTP "+r.status);
   var j=await r.json();return (j&&j.data)||[];
 }
@@ -208,7 +209,8 @@ function render(){
   var shorts=store.items.filter(function(o){return o.dir==="short";}).length;
   var trendN=store.items.filter(function(o){return o.regime==="趨勢市";}).length;
   var rangeN=store.items.filter(function(o){return o.regime==="盤整市";}).length;
-  if(meta)meta.innerHTML='<div class="reco-empty" style="text-align:left">'
+  if(meta&&store.error){meta.innerHTML='<div class="reco-empty"><div class="big">量化資料暫時讀不到</div>'+esc2(store.error)+'。fail-closed 不給預測。</div>';}
+  else if(meta)meta.innerHTML='<div class="reco-empty" style="text-align:left">'
     +"量化集成掃描 "+store.items.length+" 檔跨資產標的：做多預測 <b>"+longs+"</b>、做空預測 <b>"+shorts+"</b>，其餘觀察。"
     +"市場制度：趨勢市 "+trendN+" 檔、盤整市 "+rangeN+" 檔。"
     +"<br>四模型：趨勢動量／均值回歸／波動制度（調權重與倉位係數）／多週期共振；嚴格共識才給方向與價位。"
@@ -237,11 +239,11 @@ async function scanQuant(force){
       });
     }
     all.sort(function(a,b){return Math.abs(b.ensemble||0)-Math.abs(a.ensemble||0);});
-    store.items=all;store.at=Date.now();
+    store.items=all;store.at=Date.now();store.error=null;
   }catch(e){
     var meta=el("quantMeta");
     if(meta)meta.innerHTML='<div class="reco-empty"><div class="big">量化資料暫時讀不到</div>'+esc2(e.message)+'。fail-closed 不給預測，稍後切回量化頁籤自動重試。</div>';
-    store.items=store.items||[];
+    store.items=[];store.at=0;store.error=e.message;
   }
   store.loading=false;render();
 }

@@ -36,8 +36,9 @@ function usMarketOpen(){
   return ["Mon","Tue","Wed","Thu","Fri"].indexOf(o.weekday)>=0&&mins>=570&&mins<960;}catch(e){return null;}
 }
 async function tvScan(market,body){
-  var r=await fetch("https://scanner.tradingview.com/"+market+"/scan",{method:"POST",
-    headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
+  var ctl=new AbortController();var to=setTimeout(function(){ctl.abort();},12000);
+  var r;try{r=await fetch("https://scanner.tradingview.com/"+market+"/scan",{method:"POST",signal:ctl.signal,
+    headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});}finally{clearTimeout(to);}
   if(!r.ok)throw new Error("TradingView scanner HTTP "+r.status);
   var j=await r.json();return (j&&j.data)||[];
 }
@@ -146,7 +147,8 @@ function render(kind){
   var longs=st.items.filter(function(o){return o.dir==="long";}).length;
   var shorts=st.items.filter(function(o){return o.dir==="short";}).length;
   var open=usMarketOpen();
-  if(meta)meta.innerHTML='<div class="reco-empty" style="text-align:left">'
+  if(meta&&st.error)meta.innerHTML='<div class="reco-empty"><div class="big">資料暫時讀不到</div>'+esc2(st.error)+'。fail-closed 不給價位。</div>';
+  else if(meta)meta.innerHTML='<div class="reco-empty" style="text-align:left">'
     +(kind==="us"
       ?"美股掃描市值前段 "+st.items.length+" 檔：買點 <b>"+longs+"</b>、避開 <b>"+shorts+"</b>。美股"+(open===true?"盤中":open===false?"已休市，顯示最後收盤":"")+"。"
       :"CFD/外匯 "+st.items.length+" 檔：做多 <b>"+longs+"</b>、做空 <b>"+shorts+"</b>。")
@@ -176,11 +178,11 @@ async function scanUs(force){
       var key=(it.description||it.name).toLowerCase();
       if(seen[key])return; seen[key]=1; items.push(it);});
     items.sort(function(a,b){return Math.abs(b.score||0)-Math.abs(a.score||0);});
-    st.items=items;st.at=Date.now();
+    st.items=items;st.at=Date.now();st.error=null;
   }catch(e){
     var meta=el("usMeta");
     if(meta)meta.innerHTML='<div class="reco-empty"><div class="big">美股資料暫時讀不到</div>'+esc2(e.message)+'。fail-closed 不給買點，稍後切回美股頁籤自動重試。</div>';
-    st.items=st.items||[];
+    st.items=[];st.at=0;st.error=e.message;
   }
   st.loading=false;render("us");
 }
@@ -199,11 +201,11 @@ async function scanCfd(force){
       rows.forEach(function(r){all.push(rowToItem(r,zhMap[r.s]));});
     }
     all.sort(function(a,b){return Math.abs(b.score||0)-Math.abs(a.score||0);});
-    st.items=all;st.at=Date.now();
+    st.items=all;st.at=Date.now();st.error=null;
   }catch(e){
     var meta=el("cfdMeta");
     if(meta)meta.innerHTML='<div class="reco-empty"><div class="big">CFD 資料暫時讀不到</div>'+esc2(e.message)+'。fail-closed 不給方向，稍後切回 CFD 頁籤自動重試。</div>';
-    st.items=st.items||[];
+    st.items=[];st.at=0;st.error=e.message;
   }
   st.loading=false;render("cfd");
 }
