@@ -333,7 +333,7 @@ details.analysis-fold>summary:active{opacity:.7}
 .signal-fork-grid .fork-desc{display:block;margin-top:4px;color:var(--muted);font-size:13px;line-height:1.45}
 .signal-fork-grid .fork-count{display:inline-block;margin-top:8px;font-size:12px;font-weight:800;color:var(--accent)}
 @media(min-width:901px){.signal-fork{bottom:24px}}
-/* traders zone v1222-1800 */
+/* traders zone v1222-1810 */
 .tr-ex{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:5px 0;border-bottom:1px dashed var(--line);font-size:13px}
 .tr-exname{font-weight:800;min-width:62px}
 .tr-bar{flex:1;min-width:70px;height:8px;border-radius:99px;background:var(--short);opacity:.85;overflow:hidden;display:inline-block}
@@ -345,7 +345,7 @@ details.analysis-fold>summary:active{opacity:.7}
 </style>
 </head>
 <body>
-<header class="topbar"><div class="wrap"><div class="logo" aria-hidden="true">C</div><h1>cheng 數據獵手</h1><span class="clock mono" id="twClock" title="台灣時間 UTC+8">UTC+8 --:--:--</span><span class="ver mono">v1222-1800</span></div></header>
+<header class="topbar"><div class="wrap"><div class="logo" aria-hidden="true">C</div><h1>cheng 數據獵手</h1><span class="clock mono" id="twClock" title="台灣時間 UTC+8">UTC+8 --:--:--</span><span class="ver mono">v1222-1810</span></div></header>
 
 <div class="statusbar">
 <div class="wrap status-row">
@@ -1431,7 +1431,7 @@ function buildPool(tickers, instruments) {
 }
 
 /* 多交易所公開行情資料層 */
-const EXCHANGES = ["OKX", "Binance", "Gate", "MEXC", "Bitget", "Bybit"];
+const EXCHANGES = ["OKX", "Binance", "Gate", "MEXC", "Bitget", "Bybit", "KuCoin", "HTX", "Kraken", "CryptoCom"];
 async function fetchRaw(url, timeoutMs = 8000) {
   const ctrl = new AbortController;
   const timer = setTimeout(() => ctrl.abort(), timeoutMs);
@@ -1474,7 +1474,7 @@ const fetchBinancePerp = (path, timeoutMs) => fetchFirst("Binance", ["https://fa
 const fetchBybit = (path, timeoutMs) => fetchFirst("Bybit", ["https://api.bybit.com", "https://api.bytick.com"], path, timeoutMs);
 const tickerCaches = new Map;
 const exchangeErrors = {}; /* 每所最近一次抓取錯誤，供來源列誠實顯示（不吞錯） */
-const TICKER_TTL = { OKX: 900, Binance: 1e4, Gate: 1e4, MEXC: 1e4, Bitget: 1e4, Bybit: 1e4 };
+const TICKER_TTL = { OKX: 900, Binance: 1e4, Gate: 1e4, MEXC: 1e4, Bitget: 1e4, Bybit: 1e4, KuCoin: 1e4, HTX: 1e4, Kraken: 1e4, CryptoCom: 1e4 };
 async function fetchTickers(ex, market) {
   const map = new Map;
   if (ex === "OKX") {
@@ -1584,6 +1584,49 @@ async function fetchTickers(ex, market) {
         fundingRate: market === "perp" && isFinite(fr) ? fr : null,
         openInterestValue: market === "perp" ? (parseFloat(t.openInterestValue ?? "") || null) : null });
     }
+  } else if (ex === "KuCoin") {
+    if (market === "perp") throw new Error("KuCoin合約無公開批量量價（fail-closed）");
+    const j = await fetchRaw("https://api.kucoin.com/api/v1/market/allTickers", 20000);
+    for (const t of j.data?.ticker ?? []) {
+      if (!t.symbol?.endsWith("-USDT")) continue;
+      map.set(t.symbol.slice(0, -5), { last: parseFloat(t.last ?? "0"), bid: parseFloat(t.buy ?? "0"),
+        ask: parseFloat(t.sell ?? "0"), open24h: parseFloat(t.open ?? "0"), vol24: parseFloat(t.volValue ?? "0") });
+    }
+  } else if (ex === "HTX" && market === "perp") {
+    const j = await fetchRaw("https://api.hbdm.com/linear-swap-ex/market/detail/batch_merged?contract_type=swap", 20000);
+    for (const t of j.ticks ?? []) {
+      if (!t.contract_code?.endsWith("-USDT")) continue;
+      map.set(t.contract_code.slice(0, -5), { last: parseFloat(t.close ?? "0"), bid: parseFloat(t.bid?.[0] ?? "0"),
+        ask: parseFloat(t.ask?.[0] ?? "0"), open24h: parseFloat(t.open ?? "0"), vol24: parseFloat(t.trade_turnover ?? "0") });
+    }
+  } else if (ex === "HTX") {
+    const j = await fetchRaw("https://api.huobi.pro/market/tickers", 20000);
+    for (const t of j.data ?? []) {
+      if (!t.symbol?.endsWith("usdt")) continue;
+      map.set(t.symbol.slice(0, -4).toUpperCase(), { last: Number(t.close ?? 0), bid: Number(t.bid ?? 0),
+        ask: Number(t.ask ?? 0), open24h: Number(t.open ?? 0), vol24: Number(t.vol ?? 0) });
+    }
+  } else if (ex === "Kraken") {
+    if (market === "perp") throw new Error("Kraken無USDT永續批量行情（fail-closed）");
+    const j = await fetchRaw("https://api.kraken.com/0/public/Ticker", 20000);
+    for (const [pair, t] of Object.entries(j.result ?? {})) {
+      if (!pair.endsWith("USDT")) continue;
+      const last = parseFloat(t.c?.[0] ?? "0");
+      map.set(pair.slice(0, -4), { last, bid: parseFloat(t.b?.[0] ?? "0"), ask: parseFloat(t.a?.[0] ?? "0"),
+        open24h: parseFloat(t.o ?? "0"), vol24: parseFloat(t.v?.[1] ?? "0") * last });
+    }
+  } else if (ex === "CryptoCom") {
+    const j = await fetchRaw("https://api.crypto.com/exchange/v1/public/get-tickers", 20000);
+    for (const t of j.result?.data ?? []) {
+      const inst = String(t.i ?? "");
+      let sym = null;
+      if (market === "perp" && inst.endsWith("USD-PERP")) sym = inst.slice(0, -8);
+      if (market !== "perp" && inst.endsWith("_USDT")) sym = inst.slice(0, -5);
+      if (!sym) continue;
+      const last = parseFloat(t.a ?? "0"), chg = parseFloat(t.c ?? "0");
+      map.set(sym, { last, bid: parseFloat(t.b ?? "0"), ask: parseFloat(t.k ?? "0"),
+        open24h: chg > -1 ? last / (1 + chg) : 0, vol24: parseFloat(t.vv ?? "0") });
+    }
   } else if (market === "perp") {
     const j = await fetchRaw("https://contract.mexc.com/api/v1/contract/ticker", 20000);
     for (const t of j.data ?? []) {
@@ -1646,7 +1689,7 @@ async function getMarket(market, force = false, okxMaxAge, otherMaxAge) {
   const down = EXCHANGES.filter((ex) => !byExchange.has(ex));
   const kind = market === "perp" ? " USDT 永續合約" : "現貨";
   const hostNote = available.map((ex) => hostUsed[ex] ? ex + "@" + hostUsed[ex] : ex).join(" · ");
-  const statusLabel = "來源：" + available.join(" + ") + kind + "公開行情（手機直連官方網域 " + hostNote + "）" + (down.length ? "（" + down.join("/") + " 暫時抓不到，fail-closed 略過）" : "") + "；Bybit 後端地區封鎖 403、掃描改手機直連官方雙網域，KuCoin/HTX 僅後端發現清單（不用代理繞過）";
+  const statusLabel = "來源：" + available.join(" + ") + kind + "公開行情（手機直連官方網域 " + hostNote + "）" + (down.length ? "（" + down.join("/") + " 暫時抓不到，fail-closed 略過）" : "") + "；Bybit 後端地區封鎖 403、掃描改手機直連官方雙網域，KuCoin/HTX/Kraken/CryptoCom 已接手機直連公開API（CORS/地區擋下時來源列誠實顯示原因，不用代理繞過）；Coinbase/BingX/CoinEx 公開批量行情缺買賣價或被擋，未接";
   const errors = {}; for (const ex of down) errors[ex] = exchangeErrors[ex + ":" + market] || "抓不到";
   return { byExchange, available, down, errors, statusLabel };
 }
@@ -1678,7 +1721,11 @@ const TF_MAP = {
   Gate: { "1H": "1h", "4H": "4h", "1D": "1d" },
   MEXC: { "1H": "60m", "4H": "4h", "1D": "1d" },
   Bitget: { "1H": "1h", "4H": "4h", "1D": "1d" },
-  Bybit: { "1H": "60", "4H": "240", "1D": "D" }
+  Bybit: { "1H": "60", "4H": "240", "1D": "D" },
+  KuCoin: { "1H": "1hour", "4H": "4hour", "1D": "1day" },
+  HTX: { "1H": "60min", "4H": "4hour", "1D": "1day" },
+  Kraken: { "1H": "60", "4H": "240", "1D": "1440" },
+  CryptoCom: { "1H": "1h", "4H": "4h", "1D": "1D" }
 };
 const candleCache = new Map;
 const CANDLE_TTL = { "1H": 30000, "4H": 60000, "1D": 300000 };
@@ -1744,6 +1791,28 @@ async function getCandles(ex, sym, tf, market) {
     const j = await fetchBybit(`/v5/market/kline?category=${market === "perp" ? "linear" : "spot"}&symbol=${sym}USDT&interval=${bar}&limit=200`);
     rows = (j.result?.list ?? []).map((r) => ({ ts: Number(r[0]), o: parseFloat(r[1]), h: parseFloat(r[2]),
       l: parseFloat(r[3]), c: parseFloat(r[4]), v: parseFloat(r[5] ?? "0") }));
+  } else if (ex === "KuCoin") {
+    const j = await fetchRaw(`https://api.kucoin.com/api/v1/market/candles?type=${bar}&symbol=${sym}-USDT`);
+    rows = (j.data ?? []).map((r) => ({ ts: Number(r[0]) * 1000, o: parseFloat(r[1]), c: parseFloat(r[2]),
+      h: parseFloat(r[3]), l: parseFloat(r[4]), v: parseFloat(r[5] ?? "0") }));
+  } else if (ex === "HTX") {
+    const url = market === "perp"
+      ? `https://api.hbdm.com/linear-swap-ex/market/history/kline?contract_code=${sym}-USDT&period=${bar}&size=200`
+      : `https://api.huobi.pro/market/history/kline?symbol=${sym.toLowerCase()}usdt&period=${bar}&size=200`;
+    const j = await fetchRaw(url);
+    rows = (j.data ?? []).map((r) => ({ ts: Number(r.id) * 1000, o: Number(r.open), h: Number(r.high),
+      l: Number(r.low), c: Number(r.close), v: Number(r.amount ?? 0) }));
+  } else if (ex === "Kraken") {
+    const pair = (sym === "BTC" ? "XBT" : sym) + "USDT";
+    const j = await fetchRaw(`https://api.kraken.com/0/public/OHLC?pair=${pair}&interval=${bar}`);
+    const arr = Object.values(j.result ?? {}).find((v) => Array.isArray(v)) ?? [];
+    rows = arr.slice(-200).map((r) => ({ ts: Number(r[0]) * 1000, o: parseFloat(r[1]), h: parseFloat(r[2]),
+      l: parseFloat(r[3]), c: parseFloat(r[4]), v: parseFloat(r[6] ?? "0") }));
+  } else if (ex === "CryptoCom") {
+    const inst = market === "perp" ? sym + "USD-PERP" : sym + "_USDT";
+    const j = await fetchRaw(`https://api.crypto.com/exchange/v1/public/get-candlestick?instrument_name=${inst}&timeframe=${bar}&count=200`);
+    rows = (j.result?.data ?? []).map((r) => ({ ts: Number(r.t), o: parseFloat(r.o), h: parseFloat(r.h),
+      l: parseFloat(r.l), c: parseFloat(r.c), v: parseFloat(r.v ?? "0") }));
   } else if (market === "perp") {
     const interval = tf === "1H" ? "Min60" : tf === "4H" ? "Hour4" : "Day1";
     const tfSec = tf === "1H" ? 3600 : tf === "4H" ? 14400 : 86400;
@@ -4211,9 +4280,9 @@ setTimeout(function(){buildTwUniverse(false).catch(function(){});},9000);
 })();
 </script>
 <script>
-/* auto-update v1222-1800：書籤/主畫面不用刪，偵測新版自動刷新 */
+/* auto-update v1222-1810：書籤/主畫面不用刪，偵測新版自動刷新 */
 (function(){
- var APP_VERSION="v1222-1800";
+ var APP_VERSION="v1222-1810";
  function tryUpdate(newV){
   try{
    var prev=JSON.parse(localStorage.getItem("dh_update_try")||"null");
