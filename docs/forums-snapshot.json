@@ -1,0 +1,1248 @@
+{
+  "generated_at": "2026-12-23T15:02:43.294Z",
+  "kind": "forum_sentiment_shadow",
+  "note": "影子/背景資料：論壇熱度與情緒永不單獨產生合格訊號、不加分、不放寬門檻；情緒為關鍵字估計（StockTwits 部分為使用者自標），不是事實查核。",
+  "rules": {
+    "never_standalone_signal": true,
+    "adds_no_score": true,
+    "extreme_bullish": "crowding_warning_do_not_chase",
+    "extreme_panic": "watch_only_do_not_catch_knife",
+    "shill_downweight": 0.25
+  },
+  "sources": [
+    {
+      "source": "StockTwits BTC.X",
+      "ok": true,
+      "count": 30,
+      "latest": "2026-12-23T15:01:58Z"
+    },
+    {
+      "source": "StockTwits ETH.X",
+      "ok": true,
+      "count": 30,
+      "latest": "2026-12-23T14:58:38Z"
+    },
+    {
+      "source": "StockTwits SOL.X",
+      "ok": true,
+      "count": 30,
+      "latest": "2026-12-23T14:50:02Z"
+    },
+    {
+      "source": "StockTwits SPY",
+      "ok": true,
+      "count": 30,
+      "latest": "2026-12-23T15:02:13Z"
+    },
+    {
+      "source": "Hacker News (bitcoin)",
+      "ok": true,
+      "count": 15,
+      "latest": "2026-12-23T09:54:09Z"
+    },
+    {
+      "source": "Hacker News (crypto)",
+      "ok": true,
+      "count": 15,
+      "latest": "2026-12-23T13:27:11Z"
+    },
+    {
+      "source": "Hacker News (ethereum)",
+      "ok": true,
+      "count": 15,
+      "latest": "2026-12-23T13:45:43Z"
+    },
+    {
+      "source": "CoinGecko trending",
+      "ok": true,
+      "count": 15,
+      "latest": null
+    },
+    {
+      "source": "Telegram WatcherGuru",
+      "ok": true,
+      "count": 15,
+      "latest": "2026-12-23T15:00:00+00:00"
+    },
+    {
+      "source": "Telegram BWEnews",
+      "ok": true,
+      "count": 20,
+      "latest": "2026-12-23T08:45:04+00:00"
+    },
+    {
+      "source": "Telegram cointelegraph",
+      "ok": true,
+      "count": 12,
+      "latest": "2026-12-23T14:00:48+00:00"
+    },
+    {
+      "source": "Reddit r/CryptoCurrency",
+      "ok": false,
+      "count": 0,
+      "error": "HTTP 403; 403 bot block; official API needs OAuth app"
+    },
+    {
+      "source": "PTT Stock 板",
+      "ok": false,
+      "count": 0,
+      "error": "HTTP 403; 403 blocked"
+    },
+    {
+      "source": "Dcard 股票板",
+      "ok": false,
+      "count": 0,
+      "error": "HTTP 403; 403 Cloudflare"
+    },
+    {
+      "source": "TradingView ideas",
+      "ok": false,
+      "count": 0,
+      "error": "HTTP 200; page loads but ideas are JS-rendered, not in static HTML"
+    },
+    {
+      "source": "Binance Square",
+      "ok": false,
+      "count": 0,
+      "error": "official API publish-only, no read/feed/search; third-party readers paid, zero budget"
+    }
+  ],
+  "trending_coins_coingecko": [
+    {
+      "symbol": "ZEC",
+      "name": "Zcash",
+      "market_cap_rank": 11,
+      "score": 0
+    },
+    {
+      "symbol": "STRK",
+      "name": "Starknet",
+      "market_cap_rank": 100,
+      "score": 1
+    },
+    {
+      "symbol": "BTC",
+      "name": "Bitcoin",
+      "market_cap_rank": 1,
+      "score": 2
+    },
+    {
+      "symbol": "VVV",
+      "name": "Venice Token",
+      "market_cap_rank": 51,
+      "score": 3
+    },
+    {
+      "symbol": "ONDO",
+      "name": "Ondo",
+      "market_cap_rank": 71,
+      "score": 4
+    },
+    {
+      "symbol": "SOL",
+      "name": "Solana",
+      "market_cap_rank": 7,
+      "score": 5
+    },
+    {
+      "symbol": "TAO",
+      "name": "Bittensor",
+      "market_cap_rank": 40,
+      "score": 6
+    },
+    {
+      "symbol": "WLFI",
+      "name": "World Liberty Financial",
+      "market_cap_rank": 151,
+      "score": 7
+    },
+    {
+      "symbol": "SKYAI",
+      "name": "SkyAI",
+      "market_cap_rank": 204,
+      "score": 8
+    },
+    {
+      "symbol": "BTW",
+      "name": "Bitway",
+      "market_cap_rank": 78,
+      "score": 9
+    },
+    {
+      "symbol": "MON",
+      "name": "Monad",
+      "market_cap_rank": 133,
+      "score": 10
+    },
+    {
+      "symbol": "ENA",
+      "name": "Ethena",
+      "market_cap_rank": 46,
+      "score": 11
+    },
+    {
+      "symbol": "COINDEPO",
+      "name": "COINDEPO",
+      "market_cap_rank": 528,
+      "score": 12
+    },
+    {
+      "symbol": "HYPE",
+      "name": "Hyperliquid",
+      "market_cap_rank": 10,
+      "score": 13
+    },
+    {
+      "symbol": "FET",
+      "name": "Artificial Superintelligence Alliance",
+      "market_cap_rank": 149,
+      "score": 14
+    }
+  ],
+  "hot_posts": [
+    {
+      "source": "StockTwits SPY",
+      "title": "$NVDA $SPY $QQQ",
+      "time": "2026-12-23T15:02:13Z",
+      "url": "https://stocktwits.com/message/672302145",
+      "coins": [
+        "NVDA",
+        "SPY",
+        "QQQ"
+      ],
+      "sentiment": "neutral",
+      "shill": false,
+      "sentiment_source": "keyword_estimate"
+    },
+    {
+      "source": "StockTwits SPY",
+      "title": "$SPY how I felt all year long.",
+      "time": "2026-12-23T15:02:08Z",
+      "url": "https://stocktwits.com/message/672302131",
+      "coins": [
+        "SPY"
+      ],
+      "sentiment": "bullish",
+      "shill": false,
+      "sentiment_source": "keyword_estimate"
+    },
+    {
+      "source": "StockTwits BTC.X",
+      "title": "$MSTR get back over 62! cc $BTC.X",
+      "time": "2026-12-23T15:01:58Z",
+      "url": "https://stocktwits.com/message/672302105",
+      "coins": [
+        "MSTR",
+        "BTC"
+      ],
+      "sentiment": "neutral",
+      "shill": false,
+      "sentiment_source": "keyword_estimate"
+    },
+    {
+      "source": "StockTwits SPY",
+      "title": "$SPY walk away scam",
+      "time": "2026-12-23T15:01:56Z",
+      "url": "https://stocktwits.com/message/672302095",
+      "coins": [
+        "SPY"
+      ],
+      "sentiment": "bearish",
+      "shill": false,
+      "sentiment_source": "user_tagged"
+    },
+    {
+      "source": "StockTwits BTC.X",
+      "title": "$BTC.X $ASST Well 46309.00(20 dma) which it fell below for a brief second held up so cancel that 455 upward we go",
+      "time": "2026-12-23T15:01:53Z",
+      "url": "https://stocktwits.com/message/672302085",
+      "coins": [
+        "BTC"
+      ],
+      "sentiment": "neutral",
+      "shill": false,
+      "sentiment_source": "keyword_estimate"
+    },
+    {
+      "source": "StockTwits SPY",
+      "title": "$SOXL $SPY $QQQ The stock market is such a scam. BUT... all you have to do is be on the side of the scammers!!!!!!!",
+      "time": "2026-12-23T15:01:53Z",
+      "url": "https://stocktwits.com/message/672302087",
+      "coins": [
+        "SPY",
+        "QQQ"
+      ],
+      "sentiment": "neutral",
+      "shill": false,
+      "sentiment_source": "keyword_estimate"
+    },
+    {
+      "source": "StockTwits SPY",
+      "title": "$SPY home sales down 11% MoM, shocking. 100k less home sales than estimates.",
+      "time": "2026-12-23T15:01:53Z",
+      "url": "https://stocktwits.com/message/672302086",
+      "coins": [
+        "SPY"
+      ],
+      "sentiment": "bearish",
+      "shill": false,
+      "sentiment_source": "user_tagged"
+    },
+    {
+      "source": "StockTwits SPY",
+      "title": "$SPY a pop here and we might be headed towards a 1-2% day",
+      "time": "2026-12-23T15:01:48Z",
+      "url": "https://stocktwits.com/message/672302076",
+      "coins": [
+        "SPY"
+      ],
+      "sentiment": "neutral",
+      "shill": false,
+      "sentiment_source": "keyword_estimate"
+    },
+    {
+      "source": "StockTwits SPY",
+      "title": "$SPY +45%✅✅ Amazing gain so far 👏",
+      "time": "2026-12-23T15:01:41Z",
+      "url": "https://stocktwits.com/message/672302053",
+      "coins": [
+        "SPY"
+      ],
+      "sentiment": "neutral",
+      "shill": false,
+      "sentiment_source": "keyword_estimate"
+    },
+    {
+      "source": "StockTwits SPY",
+      "title": "The 15 minute opening range is set: $SPY high 731.57 / low 726.94 $QQQ high 672.95 / low 666.39 $IWM high 266.47 / low 265.54",
+      "time": "2026-12-23T15:01:41Z",
+      "url": "https://stocktwits.com/message/672302052",
+      "coins": [
+        "SPY",
+        "QQQ"
+      ],
+      "sentiment": "neutral",
+      "shill": false,
+      "sentiment_source": "keyword_estimate",
+      "also_in": [
+        "StockTwits SPY"
+      ]
+    },
+    {
+      "source": "StockTwits SPY",
+      "title": "$SPY $SPY 732c +45%🔥🔥 Decent move so far",
+      "time": "2026-12-23T15:01:39Z",
+      "url": "https://stocktwits.com/message/672302044",
+      "coins": [
+        "SPY"
+      ],
+      "sentiment": "neutral",
+      "shill": false,
+      "sentiment_source": "keyword_estimate"
+    },
+    {
+      "source": "StockTwits SPY",
+      "title": "$SPY 740 today",
+      "time": "2026-12-23T15:01:36Z",
+      "url": "https://stocktwits.com/message/672302036",
+      "coins": [
+        "SPY"
+      ],
+      "sentiment": "bullish",
+      "shill": false,
+      "sentiment_source": "user_tagged"
+    },
+    {
+      "source": "StockTwits SPY",
+      "title": "$F remember noobs , calls always make $ . U would fail 10% of the time but make 90% of the time on calls . Easy $ on calls , I never buy high though, I let idiots push and buy the highs. I’m sitting at low avg . 12c and 12.5c banking !!! Keep pushing for me ahahahahahahahahahahah",
+      "time": "2026-12-23T15:01:34Z",
+      "url": "https://stocktwits.com/message/672302031",
+      "coins": [
+        "SPY"
+      ],
+      "sentiment": "bullish",
+      "shill": false,
+      "sentiment_source": "user_tagged"
+    },
+    {
+      "source": "StockTwits SPY",
+      "title": "$SPY US New Home Sales Nov: 562K (est 650K; prev 701K; prev R 632K) - New Home Sales (M/M): -11.1% (est -7.3%; prev 14.2%; prev R 2.8%) - Median Sale Price (USD): 411.8K or +2.3% From Nov 2025 (prev 391.3K or -3.2% From Oct 2025)",
+      "time": "2026-12-23T15:01:32Z",
+      "url": "https://stocktwits.com/message/672302026",
+      "coins": [
+        "SPY"
+      ],
+      "sentiment": "neutral",
+      "shill": false,
+      "sentiment_source": "keyword_estimate"
+    },
+    {
+      "source": "StockTwits SPY",
+      "title": "$SPY https://youtu.be/QX2371V5ta4?is=Y_Fy_DMn5vvkmIJy",
+      "time": "2026-12-23T15:01:30Z",
+      "url": "https://stocktwits.com/message/672302020",
+      "coins": [
+        "SPY"
+      ],
+      "sentiment": "neutral",
+      "shill": false,
+      "sentiment_source": "keyword_estimate"
+    },
+    {
+      "source": "StockTwits SPY",
+      "title": "$SPY fukin pump it Stupid , that u turn was stupid",
+      "time": "2026-12-23T15:01:27Z",
+      "url": "https://stocktwits.com/message/672302014",
+      "coins": [
+        "SPY"
+      ],
+      "sentiment": "bearish",
+      "shill": false,
+      "sentiment_source": "user_tagged"
+    },
+    {
+      "source": "StockTwits SPY",
+      "title": "$SPY ✂️ SPY 732c +44% ✅ Decent move",
+      "time": "2026-12-23T15:01:27Z",
+      "url": "https://stocktwits.com/message/672302013",
+      "coins": [
+        "SPY"
+      ],
+      "sentiment": "neutral",
+      "shill": false,
+      "sentiment_source": "keyword_estimate"
+    },
+    {
+      "source": "StockTwits SPY",
+      "title": "$SPY This will probably drop back red soon. Careful playing 0DTEs. Hot inflation usually never ends well.",
+      "time": "2026-12-23T15:01:25Z",
+      "url": "https://stocktwits.com/message/672302009",
+      "coins": [
+        "SPY"
+      ],
+      "sentiment": "neutral",
+      "shill": false,
+      "sentiment_source": "keyword_estimate"
+    },
+    {
+      "source": "StockTwits SPY",
+      "title": "$SPY 732c +45%",
+      "time": "2026-12-23T15:01:23Z",
+      "url": "https://stocktwits.com/message/672302000",
+      "coins": [
+        "SPY"
+      ],
+      "sentiment": "neutral",
+      "shill": false,
+      "sentiment_source": "keyword_estimate"
+    },
+    {
+      "source": "StockTwits SPY",
+      "title": "$SPY ✅ $SPY 732c +30% Make sure you&#39;re trimming!",
+      "time": "2026-12-23T15:01:22Z",
+      "url": "https://stocktwits.com/message/672301997",
+      "coins": [
+        "SPY"
+      ],
+      "sentiment": "neutral",
+      "shill": false,
+      "sentiment_source": "keyword_estimate"
+    },
+    {
+      "source": "StockTwits BTC.X",
+      "title": "$SPY $QQQ $DJT $BTC.X Hard to swallow?...",
+      "time": "2026-12-23T15:01:13Z",
+      "url": "https://stocktwits.com/message/672301973",
+      "coins": [
+        "SPY",
+        "QQQ",
+        "BTC"
+      ],
+      "sentiment": "bearish",
+      "shill": false,
+      "sentiment_source": "user_tagged",
+      "also_in": [
+        "StockTwits SPY"
+      ]
+    },
+    {
+      "source": "StockTwits SPY",
+      "title": "$SPY sanmina is getting ready to fly.. Everything is heading higher before the santa claus rally begins!! LOAD $SANM",
+      "time": "2026-12-23T15:01:08Z",
+      "url": "https://stocktwits.com/message/672301958",
+      "coins": [
+        "SPY"
+      ],
+      "sentiment": "bullish",
+      "shill": false,
+      "sentiment_source": "user_tagged"
+    },
+    {
+      "source": "StockTwits BTC.X",
+      "title": "$BTC.X salad is back you filthy elvish lushes. Quick someone give me the ol hock tua so bitty can absorb our power like the Goku spirit bomb and kablua all over us!!!!!",
+      "time": "2026-12-23T15:01:07Z",
+      "url": "https://stocktwits.com/message/672301955",
+      "coins": [
+        "BTC"
+      ],
+      "sentiment": "bullish",
+      "shill": false,
+      "sentiment_source": "user_tagged"
+    },
+    {
+      "source": "StockTwits SPY",
+      "title": "$SPY when 742?????",
+      "time": "2026-12-23T15:00:50Z",
+      "url": "https://stocktwits.com/message/672301917",
+      "coins": [
+        "SPY"
+      ],
+      "sentiment": "bearish",
+      "shill": false,
+      "sentiment_source": "user_tagged"
+    },
+    {
+      "source": "StockTwits SPY",
+      "title": "$ANT $QQQ $SPY Bulls let me know the best time to sell my lotto call before another Ai get married 🤣🤣🤣🤣🤣",
+      "time": "2026-12-23T15:00:50Z",
+      "url": "https://stocktwits.com/message/672301916",
+      "coins": [
+        "QQQ",
+        "SPY"
+      ],
+      "sentiment": "bearish",
+      "shill": false,
+      "sentiment_source": "keyword_estimate"
+    },
+    {
+      "source": "StockTwits SPY",
+      "title": "$SPY 732 CALL 0DTE @ 0.72 Very light! Won&#39;t be the end of the world if I lose here.",
+      "time": "2026-12-23T15:00:49Z",
+      "url": "https://stocktwits.com/message/672301909",
+      "coins": [
+        "SPY"
+      ],
+      "sentiment": "neutral",
+      "shill": false,
+      "sentiment_source": "keyword_estimate"
+    },
+    {
+      "source": "StockTwits SPY",
+      "title": "As a trader i need to see news failures to know what happenijg for example a trade war and even hotter inflation but stocks up means we are in a confirmed bull market $SPY $QQQ",
+      "time": "2026-12-23T15:00:48Z",
+      "url": "https://stocktwits.com/message/672301907",
+      "coins": [
+        "SPY",
+        "QQQ"
+      ],
+      "sentiment": "bullish",
+      "shill": false,
+      "sentiment_source": "user_tagged"
+    },
+    {
+      "source": "StockTwits SPY",
+      "title": "$SLV $SPY because the Fed is operating like legacy bankers, financiers and economists, rather than understanding that evolution at some level is required for success. the magic 2% goal or bust strategy is unrealistic. times have changed, so must the Fed.",
+      "time": "2026-12-23T15:00:42Z",
+      "url": "https://stocktwits.com/message/672301888",
+      "coins": [
+        "SPY",
+        "MSTR"
+      ],
+      "sentiment": "bullish",
+      "shill": false,
+      "sentiment_source": "keyword_estimate"
+    },
+    {
+      "source": "StockTwits SPY",
+      "title": "$RETO $CPHI $MLGO $SPY Congratulations longs 80$ before split you only have 5000% to go lol 😈🔪🩸🩸🩸🩸🩸",
+      "time": "2026-12-23T15:00:39Z",
+      "url": "https://stocktwits.com/message/672301872",
+      "coins": [
+        "SPY"
+      ],
+      "sentiment": "bullish",
+      "shill": false,
+      "sentiment_source": "keyword_estimate"
+    },
+    {
+      "source": "StockTwits SPY",
+      "title": "$SPY $QQQ Luke 2:11-14 King James Version… For unto you is born this day in the city of David a Saviour, which is Christ the Lord. And this shall be a sign unto you; Ye shall find the babe wrapped in swaddling clothes, lying in a manger. And suddenly there was with the angel a mu",
+      "time": "2026-12-23T15:00:33Z",
+      "url": "https://stocktwits.com/message/672301860",
+      "coins": [
+        "SPY",
+        "QQQ"
+      ],
+      "sentiment": "neutral",
+      "shill": false,
+      "sentiment_source": "keyword_estimate"
+    },
+    {
+      "source": "StockTwits SPY",
+      "title": "$SPY Cliff!",
+      "time": "2026-12-23T15:00:33Z",
+      "url": "https://stocktwits.com/message/672301859",
+      "coins": [
+        "SPY"
+      ],
+      "sentiment": "bearish",
+      "shill": false,
+      "sentiment_source": "user_tagged"
+    },
+    {
+      "source": "StockTwits SPY",
+      "title": "$SPY $QQQ they are in fk bear mode currently. Nothing you can do about it. Hotter pce and market still pumps.",
+      "time": "2026-12-23T15:00:18Z",
+      "url": "https://stocktwits.com/message/672301819",
+      "coins": [
+        "SPY",
+        "QQQ"
+      ],
+      "sentiment": "bullish",
+      "shill": false,
+      "sentiment_source": "keyword_estimate"
+    },
+    {
+      "source": "Telegram WatcherGuru",
+      "title": "JUST IN: 🇵🇱 Poland warns of AI cyberattacks and urges citizens to stock up on cash and fuel. Poland is recording roughly 900 cyber incidents a day this month. Poland's government says hackers are using AI to identify security weaknesses and automate attacks. The country's finan",
+      "time": "2026-12-23T15:00:00+00:00",
+      "url": "https://t.me/WatcherGuru/16947",
+      "coins": [],
+      "sentiment": "neutral",
+      "shill": false
+    },
+    {
+      "source": "StockTwits BTC.X",
+      "title": "$ANT has not confirmed or denied if they hacked $BTC.X i wouldn’t be surprised though",
+      "time": "2026-12-23T14:59:00Z",
+      "url": "https://stocktwits.com/message/672301637",
+      "coins": [
+        "BTC"
+      ],
+      "sentiment": "neutral",
+      "shill": false,
+      "sentiment_source": "keyword_estimate"
+    },
+    {
+      "source": "StockTwits BTC.X",
+      "title": "$SPY $QQQ $DJT $BTC.X",
+      "time": "2026-12-23T14:58:59Z",
+      "url": "https://stocktwits.com/message/672301634",
+      "coins": [
+        "SPY",
+        "QQQ",
+        "BTC"
+      ],
+      "sentiment": "bearish",
+      "shill": false,
+      "sentiment_source": "user_tagged"
+    },
+    {
+      "source": "StockTwits ETH.X",
+      "title": "$ETH.X where all the moon boys who called 1700 today ?",
+      "time": "2026-12-23T14:58:38Z",
+      "url": "https://stocktwits.com/message/672301572",
+      "coins": [
+        "ETH"
+      ],
+      "sentiment": "bearish",
+      "shill": false,
+      "sentiment_source": "user_tagged"
+    },
+    {
+      "source": "StockTwits BTC.X",
+      "title": "$MSTR $BTC.X Merry Christmas",
+      "time": "2026-12-23T14:58:15Z",
+      "url": "https://stocktwits.com/message/672301510",
+      "coins": [
+        "MSTR",
+        "BTC"
+      ],
+      "sentiment": "neutral",
+      "shill": false,
+      "sentiment_source": "keyword_estimate"
+    },
+    {
+      "source": "StockTwits BTC.X",
+      "title": "$BTC.X if you’re buying or selling bitcoin because of being hacked is ridiculous it doesn’t matter, still going lower.",
+      "time": "2026-12-23T14:58:09Z",
+      "url": "https://stocktwits.com/message/672301491",
+      "coins": [
+        "BTC"
+      ],
+      "sentiment": "bearish",
+      "shill": false,
+      "sentiment_source": "user_tagged"
+    },
+    {
+      "source": "StockTwits BTC.X",
+      "title": "$BTC.X 46,7 by noon",
+      "time": "2026-12-23T14:57:34Z",
+      "url": "https://stocktwits.com/message/672301411",
+      "coins": [
+        "BTC"
+      ],
+      "sentiment": "neutral",
+      "shill": false,
+      "sentiment_source": "keyword_estimate"
+    },
+    {
+      "source": "StockTwits BTC.X",
+      "title": "$BTC.X $ETH.X pump and dump trashhhhh",
+      "time": "2026-12-23T14:57:00Z",
+      "url": "https://stocktwits.com/message/672301331",
+      "coins": [
+        "BTC",
+        "ETH"
+      ],
+      "sentiment": "bearish",
+      "shill": false,
+      "sentiment_source": "user_tagged",
+      "also_in": [
+        "StockTwits ETH.X"
+      ]
+    },
+    {
+      "source": "StockTwits BTC.X",
+      "title": "$BTC.X Santa trapped bulls yesterday",
+      "time": "2026-12-23T14:56:50Z",
+      "url": "https://stocktwits.com/message/672301303",
+      "coins": [
+        "BTC"
+      ],
+      "sentiment": "neutral",
+      "shill": false,
+      "sentiment_source": "keyword_estimate"
+    },
+    {
+      "source": "StockTwits BTC.X",
+      "title": "$BTC.X 46,550 next",
+      "time": "2026-12-23T14:55:29Z",
+      "url": "https://stocktwits.com/message/672301076",
+      "coins": [
+        "BTC"
+      ],
+      "sentiment": "bullish",
+      "shill": false,
+      "sentiment_source": "user_tagged"
+    },
+    {
+      "source": "StockTwits BTC.X",
+      "title": "$BTC.X liquidity below 46?",
+      "time": "2026-12-23T14:54:16Z",
+      "url": "https://stocktwits.com/message/672300864",
+      "coins": [
+        "BTC"
+      ],
+      "sentiment": "neutral",
+      "shill": false,
+      "sentiment_source": "keyword_estimate"
+    },
+    {
+      "source": "StockTwits BTC.X",
+      "title": "$BTC.X total garbage",
+      "time": "2026-12-23T14:54:08Z",
+      "url": "https://stocktwits.com/message/672300845",
+      "coins": [
+        "BTC"
+      ],
+      "sentiment": "neutral",
+      "shill": false,
+      "sentiment_source": "keyword_estimate"
+    },
+    {
+      "source": "StockTwits BTC.X",
+      "title": "$BTC.X seems to take another leg down😳",
+      "time": "2026-12-23T14:53:44Z",
+      "url": "https://stocktwits.com/message/672300772",
+      "coins": [
+        "BTC"
+      ],
+      "sentiment": "neutral",
+      "shill": false,
+      "sentiment_source": "keyword_estimate"
+    },
+    {
+      "source": "StockTwits BTC.X",
+      "title": "$BTC.X wen bool markeet?",
+      "time": "2026-12-23T14:53:07Z",
+      "url": "https://stocktwits.com/message/672300670",
+      "coins": [
+        "BTC"
+      ],
+      "sentiment": "neutral",
+      "shill": false,
+      "sentiment_source": "keyword_estimate"
+    },
+    {
+      "source": "StockTwits ETH.X",
+      "title": "$ETH.X hit $1577 and rejected back past $1511. Watch the vacuum zone to $1424, but we should have support at that level if tested. #CryptoNews https://www.tradingview.com/x/qA1OZgDZ/",
+      "time": "2026-12-23T14:52:52Z",
+      "url": "https://stocktwits.com/message/672300636",
+      "coins": [
+        "ETH"
+      ],
+      "sentiment": "neutral",
+      "shill": false,
+      "sentiment_source": "keyword_estimate"
+    },
+    {
+      "source": "StockTwits BTC.X",
+      "title": "$BTC.X rejected $49.7K and came straight back to $46.2K. Expect the range between $45.0K and $48.2K to hold for now. #crypto https://www.tradingview.com/x/xkSBfc87/",
+      "time": "2026-12-23T14:52:47Z",
+      "url": "https://stocktwits.com/message/672300615",
+      "coins": [
+        "BTC"
+      ],
+      "sentiment": "neutral",
+      "shill": false,
+      "sentiment_source": "keyword_estimate"
+    },
+    {
+      "source": "StockTwits BTC.X",
+      "title": "$BTC.X might turn up - ugh",
+      "time": "2026-12-23T14:52:44Z",
+      "url": "https://stocktwits.com/message/672300603",
+      "coins": [
+        "BTC"
+      ],
+      "sentiment": "neutral",
+      "shill": false,
+      "sentiment_source": "keyword_estimate"
+    },
+    {
+      "source": "StockTwits ETH.X",
+      "title": "DAX’s gorgeous uptrend https://tradingchannels.substack.com/p/daxs-gorgeous-uptrend?r=2butt5&amp;utm_campaign=post&amp;utm_medium=web&amp;showWelcomeOnShare=true $DAX $DAX40 #dax40 $ETH.X #ethereum",
+      "time": "2026-12-23T14:52:42Z",
+      "url": "https://stocktwits.com/message/672300598",
+      "coins": [
+        "ETH"
+      ],
+      "sentiment": "neutral",
+      "shill": false,
+      "sentiment_source": "keyword_estimate"
+    },
+    {
+      "source": "StockTwits ETH.X",
+      "title": "$BMNR $ETH.X",
+      "time": "2026-12-23T14:51:56Z",
+      "url": "https://stocktwits.com/message/672300472",
+      "coins": [
+        "ETH"
+      ],
+      "sentiment": "bullish",
+      "shill": false,
+      "sentiment_source": "user_tagged"
+    },
+    {
+      "source": "StockTwits BTC.X",
+      "title": "$BTC.X going down?",
+      "time": "2026-12-23T14:51:15Z",
+      "url": "https://stocktwits.com/message/672300357",
+      "coins": [
+        "BTC"
+      ],
+      "sentiment": "neutral",
+      "shill": false,
+      "sentiment_source": "keyword_estimate"
+    },
+    {
+      "source": "StockTwits ETH.X",
+      "title": "$ETH.X Next leg up?",
+      "time": "2026-12-23T14:51:10Z",
+      "url": "https://stocktwits.com/message/672300339",
+      "coins": [
+        "ETH"
+      ],
+      "sentiment": "bullish",
+      "shill": false,
+      "sentiment_source": "user_tagged"
+    },
+    {
+      "source": "StockTwits SOL.X",
+      "title": "$SOL.X They refuse to let this run. Not time yet. Rallied 6% last night only to sell off by 8PM. I’m not in charge 🤷",
+      "time": "2026-12-23T14:50:02Z",
+      "url": "https://stocktwits.com/message/672300140",
+      "coins": [
+        "SOL"
+      ],
+      "sentiment": "bullish",
+      "shill": false,
+      "sentiment_source": "user_tagged"
+    },
+    {
+      "source": "StockTwits BTC.X",
+      "title": "$MSTR come on Saylor, buy another 1,500 $BTC.X , make retail happy, at least for 24h, don&#39;t be beasty, it&#39;s Xmas",
+      "time": "2026-12-23T14:49:56Z",
+      "url": "https://stocktwits.com/message/672300121",
+      "coins": [
+        "MSTR",
+        "BTC"
+      ],
+      "sentiment": "bullish",
+      "shill": false,
+      "sentiment_source": "keyword_estimate"
+    },
+    {
+      "source": "StockTwits BTC.X",
+      "title": "$SPY There you have it. I literally gave it to you BEFORE the move! There is a reason the wealthy keep wealth circulating within their own circles Access to me in 2027 will be strictly by **CONNECTION or REFERRAL** PROTECT YOUR CIRCLE 🔒 $BTC.X $ANT $SPCX $SPX",
+      "time": "2026-12-23T14:48:20Z",
+      "url": "https://stocktwits.com/message/672299872",
+      "coins": [
+        "SPY",
+        "BTC"
+      ],
+      "sentiment": "bullish",
+      "shill": false,
+      "sentiment_source": "keyword_estimate"
+    },
+    {
+      "source": "StockTwits BTC.X",
+      "title": "$BTC.X for this next trick BTC will make all the bears disappear. Abracadabra",
+      "time": "2026-12-23T14:46:49Z",
+      "url": "https://stocktwits.com/message/672299643",
+      "coins": [
+        "BTC"
+      ],
+      "sentiment": "neutral",
+      "shill": false,
+      "sentiment_source": "keyword_estimate"
+    },
+    {
+      "source": "StockTwits BTC.X",
+      "title": "$BTC.X sell off harvesting for tax purposes, if you didn’t take profits, well c’mon, what are you doing ??? I am a bull, but money is money baby, I am now waiting for $40K or a bit lower then load the boat. $SOL.X $XRP.X $ETH.X",
+      "time": "2026-12-23T14:46:49Z",
+      "url": "https://stocktwits.com/message/672299640",
+      "coins": [
+        "BTC",
+        "SOL",
+        "XRP",
+        "ETH"
+      ],
+      "sentiment": "bullish",
+      "shill": false,
+      "sentiment_source": "user_tagged",
+      "also_in": [
+        "StockTwits ETH.X",
+        "StockTwits SOL.X"
+      ]
+    },
+    {
+      "source": "StockTwits BTC.X",
+      "title": "$BTC.X money will continue to rotate out into higher returns",
+      "time": "2026-12-23T14:46:27Z",
+      "url": "https://stocktwits.com/message/672299579",
+      "coins": [
+        "BTC"
+      ],
+      "sentiment": "neutral",
+      "shill": false,
+      "sentiment_source": "keyword_estimate"
+    },
+    {
+      "source": "StockTwits BTC.X",
+      "title": "$BTC.X",
+      "time": "2026-12-23T14:46:07Z",
+      "url": "https://stocktwits.com/message/672299531",
+      "coins": [
+        "BTC"
+      ],
+      "sentiment": "neutral",
+      "shill": false,
+      "sentiment_source": "keyword_estimate"
+    }
+  ],
+  "coin_heat": [
+    {
+      "symbol": "BTC",
+      "mentions": 62,
+      "weighted": 62,
+      "bullish": 15,
+      "bearish": 8,
+      "neutral": 39,
+      "shill_flagged": 0,
+      "sources": [
+        "StockTwits BTC.X",
+        "StockTwits ETH.X",
+        "Telegram cointelegraph",
+        "StockTwits SOL.X",
+        "Hacker News",
+        "Telegram WatcherGuru",
+        "Telegram BWEnews"
+      ],
+      "conclusion": {
+        "heat": "高",
+        "mood": "偏多",
+        "text": "論壇熱度高、情緒偏多（提及62次，多15/空8/中39，關鍵字估計）；論壇偏多不加分，等主訊號合格"
+      }
+    },
+    {
+      "symbol": "ETH",
+      "mentions": 52,
+      "weighted": 52,
+      "bullish": 14,
+      "bearish": 10,
+      "neutral": 28,
+      "shill_flagged": 0,
+      "sources": [
+        "StockTwits ETH.X",
+        "StockTwits BTC.X",
+        "Hacker News",
+        "StockTwits SOL.X",
+        "Telegram cointelegraph",
+        "Telegram WatcherGuru",
+        "Telegram BWEnews"
+      ],
+      "conclusion": {
+        "heat": "高",
+        "mood": "分歧",
+        "text": "論壇熱度高、情緒分歧（提及52次，多14/空10/中28，關鍵字估計）；論壇分歧，無方向優勢，等觸發"
+      }
+    },
+    {
+      "symbol": "SPY",
+      "mentions": 34,
+      "weighted": 34,
+      "bullish": 12,
+      "bearish": 8,
+      "neutral": 14,
+      "shill_flagged": 0,
+      "sources": [
+        "StockTwits SPY",
+        "StockTwits BTC.X",
+        "StockTwits SOL.X"
+      ],
+      "conclusion": {
+        "heat": "高",
+        "mood": "分歧",
+        "text": "論壇熱度高、情緒分歧（提及34次，多12/空8/中14，關鍵字估計）；論壇分歧，無方向優勢，等觸發"
+      }
+    },
+    {
+      "symbol": "SOL",
+      "mentions": 30,
+      "weighted": 30,
+      "bullish": 15,
+      "bearish": 3,
+      "neutral": 12,
+      "shill_flagged": 0,
+      "sources": [
+        "StockTwits SOL.X",
+        "StockTwits BTC.X",
+        "StockTwits ETH.X",
+        "Telegram WatcherGuru",
+        "Telegram cointelegraph"
+      ],
+      "conclusion": {
+        "heat": "高",
+        "mood": "極端一致看多",
+        "text": "論壇熱度高、情緒極端一致看多（提及30次，多15/空3/中12，關鍵字估計）；擁擠風險警告，不追多，等觸發現在不做"
+      }
+    },
+    {
+      "symbol": "QQQ",
+      "mentions": 9,
+      "weighted": 9,
+      "bullish": 2,
+      "bearish": 3,
+      "neutral": 4,
+      "shill_flagged": 0,
+      "sources": [
+        "StockTwits SPY",
+        "StockTwits BTC.X"
+      ],
+      "conclusion": {
+        "heat": "中",
+        "mood": "分歧",
+        "text": "論壇熱度中、情緒分歧（提及9次，多2/空3/中4，關鍵字估計）；論壇分歧，無方向優勢，等觸發"
+      }
+    },
+    {
+      "symbol": "MSTR",
+      "mentions": 6,
+      "weighted": 6,
+      "bullish": 3,
+      "bearish": 0,
+      "neutral": 3,
+      "shill_flagged": 0,
+      "sources": [
+        "StockTwits BTC.X",
+        "StockTwits SPY",
+        "StockTwits ETH.X"
+      ],
+      "conclusion": {
+        "heat": "低",
+        "mood": "偏多",
+        "text": "論壇熱度低、情緒偏多（提及6次，多3/空0/中3，關鍵字估計）；論壇偏多不加分，等主訊號合格"
+      }
+    },
+    {
+      "symbol": "XRP",
+      "mentions": 6,
+      "weighted": 6,
+      "bullish": 1,
+      "bearish": 0,
+      "neutral": 5,
+      "shill_flagged": 0,
+      "sources": [
+        "StockTwits BTC.X",
+        "StockTwits ETH.X",
+        "StockTwits SOL.X"
+      ],
+      "conclusion": {
+        "heat": "低",
+        "mood": "偏多",
+        "text": "論壇熱度低、情緒偏多（提及6次，多1/空0/中5，關鍵字估計）；論壇偏多不加分，等主訊號合格"
+      }
+    },
+    {
+      "symbol": "NVDA",
+      "mentions": 4,
+      "weighted": 4,
+      "bullish": 0,
+      "bearish": 0,
+      "neutral": 4,
+      "shill_flagged": 0,
+      "sources": [
+        "StockTwits SPY",
+        "StockTwits ETH.X",
+        "Telegram WatcherGuru",
+        "Telegram cointelegraph"
+      ],
+      "conclusion": {
+        "heat": "低",
+        "mood": "分歧",
+        "text": "論壇熱度低、情緒分歧（提及4次，多0/空0/中4，關鍵字估計）；論壇分歧，無方向優勢，等觸發"
+      }
+    },
+    {
+      "symbol": "DOGE",
+      "mentions": 4,
+      "weighted": 4,
+      "bullish": 1,
+      "bearish": 0,
+      "neutral": 3,
+      "shill_flagged": 0,
+      "sources": [
+        "StockTwits SOL.X"
+      ],
+      "conclusion": {
+        "heat": "低",
+        "mood": "偏多",
+        "text": "論壇熱度低、情緒偏多（提及4次，多1/空0/中3，關鍵字估計）；論壇偏多不加分，等主訊號合格"
+      }
+    },
+    {
+      "symbol": "ZEC",
+      "mentions": 4,
+      "weighted": 4,
+      "bullish": 1,
+      "bearish": 0,
+      "neutral": 3,
+      "shill_flagged": 0,
+      "sources": [
+        "Telegram WatcherGuru",
+        "Telegram cointelegraph",
+        "Telegram BWEnews"
+      ],
+      "conclusion": {
+        "heat": "低",
+        "mood": "偏多",
+        "text": "論壇熱度低、情緒偏多（提及4次，多1/空0/中3，關鍵字估計）；論壇偏多不加分，等主訊號合格"
+      }
+    },
+    {
+      "symbol": "LINK",
+      "mentions": 3,
+      "weighted": 3,
+      "bullish": 2,
+      "bearish": 0,
+      "neutral": 1,
+      "shill_flagged": 0,
+      "sources": [
+        "StockTwits ETH.X",
+        "StockTwits SOL.X"
+      ],
+      "conclusion": {
+        "heat": "低",
+        "mood": "偏多",
+        "text": "論壇熱度低、情緒偏多（提及3次，多2/空0/中1，關鍵字估計）；論壇偏多不加分，等主訊號合格"
+      }
+    },
+    {
+      "symbol": "ONDO",
+      "mentions": 2,
+      "weighted": 2,
+      "bullish": 0,
+      "bearish": 1,
+      "neutral": 1,
+      "shill_flagged": 0,
+      "sources": [
+        "StockTwits BTC.X",
+        "StockTwits ETH.X"
+      ],
+      "conclusion": {
+        "heat": "低",
+        "mood": "偏空",
+        "text": "論壇熱度低、情緒偏空（提及2次，多0/空1/中1，關鍵字估計）；論壇偏空，不逆勢追多"
+      }
+    },
+    {
+      "symbol": "HYPE",
+      "mentions": 2,
+      "weighted": 2,
+      "bullish": 0,
+      "bearish": 2,
+      "neutral": 0,
+      "shill_flagged": 0,
+      "sources": [
+        "StockTwits SOL.X",
+        "StockTwits ETH.X"
+      ],
+      "conclusion": {
+        "heat": "低",
+        "mood": "偏空",
+        "text": "論壇熱度低、情緒偏空（提及2次，多0/空2/中0，關鍵字估計）；論壇偏空，不逆勢追多"
+      }
+    },
+    {
+      "symbol": "TSLA",
+      "mentions": 1,
+      "weighted": 1,
+      "bullish": 0,
+      "bearish": 0,
+      "neutral": 1,
+      "shill_flagged": 0,
+      "sources": [
+        "StockTwits ETH.X"
+      ],
+      "conclusion": {
+        "heat": "低",
+        "mood": "分歧",
+        "text": "論壇熱度低、情緒分歧（提及1次，多0/空0/中1，關鍵字估計）；論壇分歧，無方向優勢，等觸發"
+      }
+    },
+    {
+      "symbol": "BNB",
+      "mentions": 1,
+      "weighted": 1,
+      "bullish": 0,
+      "bearish": 0,
+      "neutral": 1,
+      "shill_flagged": 0,
+      "sources": [
+        "Telegram BWEnews"
+      ],
+      "conclusion": {
+        "heat": "低",
+        "mood": "分歧",
+        "text": "論壇熱度低、情緒分歧（提及1次，多0/空0/中1，關鍵字估計）；論壇分歧，無方向優勢，等觸發"
+      }
+    }
+  ],
+  "totals": {
+    "posts_collected": 212,
+    "posts_after_dedupe": 202,
+    "shill_flagged": 0
+  }
+}

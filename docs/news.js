@@ -129,7 +129,8 @@
         return '<button type="button" data-newsfilter="' + f[0] + '" aria-pressed="' + (state.filter === f[0]) + '">' + f[1] + "</button>";
       }).join("") + "</div>";
     html += list.length ? '<ul class="news-list">' + list.map(function (c) {
-      var badge = c.verified === "multi" ? '<span class="news-badge multi">多源查證 ' + c.sourceCount + "源</span>"
+      var badge = c.verified === "multi" ? '<span class="news-badge multi">多方查證 ' + c.sourceCount + "源·" + (c.groups ? c.groups.join("+") : "") + "</span>"
+        : c.verified === "samecamp" ? '<span class="news-badge dual">單面多源 ' + c.sourceCount + "源（同陣營，未算查證）</span>"
         : c.verified === "dual" ? '<span class="news-badge dual">雙源查證</span>'
         : '<span class="news-badge single">單源未查證</span>';
       var scls = c.sent > 0.3 ? "up" : c.sent < -0.3 ? "down" : "";
