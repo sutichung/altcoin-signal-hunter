@@ -33,7 +33,7 @@
     var stale = ageH == null || ageH > 12;
     var fg = d.fear_greed;
     var html = '<details class="panel liq-panel" id="riskDetails">'
-      + "<summary>安全/風險專區 · 恐懼指標/被盜/鏈流出/大戶錢包 "
+      + "<summary>安全/風險專區 · 恐懼指標/被盜/鏈流出 "
       + '<span class="liq-sum">快照 ' + snapTime(d.generated_at)
       + (ageH == null ? "" : "（" + ageH + " 小時前）")
       + (stale ? " · ⚠偏舊，只作背景" : "")
@@ -82,19 +82,6 @@
           return a.ccy + " 現貨主動買賣比 " + a.spotRatio24h
             + " / 合約 " + a.swapRatio24h;
         }).join("；") + "</p>";
-    html += '<p class="pool-info"><b>大戶錢包觀測（公開標籤地址，Ethereum）</b><br>'
-      + esc(d.whales_note || "") + "</p>";
-    (d.whales || []).forEach(function (w) {
-      html += '<p class="pool-info">' + (w.anomaly ? "⚠ " : "") + "<b>"
-        + esc(w.label) + "</b> " + esc(String(w.address).slice(0, 8)) + "…"
-        + esc(String(w.address).slice(-4))
-        + " · 穩定幣 " + usd(w.stableUsd)
-        + " · ETH " + (w.ethBalance == null ? "缺失" : Number(w.ethBalance).toFixed(2))
-        + (w.stableChgPctVsPrev != null
-            ? " · 較上輪 " + esc(w.stableChgPctVsPrev) + "%" : "")
-        + " · 近4h大額淨流 " + usd((w.bigInUsd4h || 0) - (w.bigOutUsd4h || 0))
-        + "<br>來源：" + esc(w.source) + "；" + esc(w.conclusion) + "</p>";
-    });
     html += '<p class="pool-info"><b>可能有問題的幣（'
       + (d.problem_coins ? d.problem_coins.length : "缺失") + " 檔）</b></p>";
     (d.problem_coins || []).slice(0, 12).forEach(function (c) {
@@ -109,6 +96,40 @@
       + "</p>";
     html += "</div></details>";
     anchor.insertAdjacentHTML("afterend", html);
+    /* 大戶錢包獨立專區（2026-12-23 使用者要求，不要埋在風險面板裡） */
+    if (!document.getElementById("whaleDetails")) {
+      var whales = d.whales || [];
+      var anomalies = whales.filter(function (w) { return w.anomaly; });
+      var whtml = '<details class="panel liq-panel" id="whaleDetails">'
+        + "<summary>大戶錢包觀測專區 "
+        + '<span class="liq-sum">觀測 ' + whales.length + " 地址 · "
+        + (anomalies.length ? "⚠ " + anomalies.length + " 個異常異動" : "無異常異動")
+        + " · 快照 " + snapTime(d.generated_at)
+        + (stale ? " · ⚠偏舊" : "") + "</span></summary><div>"
+        + '<div class="observe-note">'
+        + (anomalies.length
+            ? "結論：有異常異動（" + esc(anomalies.map(function (w) { return w.label; }).join("、"))
+              + "），交易所大額淨流入=潛在賣壓警告不追多；單一異動不下方向結論，等主訊號判定。"
+            : "結論：目前無異常異動，大戶錢包平靜，不作方向依據，等主訊號判定。")
+        + "</div>"
+        + '<p class="pool-info">' + esc(d.whales_note || "公開標籤地址，Ethereum 主網。")
+        + "<br>餘額為 RPC 快照＋近約4小時大額穩定幣轉帳掃描，非即時轉帳監控。</p>";
+      if (!whales.length) whtml += '<p class="pool-info">觀測清單缺失，不造假。</p>';
+      whales.forEach(function (w) {
+        whtml += '<p class="pool-info">' + (w.anomaly ? "⚠ 異常 " : "") + "<b>"
+          + esc(w.label) + "</b> " + esc(String(w.address).slice(0, 8)) + "…"
+          + esc(String(w.address).slice(-4))
+          + " · 穩定幣 " + usd(w.stableUsd)
+          + " · ETH " + (w.ethBalance == null ? "缺失" : Number(w.ethBalance).toFixed(2))
+          + (w.stableChgPctVsPrev != null
+              ? " · 較上輪 " + esc(w.stableChgPctVsPrev) + "%" : "")
+          + " · 近4h大額淨流 " + usd((w.bigInUsd4h || 0) - (w.bigOutUsd4h || 0))
+          + "<br>來源：" + esc(w.source) + "；" + esc(w.conclusion) + "</p>";
+      });
+      whtml += "</div></details>";
+      var riskEl = document.getElementById("riskDetails");
+      if (riskEl) riskEl.insertAdjacentHTML("afterend", whtml);
+    }
   }
   window.DHRisk = { _topConclusion: topConclusion };
   fetch("risk-snapshot.json?t=" + Date.now(), { cache: "no-store" })
