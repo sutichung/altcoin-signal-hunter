@@ -338,7 +338,7 @@ details.analysis-fold>summary:active{opacity:.7}
 .signal-fork-grid .fork-desc{display:block;margin-top:4px;color:var(--muted);font-size:13px;line-height:1.45}
 .signal-fork-grid .fork-count{display:inline-block;margin-top:8px;font-size:12px;font-weight:800;color:var(--accent)}
 @media(min-width:901px){.signal-fork{bottom:24px}}
-/* traders zone v1224-0005 */
+/* traders zone v1224-0009 */
 .tr-ex{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:5px 0;border-bottom:1px dashed var(--line);font-size:13px}
 .tr-exname{font-weight:800;min-width:62px}
 .tr-bar{flex:1;min-width:70px;height:8px;border-radius:99px;background:var(--short);opacity:.85;overflow:hidden;display:inline-block}
@@ -350,7 +350,7 @@ details.analysis-fold>summary:active{opacity:.7}
 </style>
 </head>
 <body>
-<header class="topbar"><div class="wrap"><div class="logo" aria-hidden="true">C</div><h1>cheng 數據獵手</h1><span class="clock mono" id="twClock" title="台灣時間 UTC+8">UTC+8 --:--:--</span><span class="ver mono">v1224-0005</span></div></header>
+<header class="topbar"><div class="wrap"><div class="logo" aria-hidden="true">C</div><h1>cheng 數據獵手</h1><span class="clock mono" id="twClock" title="台灣時間 UTC+8">UTC+8 --:--:--</span><span class="ver mono">v1224-0009</span></div></header>
 
 <div class="statusbar">
 <div class="wrap status-row">
@@ -546,6 +546,13 @@ details.analysis-fold>summary:active{opacity:.7}
 <div id="tradersLead"></div>
 </div>
 
+<div id="whaleView" hidden>
+<section class="reco" aria-label="大戶錢包觀測專區">
+<div class="reco-head"><h2>大戶錢包觀測專區</h2><span class="reco-badge">公開標籤地址 · 每4小時更新</span></div>
+<div id="whaleZone"><div class="reco-empty">大戶錢包快照載入中…</div></div>
+</section>
+</div>
+
 </main>
 
 
@@ -579,6 +586,10 @@ CFD<span class="count mono" id="navCfdCount">–</span>
 <button type="button" data-tab="traders" aria-current="false">
 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/></svg>
 頂尖<span class="count mono" id="navTradersCount">–</span>
+</button>
+<button type="button" data-tab="whales" aria-current="false">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 15c2-4 6-7 11-7 3 0 5 1 7 3-1 0-2 1-2 2 0 4-4 7-9 7-3 0-6-2-7-5z"/><circle cx="15" cy="11" r="1" fill="currentColor"/></svg>
+大戶<span class="count mono" id="navWhaleCount">–</span>
 </button>
 </nav>
 
@@ -4520,9 +4531,10 @@ function showView(v){
   $("cfdView").hidden=v!=="cfd";
   $("quantView").hidden=v!=="quant";
   $("tradersView").hidden=v!=="traders";
+  $("whaleView").hidden=v!=="whales";
   document.querySelectorAll(".bottomnav button").forEach(function(b){
     var t=b.getAttribute("data-tab");
-    b.setAttribute("aria-current",(t==="reco"&&v==="home")||(t==="signals"&&v==="signals")||(t==="tw"&&v==="tw")||(t==="us"&&v==="us")||(t==="cfd"&&v==="cfd")||(t==="quant"&&v==="quant")||(t==="traders"&&v==="traders")?"page":"false");
+    b.setAttribute("aria-current",(t==="reco"&&v==="home")||(t==="signals"&&v==="signals")||(t==="tw"&&v==="tw")||(t==="us"&&v==="us")||(t==="cfd"&&v==="cfd")||(t==="quant"&&v==="quant")||(t==="traders"&&v==="traders")||(t==="whales"&&v==="whales")?"page":"false");
   });
   window.scrollTo({top:0,behavior:"smooth"});
 }
@@ -4535,7 +4547,7 @@ function setMarketTab(m){
   else if(m==="quant"){showView("quant");if(window.scanQuant)window.scanQuant(false);}
   else if(m==="traders"){showView("traders");if(window.scanTraders)window.scanTraders(false);}
   else{
-    if(state.view==="tw"||state.view==="us"||state.view==="cfd"||state.view==="quant"||state.view==="traders")showView("home");
+    if(state.view==="tw"||state.view==="us"||state.view==="cfd"||state.view==="quant"||state.view==="traders"||state.view==="whales")showView("home");
     renderCrypto();
   }
   updateLiveLine();
@@ -4605,6 +4617,7 @@ document.querySelectorAll("[data-signal-fork]").forEach(function(b){
 $("signalForkBackdrop").addEventListener("click",closeSignalFork);
 document.addEventListener("keydown",function(e){if(e.key==="Escape")closeSignalFork();});
 function goTab(tab){
+  if(tab==="whales"){showView("whales");return;}
   if(tab==="tw"||tab==="us"||tab==="cfd"||tab==="quant"||tab==="traders"){setMarketTab(tab);return;}
   state.marketTab="all";
   showView(tab==="signals"?"signals":"home");
@@ -4654,24 +4667,24 @@ priceLoop();
 setTimeout(function(){buildTwUniverse(false).catch(function(){});},9000);
 
 </script>
-<script src="push-config.js?v=12232355"></script>
-<script src="push.js?v=12232355"></script>
-<script src="liq.js?v=12232355"></script>
-<script src="us-cfd.js?v=12232355"></script>
-<script src="news.js?v=12232355"></script>
-<script src="altcoin.js?v=12232355"></script>
-<script src="quant.js?v=12232355"></script>
-<script src="traders.js?v=12232355"></script>
-<script src="calibration.js?v=12232355"></script>
-<script src="knowledge.js?v=12232355"></script>
-<script src="agents.js?v=12232355"></script>
-<script src="congress.js?v=12232355"></script>
-<script src="context.js?v=12232355"></script>
-<script src="research.js?v=12232355"></script>
-<script src="forums.js?v=12232355"></script>
-<script src="models.js?v=12232355"></script>
-<script src="risk.js?v=12232355"></script>
-<script src="selfheal.js?v=12232355"></script>
+<script src="push-config.js?v=12240009"></script>
+<script src="push.js?v=12240009"></script>
+<script src="liq.js?v=12240009"></script>
+<script src="us-cfd.js?v=12240009"></script>
+<script src="news.js?v=12240009"></script>
+<script src="altcoin.js?v=12240009"></script>
+<script src="quant.js?v=12240009"></script>
+<script src="traders.js?v=12240009"></script>
+<script src="calibration.js?v=12240009"></script>
+<script src="knowledge.js?v=12240009"></script>
+<script src="agents.js?v=12240009"></script>
+<script src="congress.js?v=12240009"></script>
+<script src="context.js?v=12240009"></script>
+<script src="research.js?v=12240009"></script>
+<script src="forums.js?v=12240009"></script>
+<script src="models.js?v=12240009"></script>
+<script src="risk.js?v=12240009"></script>
+<script src="selfheal.js?v=12240009"></script>
 <script>
 /* device-responsive-v1：自動偵測裝置類型，旋轉/視窗縮放即時更新 */
 (function(){
@@ -4688,9 +4701,9 @@ setTimeout(function(){buildTwUniverse(false).catch(function(){});},9000);
 })();
 </script>
 <script>
-/* auto-update v1224-0005：書籤/主畫面不用刪，偵測新版自動刷新 */
+/* auto-update v1224-0009：書籤/主畫面不用刪，偵測新版自動刷新 */
 (function(){
- var APP_VERSION="v1224-0005";
+ var APP_VERSION="v1224-0009";
  function tryUpdate(newV){
   try{
    var prev=JSON.parse(localStorage.getItem("dh_update_try")||"null");

@@ -23,16 +23,14 @@
     return d.conclusion || "風險資料缺失，fail-closed 不給結論。";
   }
   function render(d) {
-    var anchor = document.getElementById("forumsDetails")
-      || document.getElementById("flowDetails")
-      || document.getElementById("liqDetails");
-    if (!anchor || document.getElementById("riskDetails")) return;
+    var zone = document.getElementById("whaleZone");
+    if (!zone || document.getElementById("riskDetails")) return;
     var genMs = Date.parse(d.generated_at || "");
     var ageH = isFinite(genMs)
       ? Math.max(0, Math.round((Date.now() - genMs) / 3600e3)) : null;
     var stale = ageH == null || ageH > 12;
     var fg = d.fear_greed;
-    var html = '<details class="panel liq-panel" id="riskDetails">'
+    var html = '<details class="panel liq-panel" id="riskDetails" open>'
       + "<summary>安全/風險專區 · 恐懼指標/被盜/鏈流出 "
       + '<span class="liq-sum">快照 ' + snapTime(d.generated_at)
       + (ageH == null ? "" : "（" + ageH + " 小時前）")
@@ -95,12 +93,12 @@
       + esc(failed.map(function (e) { return e[0] + " " + e[1]; }).join("、"))
       + "</p>";
     html += "</div></details>";
-    anchor.insertAdjacentHTML("afterend", html);
+    zone.innerHTML = html;
     /* 大戶錢包獨立專區（2026-12-23 使用者要求，不要埋在風險面板裡） */
     if (!document.getElementById("whaleDetails")) {
       var whales = d.whales || [];
       var anomalies = whales.filter(function (w) { return w.anomaly; });
-      var whtml = '<details class="panel liq-panel" id="whaleDetails">'
+      var whtml = '<details class="panel liq-panel" id="whaleDetails" open>'
         + "<summary>大戶錢包觀測專區 "
         + '<span class="liq-sum">觀測 ' + whales.length + " 地址 · "
         + (anomalies.length ? "⚠ " + anomalies.length + " 個異常異動" : "無異常異動")
@@ -128,7 +126,9 @@
       });
       whtml += "</div></details>";
       var riskEl = document.getElementById("riskDetails");
-      if (riskEl) riskEl.insertAdjacentHTML("afterend", whtml);
+      if (riskEl) riskEl.insertAdjacentHTML("beforebegin", whtml);
+      var navCount = document.getElementById("navWhaleCount");
+      if (navCount) navCount.textContent = anomalies.length ? "⚠" + anomalies.length : whales.length;
     }
   }
   window.DHRisk = { _topConclusion: topConclusion };
