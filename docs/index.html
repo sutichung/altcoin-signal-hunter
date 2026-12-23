@@ -334,7 +334,7 @@ details.analysis-fold>summary:active{opacity:.7}
 .signal-fork-grid .fork-desc{display:block;margin-top:4px;color:var(--muted);font-size:13px;line-height:1.45}
 .signal-fork-grid .fork-count{display:inline-block;margin-top:8px;font-size:12px;font-weight:800;color:var(--accent)}
 @media(min-width:901px){.signal-fork{bottom:24px}}
-/* traders zone v1223-2240 */
+/* traders zone v1223-2345 */
 .tr-ex{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:5px 0;border-bottom:1px dashed var(--line);font-size:13px}
 .tr-exname{font-weight:800;min-width:62px}
 .tr-bar{flex:1;min-width:70px;height:8px;border-radius:99px;background:var(--short);opacity:.85;overflow:hidden;display:inline-block}
@@ -346,12 +346,12 @@ details.analysis-fold>summary:active{opacity:.7}
 </style>
 </head>
 <body>
-<header class="topbar"><div class="wrap"><div class="logo" aria-hidden="true">C</div><h1>cheng 數據獵手</h1><span class="clock mono" id="twClock" title="台灣時間 UTC+8">UTC+8 --:--:--</span><span class="ver mono">v1223-2240</span></div></header>
+<header class="topbar"><div class="wrap"><div class="logo" aria-hidden="true">C</div><h1>cheng 數據獵手</h1><span class="clock mono" id="twClock" title="台灣時間 UTC+8">UTC+8 --:--:--</span><span class="ver mono">v1223-2345</span></div></header>
 
 <div class="statusbar">
 <div class="wrap status-row">
 <span class="dot" id="dot" aria-hidden="true"></span>
-<div class="live-line" id="liveLine">全自動掃描啟動中…</div>
+<div class="live-line" id="liveLine">後台快照顯示中 · 背景自動更新</div>
 <button type="button" class="btn" id="dndBtn" aria-pressed="false" title="勿擾：只記錄訊號，不跳通知、不出聲">🔔 提醒</button>
 </div>
 <div class="wrap progress-wrap">
@@ -403,7 +403,7 @@ details.analysis-fold>summary:active{opacity:.7}
 <h2>推薦訊號</h2>
 <span class="reco-badge">S++ 最高</span><span class="candle-cd mono" id="candleCd" title="當前 K 棒收線倒數（台灣時間 UTC+8）"></span>
 </div>
-<div id="recoPanel"><div class="reco-empty">第一輪掃描進行中，推薦產生後顯示在這裡…</div></div>
+<div id="recoPanel"><div class="reco-empty">後台快照載入中，推薦顯示在這裡。</div></div>
 </section>
 
 <details class="toolbar settings-panel" aria-label="掃描設定與狀態"><summary>設定 · 週期／手續費／推播</summary>
@@ -452,7 +452,7 @@ details.analysis-fold>summary:active{opacity:.7}
 <button type="button" data-filter="watch" aria-pressed="false">觀察</button>
 </div>
 
-<div id="cards" class="grid"><div class="loading">掃描中：抓取四交易所 K 線、計算證據與評分…</div></div>
+<div id="cards" class="grid"><div class="loading">載入後台快照…</div></div>
 <div class="pager" id="pager"><button type="button" class="btn" id="pagePrev">‹ 上一頁</button><span class="mono" id="pageInfo">–</span><button type="button" class="btn" id="pageNext">下一頁 ›</button></div>
 </div>
 
@@ -462,7 +462,7 @@ details.analysis-fold>summary:active{opacity:.7}
 <h2>台股</h2>
 <span class="reco-badge">只給買點</span>
 </div>
-<div id="twMeta"><div class="reco-empty">台股掃描啟動中：抓取 TWSE 上市全市場行情與三大法人…</div></div>
+<div id="twMeta"><div class="reco-empty">台股資料載入中…</div></div>
 <div id="twFeatured"></div>
 </section>
 <div class="searchrow"><input id="twSearchInput" type="search" placeholder="搜尋台股代號或名稱，如 2330、台積電" aria-label="搜尋台股"></div>
@@ -472,7 +472,7 @@ details.analysis-fold>summary:active{opacity:.7}
 <button type="button" data-twfilter="trend" aria-pressed="false">趨勢啟動</button>
 <button type="button" data-twfilter="watch" aria-pressed="false">觀察</button>
 </div>
-<div id="twCards" class="grid"><div class="loading">台股全市場掃描中…</div></div>
+<div id="twCards" class="grid"><div class="loading">台股資料載入中…</div></div>
 <div class="pager" id="twPager"><button type="button" class="btn" id="twPagePrev">‹ 上一頁</button><span class="mono" id="twPageInfo">–</span><button type="button" class="btn" id="twPageNext">下一頁 ›</button></div>
 </div>
 
@@ -481,7 +481,7 @@ details.analysis-fold>summary:active{opacity:.7}
 <div id="usView" hidden>
 <section class="reco" aria-label="美股分析專區">
 <div class="reco-head"><h2>美股</h2><span class="reco-badge">只給買點 · 報價可能延遲15分鐘</span></div>
-<div id="usMeta"><div class="reco-empty">美股掃描啟動中：TradingView 公開指標…</div></div>
+<div id="usMeta"><div class="reco-empty">美股資料載入中…</div></div>
 </section>
 <div class="searchrow"><input id="usSearchInput" type="search" placeholder="搜尋美股代號或名稱，如 NVDA、Apple" aria-label="搜尋美股"></div>
 <div class="filters" role="group" aria-label="美股篩選">
@@ -490,14 +490,14 @@ details.analysis-fold>summary:active{opacity:.7}
 <button type="button" data-usfilter="short" aria-pressed="false">避開</button>
 <button type="button" data-usfilter="watch" aria-pressed="false">觀察</button>
 </div>
-<div id="usCards" class="grid"><div class="loading">美股掃描中…</div></div>
+<div id="usCards" class="grid"><div class="loading">美股資料載入中…</div></div>
 <div class="pager"><button type="button" class="btn" id="usPagePrev">‹ 上一頁</button><span class="mono" id="usPageInfo">–</span><button type="button" class="btn" id="usPageNext">下一頁 ›</button></div>
 </div>
 
 <div id="cfdView" hidden>
 <section class="reco" aria-label="CFD分析預測專區">
 <div class="reco-head"><h2>CFD 分析預測</h2><span class="reco-badge">指數·商品·外匯 多空</span></div>
-<div id="cfdMeta"><div class="reco-empty">CFD 掃描啟動中：TradingView 公開指標…</div></div>
+<div id="cfdMeta"><div class="reco-empty">CFD 資料載入中…</div></div>
 </section>
 <div class="searchrow"><input id="cfdSearchInput" type="search" placeholder="搜尋 CFD，如 黃金、EURUSD、SPX" aria-label="搜尋CFD"></div>
 <div class="filters" role="group" aria-label="CFD篩選">
@@ -506,7 +506,7 @@ details.analysis-fold>summary:active{opacity:.7}
 <button type="button" data-cfdfilter="short" aria-pressed="false">做空</button>
 <button type="button" data-cfdfilter="watch" aria-pressed="false">觀察</button>
 </div>
-<div id="cfdCards" class="grid"><div class="loading">CFD 掃描中…</div></div>
+<div id="cfdCards" class="grid"><div class="loading">CFD 資料載入中…</div></div>
 <div class="pager"><button type="button" class="btn" id="cfdPagePrev">‹ 上一頁</button><span class="mono" id="cfdPageInfo">–</span><button type="button" class="btn" id="cfdPageNext">下一頁 ›</button></div>
 </div>
 
@@ -3644,13 +3644,9 @@ function setDot(ok){
 }
 function updateLiveLine(){
   if(state.paused){$("liveLine").textContent="已暫停掃描與價格更新，按「繼續」恢復全自動";return;}
-  var parts=[];
-  ["spot","perp"].forEach(function(m){
-    var p=state.progress[m];
-    if(p)parts.push(marketLabel(m)+(p.scanning?"掃描 "+p.done+"/"+p.total:"第 "+p.cycle+" 輪完成"));
-  });
-  if(state.priceAt)parts.push("價格 "+taipeiTime(state.priceAt));
-  $("liveLine").textContent=parts.length?parts.join(" · "):"全自動掃描啟動中…";
+  /* 全自動無感（2026-12-23 使用者要求不用手動、不要看到掃描過程）：
+     背景靜默掃描，狀態列只顯示快照/價格時間，不顯示掃描進度 */
+  $("liveLine").textContent=state.priceAt?("自動更新中 · 價格 "+taipeiTime(state.priceAt)):"後台快照顯示中 · 背景自動更新";
 }
 
 /* ---------- 即時價格每秒：更新數字＋逐幣失效檢查（每個掃描幣都一樣） ---------- */
@@ -4250,7 +4246,7 @@ function renderProgress(){
     var p=state.progress[m];
     var pct=p&&p.total?Math.round(p.done/p.total*100):0;
     return '<div class="scan-progress"><div class="row"><span class="mkt '+(m==="perp"?"perp":"")+'">'+marketLabel(m)+(m==="perp"?"永續":"")+'</span>'
-      +'<span class="mono">'+(p?(p.scanning?"第 "+p.cycle+" 輪 · 已掃 "+p.done+"/"+p.total+" 檔（"+pct+"%）":"第 "+p.cycle+" 輪完成 · 即將自動重掃"):"啟動中…")+'</span></div>'
+      +'<span class="mono">'+(p?(p.scanning?"第 "+p.cycle+" 輪 · 已掃 "+p.done+"/"+p.total+" 檔（"+pct+"%）":"第 "+p.cycle+" 輪完成 · 即將自動重掃"):"背景自動更新")+'</span></div>'
       +'<div class="progress-track" role="progressbar" aria-valuenow="'+pct+'" aria-valuemin="0" aria-valuemax="100" aria-label="'+marketLabel(m)+'掃描進度"><div class="progress-fill" style="width:'+(p&&p.scanning?pct:100)+'%"></div></div></div>';
   }).join("");
   $("progressLines").innerHTML=html;
@@ -4337,7 +4333,7 @@ function renderCrypto(){
 function renderReco(items,qualified){
   var panel=$("recoPanel");
   if(!state.boards.spot&&!state.boards.perp){
-    panel.innerHTML='<div class="reco-empty">第一輪掃描進行中（現貨與合約輪流），掃完立刻顯示推薦…</div>';return;
+    panel.innerHTML='<div class="reco-empty">後台快照載入中，推薦顯示在這裡。</div>';return;
   }
   var trend=items.filter(function(i){return i.trendStart;});
   var trendHTML=trend.length
@@ -4388,7 +4384,7 @@ function renderCards(items){
   if(state.page>=pages)state.page=pages-1;
   if(state.page<0)state.page=0;
   if(!list.length){
-    box.innerHTML='<div class="empty">'+(allCryptoItems().length?"沒有符合篩選的幣種。":"掃描中：抓取四交易所 K 線、計算證據與評分…")+"</div>";
+    box.innerHTML='<div class="empty">'+(allCryptoItems().length?"沒有符合篩選的幣種。":"後台快照載入中…")+"</div>";
   }else{
     box.innerHTML=list.slice(state.page*state.limit,(state.page+1)*state.limit).map(cardHTML).join("");
   }
@@ -4547,7 +4543,7 @@ document.querySelectorAll("[data-tf]").forEach(function(b){
     document.querySelectorAll("[data-tf]").forEach(function(x){x.setAttribute("aria-pressed",x===b?"true":"false");});
     state.gen++;state.scan={spot:null,perp:null};state.progress={spot:null,perp:null};
     state.boards={spot:null,perp:null};state.prevQualifiedByMarket={};state.featuredKey=null;
-    updateClock();toast("已切換 "+state.tf+" 週期，重新掃描");
+    updateClock();toast("已切換 "+state.tf+" 週期，背景自動更新");
     renderCrypto();
   });
 });
@@ -4556,7 +4552,7 @@ $("feeInput").addEventListener("change",function(){
   state.fee=isFinite(v)&&v>=0?Math.min(v,2):0.10;
   state.gen++;state.scan={spot:null,perp:null};
   state.boards={spot:null,perp:null};state.prevQualifiedByMarket={};state.featuredKey=null;
-  toast("手續費已更新，重新掃描");renderCrypto();
+  toast("手續費已更新，背景自動更新");renderCrypto();
 });
 document.querySelectorAll("[data-filter]").forEach(function(b){
   b.addEventListener("click",function(){
@@ -4644,32 +4640,33 @@ updateClock();setInterval(updateClock,1000);
 document.addEventListener("dh-news",function(){ if(state.boards.spot||state.boards.perp)renderCrypto(); });
 /* ---------- 啟動 ---------- */
 renderProgress();
-restoreBoards(); /* 先秒顯示快取/後台快照，掃描同時背景更新 */
+restoreBoards(); /* 進站秒顯示快取/後台快照，瀏覽器掃描背景靜默跑、跑完無聲更新 */
 refreshAltcoinGuard();
 setInterval(refreshBackendGuard,5*60*1000); /* 後台快照重抓，不一致防線保持新鮮 */
 setInterval(refreshAltcoinGuard,5*60*1000); /* 山寨脈絡重抓，跨面板防線保持新鮮 */
+/* 全自動無感：即時掃描（含手機直連 fallback）背景靜默運行，使用者不用按任何東西 */
 cryptoLoop();
 priceLoop();
 setTimeout(function(){buildTwUniverse(false).catch(function(){});},9000);
 
 </script>
-<script src="push-config.js?v=12232240"></script>
-<script src="push.js?v=12232240"></script>
-<script src="liq.js?v=12232240"></script>
-<script src="us-cfd.js?v=12232240"></script>
-<script src="news.js?v=12232240"></script>
-<script src="altcoin.js?v=12232240"></script>
-<script src="quant.js?v=12232240"></script>
-<script src="traders.js?v=12232240"></script>
-<script src="calibration.js?v=12232240"></script>
-<script src="knowledge.js?v=12232240"></script>
-<script src="agents.js?v=12232240"></script>
-<script src="congress.js?v=12232240"></script>
-<script src="context.js?v=12232240"></script>
-<script src="research.js?v=12232240"></script>
-<script src="forums.js?v=12232240"></script>
-<script src="models.js?v=12232240"></script>
-<script src="selfheal.js?v=12232240"></script>
+<script src="push-config.js?v=12232345"></script>
+<script src="push.js?v=12232345"></script>
+<script src="liq.js?v=12232345"></script>
+<script src="us-cfd.js?v=12232345"></script>
+<script src="news.js?v=12232345"></script>
+<script src="altcoin.js?v=12232345"></script>
+<script src="quant.js?v=12232345"></script>
+<script src="traders.js?v=12232345"></script>
+<script src="calibration.js?v=12232345"></script>
+<script src="knowledge.js?v=12232345"></script>
+<script src="agents.js?v=12232345"></script>
+<script src="congress.js?v=12232345"></script>
+<script src="context.js?v=12232345"></script>
+<script src="research.js?v=12232345"></script>
+<script src="forums.js?v=12232345"></script>
+<script src="models.js?v=12232345"></script>
+<script src="selfheal.js?v=12232345"></script>
 <script>
 /* device-responsive-v1：自動偵測裝置類型，旋轉/視窗縮放即時更新 */
 (function(){
@@ -4686,9 +4683,9 @@ setTimeout(function(){buildTwUniverse(false).catch(function(){});},9000);
 })();
 </script>
 <script>
-/* auto-update v1223-2240：書籤/主畫面不用刪，偵測新版自動刷新 */
+/* auto-update v1223-2345：書籤/主畫面不用刪，偵測新版自動刷新 */
 (function(){
- var APP_VERSION="v1223-2240";
+ var APP_VERSION="v1223-2345";
  function tryUpdate(newV){
   try{
    var prev=JSON.parse(localStorage.getItem("dh_update_try")||"null");

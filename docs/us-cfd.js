@@ -129,7 +129,7 @@ function cardHtml(o,kind){
 function render(kind){
   var st=store[kind],box=el(kind+"Cards"),meta=el(kind+"Meta");
   if(!box)return;
-  if(!st.items){box.innerHTML='<div class="loading">掃描中：抓取 TradingView 公開指標…</div>';return;}
+  if(!st.items){box.innerHTML='<div class="loading">資料載入中…</div>';return;}
   var items=st.items.filter(function(o){
     if(st.filter==="long"&&o.dir!=="long")return false;
     if(st.filter==="short"&&o.dir!=="short")return false;
