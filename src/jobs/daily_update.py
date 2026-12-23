@@ -61,17 +61,24 @@ def run_daily() -> dict:
         min_rr=float(cfg.get("risk", {}).get("min_rr", 1.5)),
         factor_weights=learner.get_weights(),
     )
-    risk = RiskManager(
-        account_balance=float(cfg.get("risk", {}).get("account_balance", 10000)),
-        risk_per_trade=float(cfg.get("risk", {}).get("risk_per_trade", 0.01)),
-        max_open_positions=int(cfg.get("risk", {}).get("max_open_positions", 5)),
-    )
     tracker = PerformanceTracker(storage_path=str(DATA_DIR / "trades.json"))
     paper = PaperTrader(
         storage_path=str(DATA_DIR / "paper_trades.json"),
         tracker=tracker,
         learner=learner,
     )
+    risk = RiskManager(
+        account_balance=float(paper.balance),
+        risk_per_trade=float(cfg.get("risk", {}).get("risk_per_trade", 0.01)),
+        max_open_positions=int(cfg.get("risk", {}).get("max_open_positions", 5)),
+        max_total_risk=float(cfg.get("risk", {}).get("max_total_risk", 0.05)),
+        max_leverage=float(cfg.get("risk", {}).get("max_leverage", 3.0)),
+    )
+    for existing in paper.positions.values():
+        risk.register_open_position(
+            existing.symbol, existing.direction, existing.entry,
+            existing.stop_loss, existing.take_profit, existing.size,
+        )
 
     symbols = cfg.get("symbols") or ["SOL/USDT"]
     timeframes = cfg.get("timeframes") or ["4h"]
@@ -99,12 +106,14 @@ def run_daily() -> dict:
                 if not sig:
                     continue
                 pos = risk.calculate_size(sig)
+                if pos is None:
+                    errors.append(f"{symbol} {tf}: risk_gate_rejected")
+                    continue
                 item = sig.to_dict()
-                if pos:
-                    item["position_size"] = pos.size
-                    item["notional"] = pos.notional
-                    item["risk_amount"] = pos.risk_amount
-                    paper.open_from_signal(sig, pos.size)
+                item["position_size"] = pos.size
+                item["notional"] = pos.notional
+                item["risk_amount"] = pos.risk_amount
+                paper.open_from_signal(sig, pos.size)
                 signals.append(item)
             except Exception as e:
                 errors.append(f"{symbol} {tf}: {e}")
