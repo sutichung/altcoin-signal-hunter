@@ -30,6 +30,9 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=JetBrains+Mono:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
+/* 禁止長按選取/複製（2026-12-23 使用者要求，看盤時不要跳藍色選取框）；輸入框除外 */
+body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+input,textarea{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
 :root{--bg:#f4f5f7;--panel:#fff;--panel2:#f7f8fa;--ink:#161a21;--muted:#6b7280;--line:#e3e6eb;--accent:#2563eb;--long:#0a7d4f;--short:#d92d20;--watch:#8a6d00;--long-bg:#e7f4ec;--short-bg:#fdecea;--watch-bg:#fdf3d7;--r:12px}
 @media(prefers-color-scheme:dark){:root{--bg:#0b0e13;--panel:#12161e;--panel2:#171c26;--ink:#edf0f5;--muted:#98a2b3;--line:#232a38;--accent:#5b9dff;--long:#2fce8f;--short:#ff6b5e;--watch:#f2c14e;--long-bg:#0e2a20;--short-bg:#331714;--watch-bg:#2e2610}}
 *{box-sizing:border-box}html{-webkit-text-size-adjust:100%;touch-action:pan-x pan-y}
@@ -334,7 +337,7 @@ details.analysis-fold>summary:active{opacity:.7}
 .signal-fork-grid .fork-desc{display:block;margin-top:4px;color:var(--muted);font-size:13px;line-height:1.45}
 .signal-fork-grid .fork-count{display:inline-block;margin-top:8px;font-size:12px;font-weight:800;color:var(--accent)}
 @media(min-width:901px){.signal-fork{bottom:24px}}
-/* traders zone v1223-2355 */
+/* traders zone v1223-2359 */
 .tr-ex{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:5px 0;border-bottom:1px dashed var(--line);font-size:13px}
 .tr-exname{font-weight:800;min-width:62px}
 .tr-bar{flex:1;min-width:70px;height:8px;border-radius:99px;background:var(--short);opacity:.85;overflow:hidden;display:inline-block}
@@ -346,7 +349,7 @@ details.analysis-fold>summary:active{opacity:.7}
 </style>
 </head>
 <body>
-<header class="topbar"><div class="wrap"><div class="logo" aria-hidden="true">C</div><h1>cheng 數據獵手</h1><span class="clock mono" id="twClock" title="台灣時間 UTC+8">UTC+8 --:--:--</span><span class="ver mono">v1223-2355</span></div></header>
+<header class="topbar"><div class="wrap"><div class="logo" aria-hidden="true">C</div><h1>cheng 數據獵手</h1><span class="clock mono" id="twClock" title="台灣時間 UTC+8">UTC+8 --:--:--</span><span class="ver mono">v1223-2359</span></div></header>
 
 <div class="statusbar">
 <div class="wrap status-row">
@@ -4684,9 +4687,9 @@ setTimeout(function(){buildTwUniverse(false).catch(function(){});},9000);
 })();
 </script>
 <script>
-/* auto-update v1223-2355：書籤/主畫面不用刪，偵測新版自動刷新 */
+/* auto-update v1223-2359：書籤/主畫面不用刪，偵測新版自動刷新 */
 (function(){
- var APP_VERSION="v1223-2355";
+ var APP_VERSION="v1223-2359";
  function tryUpdate(newV){
   try{
    var prev=JSON.parse(localStorage.getItem("dh_update_try")||"null");
