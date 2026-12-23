@@ -118,6 +118,8 @@
   async function fetchJSON(url) {
     var urls = [url];
     if (url.indexOf("https://www.okx.com") === 0) urls.push(url.replace("https://www.okx.com", "https://openapi.okx.com"));
+    if (url.indexOf("https://api.bybit.com") === 0) urls.push(url.replace("https://api.bybit.com", "https://api.bytick.com"));
+    if (url.indexOf("https://fapi.binance.com") === 0) urls.push(url.replace("https://fapi.binance.com", "https://www.binance.com"));
     var lastErr;
     for (var i = 0; i < urls.length; i++) {
       var ctrl = new AbortController(), t = setTimeout(function () { ctrl.abort(); }, 8000);
@@ -166,15 +168,48 @@
         });
       });
     }
-    var result = analyzeLiquidation({
+    var input = {
       sym: sym, price: price,
       oiUsd: parseFloat(oi.oiUsd || "") || null,
       lsRatio: parseFloat(lsRow[1] || "") || null,
       funding: parseFloat(fundRow.fundingRate || ""),
       chg24: price > 0 && open24 > 0 ? (price / open24 - 1) * 100 : null,
       recentLongLiqUsd: recentLong, recentShortLiqUsd: recentShort
-    });
-    if (result) { result.at = Date.now(); cache[sym] = { at: result.at, result: result }; }
+    };
+    var sourceNote = "OKX 手機直連";
+    if (!(input.price > 0) || !input.oiUsd || !isFinite(input.funding)) {
+      /* OKX 缺欄位 -> Bybit 手機直連補（後端常態封鎖，手機台灣 IP 直連官方雙網域）；
+         再缺價格/費率 -> Binance premiumIndex 補。爆倉樣本無公開批量端點就不補假。 */
+      try {
+        var bj = await fetchJSON("https://api.bybit.com/v5/market/tickers?category=linear&symbol=" + sym + "USDT");
+        var bt = ((bj.result && bj.result.list) || [])[0] || {};
+        if (!(input.price > 0)) input.price = parseFloat(bt.lastPrice || "");
+        if (!input.oiUsd) input.oiUsd = parseFloat(bt.openInterestValue || "") || null;
+        if (!isFinite(input.funding)) input.funding = parseFloat(bt.fundingRate || "");
+        if (input.chg24 == null && parseFloat(bt.prevPrice24h) > 0 && input.price > 0)
+          input.chg24 = (input.price / parseFloat(bt.prevPrice24h) - 1) * 100;
+        sourceNote += "＋Bybit 手機直連補抓";
+        if (!input.lsRatio) {
+          var aj = await fetchJSON("https://api.bybit.com/v5/market/account-ratio?category=linear&symbol=" + sym + "USDT&period=1h&limit=1");
+          var ar = ((aj.result && aj.result.list) || [])[0] || {};
+          if (parseFloat(ar.buyRatio) > 0 && parseFloat(ar.sellRatio) > 0)
+            input.lsRatio = parseFloat(ar.buyRatio) / parseFloat(ar.sellRatio);
+        }
+      } catch (e) { sourceNote += "；Bybit 手機直連失敗（" + String(e && e.message || e) + "）"; }
+    }
+    if (!(input.price > 0) || !isFinite(input.funding)) {
+      try {
+        var pj = await fetchJSON("https://fapi.binance.com/fapi/v1/premiumIndex?symbol=" + sym + "USDT");
+        if (!(input.price > 0)) input.price = parseFloat(pj.markPrice || "");
+        if (!isFinite(input.funding)) input.funding = parseFloat(pj.lastFundingRate || "");
+        sourceNote += "＋Binance 手機直連補抓";
+      } catch (e) { sourceNote += "；Binance 手機直連失敗（" + String(e && e.message || e) + "）"; }
+    }
+    var result = analyzeLiquidation(input);
+    if (result) {
+      result.at = Date.now(); result.sourceNote = sourceNote;
+      cache[sym] = { at: result.at, result: result };
+    }
     return result;
   }
 
@@ -191,7 +226,7 @@
   function renderLiq(r) {
     var box = $("liqBody"), sum = $("liqSummary");
     if (!box) return;
-    if (!r) { box.innerHTML = '<p class="pool-info">爆倉數據讀不到（OKX 公開 API 無回應），不補假數字，稍後自動重試。</p>'; return; }
+    if (!r) { box.innerHTML = '<p class="pool-info">爆倉數據讀不到（OKX/Bybit/Binance 手機直連皆失敗），誠實標缺失 fail-closed，不補假數字，稍後自動重試。</p>'; return; }
     if (sum) sum.textContent = r.sym + " " + r.label + "（" + (r.score >= 0 ? "+" : "") + r.score + "）";
     var all = r.up.concat(r.down);
     var maxN = Math.max.apply(null, all.map(function (c) { return c.notional != null ? c.notional : c.relPct; }));
@@ -207,6 +242,7 @@
       + downRows
       + '<div class="liq-side">下方多頭爆倉牆（跌下去掃多頭，賣盤燃料）</div></div>'
       + recent
+      + (r.sourceNote ? '<p class="pool-info">來源：' + esc(r.sourceNote) + ' · ' + esc(new Date(r.at).toLocaleString("zh-TW", { timeZone: "Asia/Taipei", hour12: false })) + '（後端缺失改手機直連補抓）</p>' : '')
       + '<p class="pool-info">推估模型：OI × 多空比 × 槓桿分層（100/50/25/10x），交易所不公開真實倉位，金額為估計；方向結論看哪邊磁吸強＋資金費率擁擠，不是保證漲跌。</p>';
   }
   function currentSym() { var s = $("liqSym"); return s && s.value ? s.value : "BTC"; }

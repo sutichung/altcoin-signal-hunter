@@ -1,0 +1,424 @@
+//@version=6
+// cheng 數據獵手 輕量版（免費版專用，避免計算逾時）
+// 保留核心：分數門檻不放寬、假突破否決、ER/Chop盤整硬否決、costR上限、
+// 進場/止損/TP1/TP2線、集成預測、SMC結構、訂單流近似、紙上追蹤。
+// 砍掉：重統計(相關/偏度/百分位)、12個跨週期請求→2個、51行面板→簡潔6行。
+// v3 強化（零新增跨週期請求、只用便宜運算）：相對BTC強弱、價值區VWMA、擺動錨定VWAP、
+// 量能高潮/吸收否決、針線拒絕/吞噬、擠壓釋放、等高低流動性、溢價折價/Fib口袋、
+// 集成一致度、預測前向校準(n<30不顯示%)、紙上到期以市價結算、移動止損參考。
+// 只做分析與紙上驗證，不保證獲利、n<30不顯示勝率。
+indicator("cheng 數據獵手 輕量版 v3", shorttitle="cheng 輕量版 v3", overlay=true, max_lines_count=20, max_labels_count=20, max_boxes_count=10)
+
+f_clamp(x, lo, hi) => math.max(lo, math.min(hi, x))
+f_price(x) => str.tostring(x, format.mintick)
+f_num(x) => na(x) ? "缺資料" : str.tostring(x, "#.##")
+
+grpGate = "硬規則門檻（只能維持或更嚴）"
+scoreMin = input.int(35, "合格分數門檻", minval=35, maxval=90, group=grpGate)
+scoreVol = input.int(55, "高波動合格門檻", minval=55, maxval=95, group=grpGate)
+adxMin = input.int(25, "ADX 門檻", minval=25, maxval=60, group=grpGate)
+volMin = input.float(1.2, "量比門檻", minval=1.2, step=0.1, group=grpGate)
+costRMax = input.float(0.15, "costR 上限", minval=0.01, maxval=0.15, step=0.01, group=grpGate)
+costPct = input.float(0.3, "來回成本 %（下限 0.3）", minval=0.3, step=0.05, group=grpGate)
+panelMode = input.string("簡潔", "判斷面板（手機建議簡潔）", options=["簡潔", "完整", "關閉"])
+showPredLines = input.bool(true, "顯示預測目標/失效線")
+equityUsd = input.float(1000.0, "紙上本金 USDT", minval=10.0)
+riskPct = input.float(1.0, "單筆風險 %（上限1）", minval=0.1, maxval=1.0, step=0.1)
+
+// ── 基礎指標 ──
+emaFast = ta.ema(close, 12)
+emaSlow = ta.ema(close, 50)
+atr = ta.atr(14)
+atrPct = atr / close * 100
+rsi = ta.rsi(close, 14)
+[macdLine, macdSignal, macdHist] = ta.macd(close, 12, 26, 9)
+[diPlus, diMinus, adx] = ta.dmi(14, 14)
+[stLine, stDir] = ta.supertrend(3.0, 10)
+sma20 = ta.sma(close, 20)
+vwapVal = ta.vwap(hlc3)
+[bbMid, bbUp, bbLo] = ta.bb(close, 20, 2.0)
+stochK = ta.stoch(close, high, low, 14)
+stochD = ta.sma(stochK, 3)
+mom10 = ta.mom(close, 10)
+roc10 = ta.roc(close, 10)
+volAvg = ta.sma(volume, 20)
+volRatio = na(volume) or na(volAvg) or volAvg == 0 ? na : volume / volAvg
+valueArea = ta.vwma(hlc3, 50)
+bbWidth = bbMid == 0 ? na : (bbUp - bbLo) / bbMid * 100
+bbWidthAvg = ta.sma(bbWidth, 20)
+squeezeOn = not na(bbWidth) and not na(bbWidthAvg) and bbWidth < 0.7 * bbWidthAvg
+emaSlopeAtr = na(atr) or atr == 0 ? na : (emaFast - emaFast[5]) / (5 * atr)
+adxRising = not na(adx) and not na(adx[3]) and adx > adx[3]
+macdHistSlope = macdHist - macdHist[3]
+
+// 只留 2 個跨週期請求（免費版關鍵）
+htfEma = request.security(syminfo.tickerid, "240", ta.ema(close, 50), lookahead=barmerge.lookahead_off)
+[btcClose, btcEma] = request.security("BINANCE:BTCUSDT", "240", [close, ta.ema(close, 50)], lookahead=barmerge.lookahead_off)
+htfBull = not na(htfEma) and close > htfEma
+btcBull = not na(btcClose) and not na(btcEma) and btcClose > btcEma
+rsRatio = na(btcClose) or btcClose == 0 ? na : close / btcClose
+rsEma = ta.ema(rsRatio, 20)
+rsStrong = not na(rsRatio) and not na(rsEma) and rsRatio > rsEma
+aboveValue = not na(valueArea) and close > valueArea
+htfAgainstLong = not na(htfEma) and not na(btcEma) and not htfBull and not btcBull
+htfAgainstShort = not na(htfEma) and not na(btcEma) and htfBull and btcBull
+
+bullVotes = (close > sma20 ? 1 : 0) + (close > vwapVal ? 1 : 0) + (close > bbMid ? 1 : 0) +
+     (stochK > stochD ? 1 : 0) + (mom10 > 0 ? 1 : 0) + (htfBull ? 1 : 0) + (btcBull ? 1 : 0) +
+     (aboveValue ? 1 : 0) + (rsStrong ? 1 : 0)
+marketText = bullVotes >= 6 ? "市場偏多 " + str.tostring(bullVotes) + "/9" :
+     bullVotes <= 3 ? "市場偏空 " + str.tostring(bullVotes) + "/9" : "市場中性 " + str.tostring(bullVotes) + "/9"
+
+// ER / Choppiness 盤整硬否決
+erDen = math.sum(math.abs(ta.change(close)), 14)
+er = erDen == 0 ? na : math.abs(close - close[14]) / erDen
+trueRange = ta.tr(true)
+chopHi = ta.highest(high, 14)
+chopLo = ta.lowest(low, 14)
+chopTrSum = math.sum(trueRange, 14)
+chop = chopHi == chopLo ? na : 100 * math.log10(chopTrSum / (chopHi - chopLo)) / math.log10(14)
+chopVeto = not na(er) and not na(chop) and er < 0.12 and chop > 61.8
+
+// 假突破 / 追價 / 過熱
+rangeHigh = ta.highest(high, 20)[1]
+rangeLow = ta.lowest(low, 20)[1]
+rangePos = na(rangeHigh) or na(rangeLow) or rangeHigh == rangeLow ? na : (close - rangeLow) / (rangeHigh - rangeLow)
+ut = not na(rangeHigh) and high > rangeHigh and close <= rangeHigh
+spring = not na(rangeLow) and low < rangeLow and close >= rangeLow
+breakUp = not na(rangeHigh) and close > rangeHigh
+breakDown = not na(rangeLow) and close < rangeLow
+unconfUp = breakUp and (na(volRatio) or volRatio < volMin)
+unconfDn = breakDown and (na(volRatio) or volRatio < volMin)
+chaseLong = not na(rangePos) and rangePos >= 0.92 and (na(volRatio) or volRatio < 1.5)
+chaseShort = not na(rangePos) and rangePos <= 0.08 and (na(volRatio) or volRatio < 1.5)
+overheatLong = not na(rsi) and rsi >= 78
+overheatShort = not na(rsi) and rsi <= 22
+stChange = ta.change(stDir)
+stFlipRecent = stChange != 0 or stChange[1] != 0
+closeStdev20 = ta.stdev(close, 20)
+priceZ = na(closeStdev20) or closeStdev20 == 0 ? na : (close - sma20) / closeStdev20
+zChaseLong = not na(priceZ) and priceZ >= 2.5
+zChaseShort = not na(priceZ) and priceZ <= -2.5
+costR = na(atr) or atr == 0 ? na : (close * costPct / 100) / (1.2 * atr)
+barRange0 = high - low
+climaxUp = not na(volRatio) and volRatio >= 2.5 and close > open and not na(rangePos) and rangePos >= 0.9
+climaxDn = not na(volRatio) and volRatio >= 2.5 and close < open and not na(rangePos) and rangePos <= 0.1
+absorption = not na(volRatio) and volRatio >= 2.0 and not na(atr) and barRange0 < 0.7 * atr
+bodySize = math.abs(close - open)
+upperWick = high - math.max(close, open)
+lowerWick = math.min(close, open) - low
+pinRejectUp = bodySize > 0 and not na(atr) and upperWick > 2 * bodySize and upperWick > 0.5 * atr
+pinRejectDn = bodySize > 0 and not na(atr) and lowerWick > 2 * bodySize and lowerWick > 0.5 * atr
+bullEngulf = close > open and close[1] < open[1] and close >= open[1] and open <= close[1]
+bearEngulf = close < open and close[1] > open[1] and close <= open[1] and open >= close[1]
+patternText = bullEngulf ? "多頭吞噬" : bearEngulf ? "空頭吞噬" : pinRejectUp ? "上影線拒絕" : pinRejectDn ? "下影線拒絕" : absorption ? "吸收(放量推不動)" : squeezeOn ? "擠壓中" : "—"
+
+// SMC 結構（輕量：BOS/CHoCH/背離/FVG）
+ph = ta.pivothigh(high, 5, 5)
+pl = ta.pivotlow(low, 5, 5)
+var float lastPH = na
+var float prevPH = na
+var float lastPL = na
+var float prevPL = na
+var float rsiAtPH = na
+var float prevRsiAtPH = na
+var float rsiAtPL = na
+var float prevRsiAtPL = na
+var int structDir = 0
+if not na(ph)
+    prevPH := lastPH
+    lastPH := ph
+    prevRsiAtPH := rsiAtPH
+    rsiAtPH := rsi[5]
+if not na(pl)
+    prevPL := lastPL
+    lastPL := pl
+    prevRsiAtPL := rsiAtPL
+    rsiAtPL := rsi[5]
+bosUpRaw = ta.crossover(close, lastPH)
+bosDnRaw = ta.crossunder(close, lastPL)
+bosUp = not na(lastPH) and bosUpRaw
+bosDn = not na(lastPL) and bosDnRaw
+chochUp = bosUp and structDir == -1
+chochDn = bosDn and structDir == 1
+if bosUp
+    structDir := 1
+if bosDn
+    structDir := -1
+var int barsSinceChochUp = 999
+var int barsSinceChochDn = 999
+barsSinceChochUp := chochUp ? 0 : barsSinceChochUp + 1
+barsSinceChochDn := chochDn ? 0 : barsSinceChochDn + 1
+bearDiv = not na(lastPH) and not na(prevPH) and lastPH > prevPH and not na(rsiAtPH) and not na(prevRsiAtPH) and rsiAtPH < prevRsiAtPH
+bullDiv = not na(lastPL) and not na(prevPL) and lastPL < prevPL and not na(rsiAtPL) and not na(prevRsiAtPL) and rsiAtPL > prevRsiAtPL
+fvgUp = low > high[2]
+fvgDn = high < low[2]
+structText = chochUp ? "CHoCH 轉多" : chochDn ? "CHoCH 轉空" : bosUp ? "BOS 上破" : bosDn ? "BOS 下破" : structDir == 1 ? "結構偏多" : structDir == -1 ? "結構偏空" : "結構未明"
+eqHighs = not na(lastPH) and not na(prevPH) and not na(atr) and math.abs(lastPH - prevPH) < 0.1 * atr
+eqLows = not na(lastPL) and not na(prevPL) and not na(atr) and math.abs(lastPL - prevPL) < 0.1 * atr
+premiumText = na(rangePos) ? "—" : rangePos > 0.75 ? "溢價區(追多貴)" : rangePos < 0.25 ? "折價區(追空貴)" : rangePos > 0.5 ? "溢價半區" : "折價半區"
+swingRange = not na(lastPH) and not na(lastPL) ? lastPH - lastPL : na
+inGoldenLong = not na(swingRange) and close <= lastPH - 0.618 * swingRange and close >= lastPH - 0.65 * swingRange
+inGoldenShort = not na(swingRange) and close >= lastPL + 0.618 * swingRange and close <= lastPL + 0.65 * swingRange
+var float avwapPV = 0.0
+var float avwapVol = 0.0
+if not na(ph) or not na(pl)
+    avwapPV := 0.0
+    avwapVol := 0.0
+avwapPV += nz(volume) * hlc3
+avwapVol += nz(volume)
+avwapVal = avwapVol > 0 ? avwapPV / avwapVol : na
+var box fvgBox = na
+if barstate.isconfirmed and (fvgUp or fvgDn)
+    box.delete(fvgBox)
+    if fvgUp
+        fvgBox := box.new(bar_index - 2, low, bar_index + 15, high[2], border_color=color.new(color.green, 40), bgcolor=color.new(color.green, 88))
+    else
+        fvgBox := box.new(bar_index - 2, low[2], bar_index + 15, high, border_color=color.new(color.red, 40), bgcolor=color.new(color.red, 88))
+
+// 訂單流近似（非逐筆 CVD）
+barRange = high - low
+deltaRatio = na(volume) or volume == 0 or barRange == 0 ? na : ((close - low) - (high - close)) / barRange
+deltaSmooth = ta.ema(deltaRatio, 5)
+flowAgainstLong = not na(deltaSmooth) and deltaSmooth < -0.20
+flowAgainstShort = not na(deltaSmooth) and deltaSmooth > 0.20
+distResistAtr = na(lastPH) or na(atr) or atr == 0 ? na : (lastPH - close) / atr
+distSupportAtr = na(lastPL) or na(atr) or atr == 0 ? na : (close - lastPL) / atr
+tooCloseResist = not na(distResistAtr) and distResistAtr > 0 and distResistAtr < 0.5
+tooCloseSupport = not na(distSupportAtr) and distSupportAtr > 0 and distSupportAtr < 0.5
+
+// 分數 -100~+100（不是勝率）
+emaScore = close > emaFast and emaFast > emaSlow ? 25 : close < emaFast and emaFast < emaSlow ? -25 : close > emaSlow ? 10 : close < emaSlow ? -10 : 0
+stScore = na(stDir) ? 0 : stDir == -1 ? 20 : -20
+macdScore = macdHist > 0 and macdLine > macdSignal ? 15 : macdHist < 0 and macdLine < macdSignal ? -15 : macdHist > 0 ? 7 : macdHist < 0 ? -7 : 0
+adxScore = na(adx) ? 0 : adx >= adxMin ? (diPlus > diMinus ? 15 : -15) : adx >= 18 ? (diPlus > diMinus ? 7 : -7) : 0
+rsiScore = na(rsi) ? 0 : rsi >= 55 and rsi < 70 ? 10 : rsi <= 45 and rsi > 30 ? -10 : rsi > 50 and rsi < 55 ? 3 : rsi < 50 and rsi > 45 ? -3 : 0
+volScore = na(volRatio) ? 0 : volRatio >= volMin ? (close > open ? 15 : close < open ? -15 : 0) : volRatio >= 0.8 ? (close > open ? 5 : close < open ? -5 : 0) : 0
+score = math.max(-100, math.min(100, emaScore + stScore + macdScore + adxScore + rsiScore + volScore))
+
+// 集成預測（輕量投票；強反向只收緊否決）
+compTrend = score / 100
+compMarket = (bullVotes - 4.5) / 4.5
+compStruct = structDir == 1 ? 0.8 : structDir == -1 ? -0.8 : 0.0
+compFlow = na(deltaSmooth) ? 0.0 : f_clamp(deltaSmooth * 2.5, -1, 1)
+compHtf = ((htfBull ? 1 : 0) + (btcBull ? 1 : 0) - 1) * 1.0
+compMom = na(roc10) or na(atrPct) or atrPct == 0 ? 0.0 : f_clamp(roc10 / (3 * atrPct), -1, 1)
+compPattern = bullEngulf or pinRejectDn ? 0.7 : bearEngulf or pinRejectUp ? -0.7 : 0.0
+compValue = (aboveValue ? 0.5 : -0.5) + (rsStrong ? 0.5 : -0.5)
+ensembleScore = f_clamp((0.28 * compTrend + 0.16 * compMarket + 0.16 * compStruct + 0.14 * compFlow + 0.10 * compHtf + 0.06 * compMom + 0.05 * compPattern + 0.05 * compValue) * 100, -100, 100)
+agreeBull = (compTrend > 0 ? 1 : 0) + (compMarket > 0 ? 1 : 0) + (compStruct > 0 ? 1 : 0) + (compFlow > 0 ? 1 : 0) + (compHtf > 0 ? 1 : 0) + (compMom > 0 ? 1 : 0) + (compPattern > 0 ? 1 : 0) + (compValue > 0 ? 1 : 0)
+agreeBear = (compTrend < 0 ? 1 : 0) + (compMarket < 0 ? 1 : 0) + (compStruct < 0 ? 1 : 0) + (compFlow < 0 ? 1 : 0) + (compHtf < 0 ? 1 : 0) + (compMom < 0 ? 1 : 0) + (compPattern < 0 ? 1 : 0) + (compValue < 0 ? 1 : 0)
+ensembleAgree = math.max(agreeBull, agreeBear)
+ensembleText = ensembleScore >= 35 ? "集成強偏多" : ensembleScore >= 15 ? "集成偏多" : ensembleScore <= -35 ? "集成強偏空" : ensembleScore <= -15 ? "集成偏空" : "集成中性"
+predAgainstLong = ensembleScore <= -40
+predAgainstShort = ensembleScore >= 40
+
+// 合格判定 fail-closed
+dataOk = not na(atr) and not na(adx) and not na(rsi) and not na(volRatio) and not na(er) and not na(chop) and not na(emaSlow) and not na(costR) and not na(rangePos)
+threshold = not na(atrPct) and atrPct >= 3.0 ? scoreVol : scoreMin
+qualLong = dataOk and score >= threshold and adx >= adxMin and volRatio >= volMin and costR <= costRMax and not chopVeto and not ut and not unconfUp and not chaseLong and not climaxUp and not pinRejectUp and not predAgainstLong and not zChaseLong and barsSinceChochDn > 3 and not bearDiv and not flowAgainstLong and not htfAgainstLong and not tooCloseResist and not overheatLong and not stFlipRecent and stDir == -1 and close > emaSlow
+qualShort = dataOk and score <= -threshold and adx >= adxMin and volRatio >= volMin and costR <= costRMax and not chopVeto and not spring and not unconfDn and not chaseShort and not climaxDn and not pinRejectDn and not predAgainstShort and not zChaseShort and barsSinceChochUp > 3 and not bullDiv and not flowAgainstShort and not htfAgainstShort and not tooCloseSupport and not overheatShort and not stFlipRecent and stDir == 1 and close < emaSlow
+candidateDir = qualLong ? 1 : qualShort ? -1 : 0
+gradeText = candidateDir == 0 ? "觀察" : math.abs(score) >= 85 ? "S++" : math.abs(score) >= 75 ? "S+" : math.abs(score) >= 65 ? "S" : math.abs(score) >= 50 ? "A" : "B"
+
+// 預測（未合格只給預測、不給進場價位）
+predDir = not dataOk ? 0 : ensembleScore >= 15 ? 1 : ensembleScore <= -15 ? -1 : 0
+predText = not dataOk ? "缺資料不預測" : predDir == 1 ? (candidateDir == 1 ? "預測偏多（合格）" : "預測偏多（未合格）") : predDir == -1 ? (candidateDir == -1 ? "預測偏空（合格）" : "預測偏空（未合格）") : "預測中性盤整"
+drift5 = predDir == 0 or na(atr) ? 0.0 : ensembleScore / 100 * atr * math.sqrt(5)
+predCenter5 = close + drift5
+predHigh = predCenter5 + atr * math.sqrt(5)
+predLow = predCenter5 - atr * math.sqrt(5)
+predTarget = predDir == 0 ? na : close + predDir * 2.4 * atr
+predInvalid = predDir == 0 ? na : close - predDir * 1.2 * atr
+var int pendPredDir = 0
+var float pendPredPrice = na
+var int pendPredBars = 0
+var int predN = 0
+var int predHits = 0
+if barstate.isconfirmed
+    if pendPredDir != 0
+        pendPredBars += 1
+        if pendPredBars >= 5
+            predN += 1
+            if (pendPredDir == 1 and close > pendPredPrice) or (pendPredDir == -1 and close < pendPredPrice)
+                predHits += 1
+            pendPredDir := 0
+            pendPredBars := 0
+    if pendPredDir == 0 and predDir != 0 and bar_index % 5 == 0
+        pendPredDir := predDir
+        pendPredPrice := close
+        pendPredBars := 0
+predCalibText = predN < 30 ? "預測校準 n=" + str.tostring(predN) + "/30(不顯示%)" : "預測命中 " + str.tostring(predHits / predN * 100, "#.#") + "% n=" + str.tostring(predN)
+utcHour = hour(time, "UTC")
+killzoneText = utcHour >= 7 and utcHour < 10 ? "倫敦時段" : utcHour >= 12 and utcHour < 16 ? "紐約時段" : utcHour >= 0 and utcHour < 3 ? "亞洲時段" : "非主要時段"
+
+// 方向遲滯：翻轉需連續 2 根確認
+var int lockedDir = 0
+var int pendingDir = 0
+var int pendingCnt = 0
+bool flipEvent = false
+bool newLock = false
+if barstate.isconfirmed
+    if candidateDir == 0
+        pendingDir := 0
+        pendingCnt := 0
+    else if lockedDir == 0
+        lockedDir := candidateDir
+        newLock := true
+        pendingDir := 0
+        pendingCnt := 0
+    else if candidateDir == lockedDir
+        pendingDir := 0
+        pendingCnt := 0
+    else
+        if pendingDir == candidateDir
+            pendingCnt += 1
+        else
+            pendingDir := candidateDir
+            pendingCnt := 1
+        if pendingCnt >= 2
+            lockedDir := candidateDir
+            flipEvent := true
+            pendingDir := 0
+            pendingCnt := 0
+signalEvent = barstate.isconfirmed and candidateDir != 0 and lockedDir == candidateDir and (newLock or flipEvent or candidateDir[1] != candidateDir)
+
+// 紙上追蹤（TP1半倉移保本/TP2/止損/72根到期）
+var int tradeDir = 0
+var float tradeEntry = na
+var float tradeStop = na
+var float tradeTp1 = na
+var float tradeTp2 = na
+var int tradeBars = 0
+var string tradeStatus = "尚無紙上交易"
+var int paperN = 0
+var float paperNetR = 0.0
+var bool tradeTp1Hit = false
+var float tradeCostR = na
+var float tradeAtr = na
+if signalEvent and tradeDir == 0
+    tradeDir := candidateDir
+    tradeEntry := close
+    tradeStop := close - candidateDir * 1.2 * atr
+    tradeTp1 := close + candidateDir * 2.4 * atr
+    tradeTp2 := close + candidateDir * 4.2 * atr
+    tradeBars := 0
+    tradeCostR := costR
+    tradeAtr := atr
+    tradeTp1Hit := false
+    tradeStatus := candidateDir == 1 ? "紙上多單進行中" : "紙上空單進行中"
+else if tradeDir != 0 and barstate.isconfirmed
+    tradeBars += 1
+    if (tradeDir == 1 and low <= tradeStop) or (tradeDir == -1 and high >= tradeStop)
+        tradeStatus := "紙上止損"
+        paperN += 1
+        paperNetR += (tradeTp1Hit ? 1.0 : -1.0) - nz(tradeCostR)
+        tradeDir := 0
+    else if (tradeDir == 1 and high >= tradeTp2) or (tradeDir == -1 and low <= tradeTp2)
+        tradeStatus := "紙上到TP2"
+        paperN += 1
+        paperNetR += (tradeTp1Hit ? 2.75 : 3.5) - nz(tradeCostR)
+        tradeDir := 0
+    else if ((tradeDir == 1 and high >= tradeTp1) or (tradeDir == -1 and low <= tradeTp1)) and not tradeTp1Hit
+        tradeStatus := "紙上到TP1（移保本）"
+        tradeTp1Hit := true
+        tradeStop := tradeEntry
+    else if tradeBars >= 72
+        tradeStatus := "紙上72根到期"
+        paperN += 1
+        expiryMarkR = na(tradeAtr) or tradeAtr == 0 ? 0.0 : tradeDir * (close - tradeEntry) / (1.2 * tradeAtr)
+        paperNetR += (tradeTp1Hit ? 1.0 + 0.5 * expiryMarkR : expiryMarkR) - nz(tradeCostR)
+        tradeDir := 0
+paperText = paperN == 0 ? "尚無驗證 n=0" : paperN < 30 ? "n=" + str.tostring(paperN) + "/30 累計 " + str.tostring(paperNetR, "#.###") + "R（不顯示%）" : "n=" + str.tostring(paperN) + " 累計 " + str.tostring(paperNetR, "#.###") + "R"
+
+// 價位線：進場±0.3ATR / 止損1.2ATR / TP1 2R / TP2 3.5R
+dir = candidateDir
+entryLow = close - 0.3 * atr
+entryHigh = close + 0.3 * atr
+stopLoss = close - dir * 1.2 * atr
+tp1 = close + dir * 2.4 * atr
+tp2 = close + dir * 4.2 * atr
+riskDist = math.abs(close - stopLoss)
+trailStop = lockedDir == 0 or na(atr) ? na : close - lockedDir * 1.5 * atr
+posUnits = candidateDir == 0 or na(riskDist) or riskDist == 0 ? na : equityUsd * riskPct / 100 / riskDist
+var line lnEntryHi = na
+var line lnEntryLo = na
+var line lnStop = na
+var line lnTp1 = na
+var line lnTp2 = na
+var line lnPredT = na
+var line lnPredI = na
+f_line(price, col) => line.new(bar_index, price, bar_index + 20, price, xloc=xloc.bar_index, color=col, style=line.style_dashed, width=1)
+if candidateDir != 0 and barstate.islast
+    line.delete(lnEntryHi)
+    line.delete(lnEntryLo)
+    line.delete(lnStop)
+    line.delete(lnTp1)
+    line.delete(lnTp2)
+    lnEntryHi := f_line(entryHigh, color.blue)
+    lnEntryLo := f_line(entryLow, color.blue)
+    lnStop := f_line(stopLoss, color.red)
+    lnTp1 := f_line(tp1, color.green)
+    lnTp2 := f_line(tp2, color.green)
+if showPredLines and predDir != 0 and barstate.islast
+    line.delete(lnPredT)
+    line.delete(lnPredI)
+    lnPredT := f_line(predTarget, color.purple)
+    lnPredI := f_line(predInvalid, color.orange)
+if signalEvent
+    txt = (dir == 1 ? "做多合格" : "做空合格") + " " + str.tostring(score, "#") + "分\n進場 " + f_price(entryLow) + "–" + f_price(entryHigh) + "\n止損 " + f_price(stopLoss) + "\nTP1 " + f_price(tp1) + " / TP2 " + f_price(tp2)
+    label.new(bar_index, dir == 1 ? low : high, txt, style=dir == 1 ? label.style_label_up : label.style_label_down, color=dir == 1 ? color.new(color.green, 10) : color.new(color.red, 10), textcolor=color.white, size=size.small)
+    alert("cheng 輕量版 v3 " + syminfo.ticker + " " + txt + "（紙上驗證）", alert.freq_once_per_bar_close)
+alertcondition(signalEvent and dir == 1, "cheng 輕量版 v3 做多合格", "{{ticker}} 做多合格，看圖上進場/止損/TP（紙上驗證）")
+alertcondition(signalEvent and dir == -1, "cheng 輕量版 v3 做空合格", "{{ticker}} 做空合格，看圖上進場/止損/TP（紙上驗證）")
+alertcondition((ut or spring) and barstate.isconfirmed, "cheng 輕量版 v3 假突破", "假突破/掃單，降觀察")
+alertcondition(barstate.isconfirmed and predDir != 0 and predDir != predDir[1], "cheng 輕量版 v3 預測翻向", "集成預測方向改變（未合格不進場）")
+
+plot(emaFast, "EMA12", color.blue, 1)
+plot(emaSlow, "EMA50", color.orange, 2)
+plot(stLine, "Supertrend", stDir == -1 ? color.new(color.green, 30) : color.new(color.red, 30), 1)
+plot(bbUp, "布林上", color.new(color.teal, 60), 1)
+plot(bbLo, "布林下", color.new(color.teal, 60), 1)
+bgcolor(candidateDir == 1 ? color.new(color.green, 92) : candidateDir == -1 ? color.new(color.red, 92) : na, title="合格區間")
+plotshape(ut and barstate.isconfirmed, "假突破", shape.triangledown, location.abovebar, color.red, size=size.tiny, text="假突破")
+plotshape(spring and barstate.isconfirmed, "假跌破", shape.triangleup, location.belowbar, color.green, size=size.tiny, text="假跌破")
+plotshape(chochUp and barstate.isconfirmed, "CHoCH上", shape.labelup, location.belowbar, color.teal, size=size.small, text="CHoCH")
+plotshape(chochDn and barstate.isconfirmed, "CHoCH下", shape.labeldown, location.abovebar, color.orange, size=size.small, text="CHoCH")
+
+vetoText = not dataOk ? "缺資料 fail-closed" : chopVeto ? "盤整否決" : ut ? "假突破否決" : spring ? "假跌破否決" : unconfUp or unconfDn ? "突破未放量" : chaseLong or chaseShort ? "追價末端" : climaxUp or climaxDn ? "量能高潮追價" : pinRejectUp or pinRejectDn ? "針線拒絕" : predAgainstLong or predAgainstShort ? "集成強反向" : zChaseLong or zChaseShort ? "價格Z極端" : flowAgainstLong or flowAgainstShort ? "訂單流反向" : htfAgainstLong or htfAgainstShort ? "4H+BTC反向" : tooCloseResist or tooCloseSupport ? "貼近支撐/壓力" : bearDiv or bullDiv ? "RSI背離" : overheatLong or overheatShort ? "RSI過熱" : stFlipRecent ? "Supertrend剛翻轉" : not na(costR) and costR > costRMax ? "costR過高" : not na(adx) and adx < adxMin ? "ADX不足" : not na(volRatio) and volRatio < volMin ? "量比不足" : math.abs(score) < threshold ? "分數未達門檻" : "—"
+statusText = candidateDir == 1 ? "做多合格" : candidateDir == -1 ? "做空合格" : "觀察"
+lockedText = lockedDir == 1 ? "鎖定做多" : lockedDir == -1 ? "鎖定做空" : "未鎖定"
+var table panel = na
+if panelMode != "關閉" and barstate.islast
+    rows = array.from(
+         "狀態", statusText + " " + gradeText,
+         "分數/門檻", str.tostring(score, "#") + " / ±" + str.tostring(threshold, "#"),
+         "集成預測", ensembleText + " " + str.tostring(ensembleScore, "#") + " 一致" + str.tostring(ensembleAgree) + "/8",
+         "預測", predText,
+         "5根區間", dataOk ? f_price(predLow) + "–" + f_price(predHigh) : "缺資料",
+         "預測目標/失效", predDir != 0 ? f_price(predTarget) + " / " + f_price(predInvalid) : "—",
+         "方向鎖", lockedText,
+         "否決原因", vetoText,
+         "進場區", candidateDir != 0 ? f_price(entryLow) + "–" + f_price(entryHigh) : "觀察不給價位",
+         "止損/TP", candidateDir != 0 ? f_price(stopLoss) + " / " + f_price(tp1) + " / " + f_price(tp2) : "未合格不給價位",
+         "倉位試算", candidateDir != 0 and not na(posUnits) ? str.tostring(posUnits, "#.####") + " 單位" : "未合格不試算",
+         "紙上交易", tradeStatus,
+         "紙上統計", paperText,
+         "市場綜合", marketText,
+         "SMC結構", structText + (bearDiv ? " · 頂背離" : bullDiv ? " · 底背離" : ""),
+         "訂單流", na(deltaSmooth) ? "缺量資料" : deltaSmooth > 0.2 ? "主動買偏強" : deltaSmooth < -0.2 ? "主動賣偏強" : "買賣平衡",
+         "ADX/RSI/量比", f_num(adx) + " / " + f_num(rsi) + " / " + f_num(volRatio),
+         "ER/Chop/costR", f_num(er) + " / " + f_num(chop) + " / " + f_num(costR),
+         "預測校準", predCalibText,
+         "價值/錨定VWAP", (aboveValue ? "價值區上" : "價值區下") + " · " + (na(avwapVal) ? "—" : close > avwapVal ? "AVWAP上" : "AVWAP下") + " · " + (rsStrong ? "強於BTC" : "弱於BTC"),
+         "溢價/Fib/流動性", premiumText + (inGoldenLong ? " · 多頭口袋" : inGoldenShort ? " · 空頭口袋" : "") + (eqHighs ? " · 等高止損池" : eqLows ? " · 等低止損池" : ""),
+         "型態/時段", patternText + " · " + killzoneText + (adxRising ? " · ADX上升" : " · ADX未升") + " · EMA斜率" + f_num(emaSlopeAtr) + (macdHistSlope > 0 ? " MACD柱升" : " MACD柱降"),
+         "移動止損參考", na(trailStop) ? "未鎖定" : f_price(trailStop))
+    compact = panelMode == "簡潔"
+    rowCount = compact ? 6 : 23
+    table.delete(panel)
+    panel := table.new(position.top_right, 2, rowCount, bgcolor=color.new(color.black, 25), border_width=1)
+    for i = 0 to rowCount - 1
+        src = compact ? (i == 0 ? 0 : i == 1 ? 1 : i == 2 ? 3 : i == 3 ? 7 : i == 4 ? 8 : 9) : i
+        table.cell(panel, 0, i, array.get(rows, src * 2), text_color=color.new(color.white, 20), text_size=size.small)
+        table.cell(panel, 1, i, array.get(rows, src * 2 + 1), text_color=candidateDir == 1 ? color.green : candidateDir == -1 ? color.red : color.white, text_size=size.small)
