@@ -99,18 +99,26 @@ def run_scan(cfg: dict, paper_mode: bool = False):
     if weights:
         console.print(f"[dim]已載入自主學習權重: {len(weights)} 個因子[/dim]")
 
+    paper = PaperTrader(tracker=PerformanceTracker(), learner=learner) if paper_mode else None
     risk_mgr = RiskManager(
-        account_balance=cfg.get("risk", {}).get("account_balance", 10000),
+        account_balance=paper.balance if paper else cfg.get("risk", {}).get("account_balance", 10000),
         risk_per_trade=cfg.get("risk", {}).get("risk_per_trade", 0.01),
         max_open_positions=cfg.get("risk", {}).get("max_open_positions", 5),
+        max_total_risk=cfg.get("risk", {}).get("max_total_risk", 0.05),
+        max_leverage=cfg.get("risk", {}).get("max_leverage", 3.0),
     )
+    if paper:
+        for existing in paper.positions.values():
+            risk_mgr.register_open_position(
+                existing.symbol, existing.direction, existing.entry,
+                existing.stop_loss, existing.take_profit, existing.size,
+            )
 
     ml = EnsemblePredictor()
     ml.load()
 
     whale = WhaleWatcher()
     tg, dc = build_notifiers(cfg)
-    paper = PaperTrader(tracker=PerformanceTracker(), learner=learner) if paper_mode else None
 
     symbols = cfg.get("symbols", ["SOL/USDT"])
     timeframes = cfg.get("timeframes", ["4h"])
@@ -152,8 +160,11 @@ def run_scan(cfg: dict, paper_mode: bool = False):
                 if alert and abs(alert.score) >= 25:
                     signal.reasons.append(f"[槓桿流向] {alert.reason}")
 
-            found += 1
             pos = risk_mgr.calculate_size(signal)
+            if pos is None:
+                console.print(f"[yellow]風險閘門拒絕 {symbol} {tf}：持倉數／重複標的／總風險預算不合格[/yellow]")
+                continue
+            found += 1
             print_signal(signal, pos, ml_info=ml_info)
 
             pos_text = ""
