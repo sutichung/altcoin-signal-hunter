@@ -613,7 +613,7 @@ document.addEventListener("visibilitychange",function(){if(!document.hidden)appl
 
 </head>
 <body>
-<header class="topbar"><div class="wrap"><img class="logo" src="icon.svg" alt="" aria-hidden="true" width="34" height="34" decoding="async" fetchpriority="high"><h1>cheng 數據獵手</h1><span class="clock mono" id="twClock" title="台灣時間 UTC+8">UTC+8 --:--:--</span><span class="ver mono">v1225-0040</span><span class="top-actions"><button type="button" class="icon-btn" id="diagBtn" aria-label="系統診斷">?</button><button type="button" class="icon-btn" id="settingsBtn" aria-label="設定與推播">⚙️</button></span></div></header>
+<header class="topbar"><div class="wrap"><img class="logo" src="icon.svg" alt="" aria-hidden="true" width="34" height="34" decoding="async" fetchpriority="high"><h1>cheng 數據獵手</h1><span class="clock mono" id="twClock" title="台灣時間 UTC+8">UTC+8 --:--:--</span><span class="ver mono">v1225-0050</span><span class="top-actions"><button type="button" class="icon-btn" id="diagBtn" aria-label="系統診斷">?</button><button type="button" class="icon-btn" id="settingsBtn" aria-label="設定與推播">⚙️</button></span></div></header>
 
 <div class="statusbar">
 <div class="wrap status-row">
@@ -986,19 +986,73 @@ function supertrendLast(candles, p, mult) {
   }
   return { dir, flipAge };
 }
+const finNum=(v)=>(typeof v==="number"&&Number.isFinite(v)?v:null);
+const posNum=(v)=>{const n=finNum(v);return n!=null&&n>0?n:null;};
 function analyze(sym, candlesIn, ticker, cat, tf, feePct, ctx = {}) {
+  ctx = ctx && typeof ctx === "object" ? { ...ctx } : {};
+  const inputFailures = [];
+  if (!Array.isArray(candlesIn) || candlesIn.length < 60
+      || candlesIn.some((c, idx) => !c
+        || [c.ts,c.o,c.h,c.l,c.c].some((v)=>posNum(v)==null)
+        || finNum(c.v)==null || c.v < 0
+        || c.h < Math.max(c.o,c.c) || c.l > Math.min(c.o,c.c)
+        || (idx > 0 && c.ts - candlesIn[idx-1].ts !== TF_MS[tf]))) {
+    return { sym, cat, status:"watch", trendStart:false, dir:0, score:null,
+      threshold:70, baseThreshold:70, price:posNum(ticker?.last), chg24:null,
+      rsi:null, atr:null, atrPct:null, volRatio:null, vol24:null, adx:null,
+      evidence:[], counter:["K 線缺失/異常/不連續，fail-closed 只觀察"],
+      conflicts:["K 線資料異常"], missing:["等即時 K 線恢復"],
+      watchReason:"K 線缺失、非有限數、OHLC 順序異常或時間不連續，fail-closed 只觀察不給價位。",
+      entryLow:null, entryHigh:null, sl:null, tp1:null, tp2:null, costR:null,
+      invalidation:null, closes:[], ohlc:[], ema12:null, ema50:null,
+      logRets:[], candleTs:null, analyzedAt:Date.now(), priceAt:null,
+      market:ctx.market ?? "spot", source:ctx.source ?? "OKX",
+      tradeExchanges:ctx.tradeExchanges ?? [], xSources:ctx.xSources ?? [],
+      xSpreadPct:null, fundingRate:null, oiChangePct:null, whale:null,
+      whaleScore:null, whaleLabel:null, whaleAdj:0, grade:null };
+  }
+  if (ticker) {
+    ticker = { ...ticker };
+    for (const k of ["last","open24h","vol24","bid","ask"])
+      if (ticker[k] != null && posNum(ticker[k]) == null) {
+        if (k === "vol24" && ticker[k] === 0) ticker[k] = 0;
+        else { ticker[k] = null; inputFailures.push("ticker "+k+" 異常"); }
+      }
+    if (ticker.bid != null && ticker.ask != null && ticker.ask < ticker.bid)
+      inputFailures.push("ticker 盤口交叉");
+  }
+  for (const k of ["fundingRate","oiChangePct","xSpreadPct"])
+    if (ctx[k] != null && finNum(ctx[k]) == null) ctx[k] = null;
+  if (ctx.xSpreadPct != null && ctx.xSpreadPct < 0) ctx.xSpreadPct = null;
+  if (ctx.btcRegime != null && !["long","short","unknown"].includes(ctx.btcRegime))
+    ctx.btcRegime = "unknown";
+  if (ctx.whale && typeof ctx.whale === "object") {
+    const w = { ...ctx.whale, missing:Array.isArray(ctx.whale.missing)?[...ctx.whale.missing]:[] };
+    const ranges = { topLongPct:[0,100], topRatio:[0,Infinity],
+      okxLsRatio:[0,Infinity], takerRatio:[0,Infinity],
+      bookImbalance:[-1,1], weightedObi:[-1,1], bookSpreadPct:[0,Infinity] };
+    for (const [k,[lo,hi]] of Object.entries(ranges))
+      if (w[k] != null && (finNum(w[k]) == null || w[k] < lo || w[k] > hi)) w[k] = null;
+    if (w.topRatioChg6hPct != null && finNum(w.topRatioChg6hPct) == null)
+      w.topRatioChg6hPct = null;
+    if (w.microDevBps != null && finNum(w.microDevBps) == null) w.microDevBps = null;
+    if (Array.isArray(w.depthBands))
+      w.depthBands = w.depthBands.map((v)=>finNum(v)!=null&&v>=-1&&v<=1?v:null);
+    ctx.whale = w;
+  }
   /* 即時價格分析：每個幣都把最新成交價拼進正在形成的 K 線，
      EMA/RSI/MACD/ATR/突破/背離/止損全部以即時價重算，不用舊收盤價 */
-  const price = ticker?.last > 0 ? ticker.last : candlesIn[candlesIn.length - 1].c;
+  const price = posNum(ticker?.last) ?? candlesIn[candlesIn.length - 1].c;
   const candles = candlesIn.map((c, i) => i === candlesIn.length - 1
     ? { ...c, c: price, h: Math.max(c.h, price), l: Math.min(c.l, price) } : c);
   const n = candles.length, last = candles[n - 1];
   const closes = candles.map((c) => c.c);
-  const chg24 = ticker?.open24h ? (price / ticker.open24h - 1) * 100 : null;
+  const chg24 = posNum(ticker?.open24h) ? (price / ticker.open24h - 1) * 100 : null;
   const ema20 = emaSeries(closes, 20), ema50 = emaSeries(closes, 50);
   const e20 = ema20[n - 1], e50 = ema50[n - 1];
   const rsi = rsiSeries(closes, 14)[n - 1] ?? null;
-  const atr = atrSeries(candles, 14)[n - 1] ?? price * 0.01;
+  const atrRaw = atrSeries(candles, 14)[n - 1];
+  const atr = posNum(atrRaw) ?? 0;
   const ema26 = emaSeries(closes, 26);
   const ema12 = emaSeries(closes, 12);
   const macdLine = ema12.map((v, i) => v - (ema26[i] ?? 0));
@@ -1009,11 +1063,12 @@ function analyze(sym, candlesIn, ticker, cat, tf, feePct, ctx = {}) {
   /* 量比只用已收盤 K 線：最後一根是形成中 K 線、量未滿，
      拿它比 20 期均量會系統性低估（與 Python 引擎一致，2026-12-20 修） */
   const volAvg = vols.slice(-22, -2).reduce((a, b) => a + b, 0) / 20;
-  const volRatio = volAvg > 0 ? (vols[n - 2] ?? 0) / volAvg : 1;
+  const volRatio = volAvg > 0 && finNum(vols[n - 2]) != null && vols[n - 2] >= 0
+    ? vols[n - 2] / volAvg : null;
   const win = candles.slice(-20);
   const swingHigh = Math.max(...win.map((c) => c.h));
   const swingLow = Math.min(...win.map((c) => c.l));
-  const rangePos = swingHigh > swingLow ? (price - swingLow) / (swingHigh - swingLow) : 0.5;
+  const rangePos = swingHigh > swingLow ? (price - swingLow) / (swingHigh - swingLow) : null;
   const atrPct = atr / price * 100;
   const emaSpreadAtr = atr > 0 ? (e20 - e50) / atr : 0;
   let regime, threshold;
@@ -1031,9 +1086,9 @@ function analyze(sym, candlesIn, ticker, cat, tf, feePct, ctx = {}) {
   trendScore = clamp(trendScore, -34, 34);
   const rsiScore = rsi == null ? 0 : clamp((rsi - 50) / 50 * 20, -20, 20);
   const macdScore = atr > 0 ? clamp(hist / atr * 60, -20, 20) : 0;
-  const structScore = clamp((rangePos - 0.5) * 30, -15, 15);
+  const structScore = rangePos == null ? 0 : clamp((rangePos - 0.5) * 30, -15, 15);
   const dirGuess = trendScore + macdScore >= 0 ? 1 : -1;
-  const volScore = volRatio >= 1.2 ? dirGuess * clamp((volRatio - 1) * 10, 0, 11) : volRatio < 0.6 ? -dirGuess * 3 : 0;
+  const volScore = volRatio != null && volRatio != null && volRatio >= 1.2 ? dirGuess * clamp((volRatio - 1) * 10, 0, 11) : volRatio != null && volRatio != null && volRatio < 0.6 ? -dirGuess * 3 : 0;
   const e100 = emaSeries(closes, 100)[n - 1];
   const align = price > e20 && e20 > e50 && e50 > e100 ? 2 : e20 > e50 && e50 > e100 ? 1 : price < e20 && e20 < e50 && e50 < e100 ? -2 : e20 < e50 && e50 < e100 ? -1 : 0;
   const prior = candles.slice(-21, -1);
@@ -1089,8 +1144,8 @@ function analyze(sym, candlesIn, ticker, cat, tf, feePct, ctx = {}) {
   const trendParts = [];
   if (breakout !== 0)
     trendParts.push({
-      v: breakout * (volRatio >= 1.5 ? 12 : volRatio >= 1.2 ? 9 : 5),
-      label: (breakout > 0 ? "突破前 20 根高點 " + fmt(priorHigh) : "跌破前 20 根低點 " + fmt(priorLow)) + "（量能 " + volRatio.toFixed(2) + " 倍" + (volRatio >= 1.5 ? "，放量突破" : volRatio >= 1.2 ? "，量能配合" : "，量能未明顯放大") + "）"
+      v: breakout * (volRatio != null && volRatio >= 1.5 ? 12 : volRatio != null && volRatio >= 1.2 ? 9 : 5),
+      label: (breakout > 0 ? "突破前 20 根高點 " + fmt(priorHigh) : "跌破前 20 根低點 " + fmt(priorLow)) + "（量能 " + (volRatio ?? 0).toFixed(2) + " 倍" + (volRatio != null && volRatio >= 1.5 ? "，放量突破" : volRatio != null && volRatio >= 1.2 ? "，量能配合" : "，量能未明顯放大") + "）"
     });
   if (align !== 0)
     trendParts.push({
@@ -1118,7 +1173,7 @@ function analyze(sym, candlesIn, ticker, cat, tf, feePct, ctx = {}) {
   const dir = rawScore >= 0 ? 1 : -1;
   const fakeBreakout = dir > 0 && fakeUp ? "假突破（衝破前高 " + fmt(fbHigh) + " 後收回區間內，UT），降觀察不給價位"
     : dir < 0 && fakeDown ? "假跌破（跌破前低 " + fmt(fbLow) + " 後收回區間內，Spring），降觀察不給價位"
-    : breakout === dir && volRatio < 1.2 ? "突破未確認：已" + (dir > 0 ? "突破前高" : "跌破前低") + "但量能僅 " + volRatio.toFixed(2) + " 倍（需 ≥1.20 倍），假突破風險未排除，降觀察"
+    : breakout === dir && volRatio == null || volRatio < 1.2 ? "突破未確認：已" + (dir > 0 ? "突破前高" : "跌破前低") + "但量能僅 " + (volRatio ?? 0).toFixed(2) + " 倍（需 ≥1.20 倍），假突破風險未排除，降觀察"
     : null;
   const rsiArr = rsiSeries(closes, 14);
   let divergence = null;
@@ -1147,7 +1202,7 @@ function analyze(sym, candlesIn, ticker, cat, tf, feePct, ctx = {}) {
     }
     const obvSlope = (obvArr[n - 1] ?? 0) - (obvArr[n - 11] ?? 0);
     const priceSlope = (closes[n - 1] ?? 0) - (closes[n - 11] ?? 0);
-    if (!divergence && priceSlope * dir > 0 && obvSlope * dir < 0 && volRatio < 1) {
+    if (!divergence && priceSlope * dir > 0 && obvSlope * dir < 0 && volRatio != null && volRatio < 1) {
       divergence = "量價背離：價格" + (dir > 0 ? "上漲" : "下跌") + "但 OBV 反向且量能未放大，推動力不足";
       divAdj = -6;
     }
@@ -1276,8 +1331,8 @@ function analyze(sym, candlesIn, ticker, cat, tf, feePct, ctx = {}) {
       regimeFailures.push(ctx.whale === undefined
         ? "逆勢雙確認待深檢：需主動買賣流與訂單簿失衡雙雙同向 ≥0.10，接近門檻才深檢確認"
         : "逆勢雙確認未過：需主動買賣流與訂單簿失衡雙雙同向 ≥0.10（目前買賣流 " + (flowImbalance == null ? "缺失" : (flowImbalance >= 0 ? "+" : "") + flowImbalance.toFixed(2)) + "、訂單簿 " + (bookImbalance == null ? "缺失" : (bookImbalance >= 0 ? "+" : "") + bookImbalance.toFixed(2)) + "，缺失視為未確認）");
-    if (volRatio < 1.2)
-      regimeFailures.push("逆勢量能未確認：量能 " + volRatio.toFixed(2) + " 倍，需 ≥1.20 倍");
+    if (volRatio == null || volRatio < 1.2)
+      regimeFailures.push("逆勢量能未確認：量能 " + (volRatio ?? 0).toFixed(2) + " 倍，需 ≥1.20 倍");
   }
   const adjTotal = mtfAdj + derivAdj + divAdj + xAdj + whaleAdj;
   const score = dir * clamp(Math.round(Math.abs(rawScore) + adjTotal), 0, 100);
@@ -1291,11 +1346,11 @@ function analyze(sym, candlesIn, ticker, cat, tf, feePct, ctx = {}) {
   if (rsi != null)
     pushEvidence(dir > 0 === rsi >= 50, "RSI(14) = " + rsi.toFixed(1) + (rsi >= 70 ? "，偏熱" : rsi <= 30 ? "，偏冷" : ""));
   pushEvidence(dir > 0 === hist >= 0, "MACD 柱狀" + (hist >= 0 ? "為正" : "為負") + (Math.abs(hist) > Math.abs(histPrev) ? "且擴大" : "且收斂"));
-  pushEvidence(dir > 0 === rangePos >= 0.5, "價格位於 20 根 K 線區間 " + Math.round(rangePos * 100) + "% 位置");
-  if (volRatio >= 1.2)
-    ev.push("量能放大至 20 期均量 " + volRatio.toFixed(2) + " 倍");
-  else if (volRatio < 0.6)
-    counter.push("量能僅 20 期均量 " + volRatio.toFixed(2) + " 倍，參與度低");
+  pushEvidence(dir > 0 === rangePos >= 0.5, "價格位於 20 根 K 線區間 " + Math.round((rangePos ?? 0) * 100) + "% 位置");
+  if (volRatio != null && volRatio >= 1.2)
+    ev.push("量能放大至 20 期均量 " + (volRatio ?? 0).toFixed(2) + " 倍");
+  else if (volRatio != null && volRatio < 0.6)
+    counter.push("量能僅 20 期均量 " + (volRatio ?? 0).toFixed(2) + " 倍，參與度低");
   trendParts.forEach((x) => pushEvidence(Math.sign(x.v) === dir, x.label));
   if (adx != null && adx < 20)
     counter.push("ADX(14) = " + adx.toFixed(1) + "，趨勢強度弱（<20），偏盤整");
@@ -1364,6 +1419,10 @@ function analyze(sym, candlesIn, ticker, cat, tf, feePct, ctx = {}) {
       ev.push("跨所價格交叉驗證通過（" + ctx.xCount + " 所，最大價差 " + xSpreadPct.toFixed(3) + "%）");
   }
   const conflicts = [];
+  if (inputFailures.length) conflicts.push("即時 ticker 異常（"+inputFailures.join("、")+"），fail-closed");
+  if (volRatio == null) conflicts.push("量能資料缺失/均量為零，fail-closed 不用中性量比補");
+  if (rangePos == null) conflicts.push("20 根區間異常，fail-closed");
+  if (!(atr > 0)) conflicts.push("ATR 缺失/異常，fail-closed");
   if (Math.abs(trendScore) >= 15 && Math.abs(macdScore) >= 10 && Math.sign(trendScore) !== Math.sign(macdScore))
     conflicts.push("趨勢與 MACD 動能方向相反");
   if (dir > 0 && rsi != null && rsi >= 78)
@@ -1378,18 +1437,19 @@ function analyze(sym, candlesIn, ticker, cat, tf, feePct, ctx = {}) {
      區間極端側（多 ≥92%／空 ≤8%）且量比 <1.5＝追價，降觀察清價位 */
   const extensionChase = (dir > 0 && rangePos >= 0.92 || dir < 0 && rangePos <= 0.08) && volRatio < 1.5;
   if (extensionChase)
-    conflicts.push("追價末端 extension_chase：價格在 20 根區間 " + Math.round(rangePos * 100) + "% 位置且量比 " + volRatio.toFixed(2) + " <1.5，量能未確認不追價，降觀察");
+    conflicts.push("追價末端 extension_chase：價格在 20 根區間 " + Math.round((rangePos ?? 0) * 100) + "% 位置且量比 " + (volRatio ?? 0).toFixed(2) + " <1.5，量能未確認不追價，降觀察");
   if (divergence && divAdj <= -8)
     conflicts.push(divergence);
   if (mtfAdj <= -12)
     conflicts.push("大週期全逆勢（" + (mtfLabel ?? "") + "），不逆大勢給訊號");
   if (fundingRate != null && (dir > 0 && fundingRate >= 0.001 || dir < 0 && fundingRate <= -0.001))
     conflicts.push("資金費率極端擁擠（" + (fundingRate * 100).toFixed(3) + "%/8h），擠壓風險過高");
-  if ((ctx.xCount ?? 0) < 2)
+  if (!Number.isInteger(ctx.xCount) || ctx.xCount < 2)
     conflicts.push("單所無跨所交叉驗證 fail-closed：需至少2所價格驗證才給合格");
-  if (!ticker || !(ticker.last > 0) || !(ticker.vol24 >= 5000000))
+  if (!ticker || posNum(ticker.last) == null || finNum(ticker.vol24) == null || ticker.vol24 < 5000000)
     conflicts.push("流動性未達後端門檻（24h量需≥500萬USDT），探索池只觀察不給合格");
-  if (ticker && ticker.ask && ticker.bid && price > 0 && (ticker.ask - ticker.bid) / price * 100 > 0.1)
+  if (!ticker || posNum(ticker.ask) == null || posNum(ticker.bid) == null
+      || ticker.ask < ticker.bid || (ticker.ask - ticker.bid) / price * 100 > 0.1)
     conflicts.push("買賣價差 >0.1%（10bps）fail-closed，與後端一致");
   if (xSpreadPct != null && xSpreadPct > 0.5)
     conflicts.push("跨所價差 " + xSpreadPct.toFixed(2) + "% > 0.5%，價格不可信 fail-closed（與後端一致）");
@@ -1424,8 +1484,8 @@ function analyze(sym, candlesIn, ticker, cat, tf, feePct, ctx = {}) {
   const volatileStrict = atrPct >= TF_ATR_HIGH[tf];
   const volatileFailures = [];
   if (volatileStrict) {
-    if (!(volRatio >= 1.2))
-      volatileFailures.push("量比 " + volRatio.toFixed(2) + " <1.2");
+    if (!(volRatio != null && volRatio >= 1.2))
+      volatileFailures.push("量比 " + (volRatio ?? 0).toFixed(2) + " <1.2");
     if (!(flowImbalance != null && bookImbalance != null && flowImbalance * dir >= 0.10 && bookImbalance * dir >= 0.10))
       volatileFailures.push("微結構未雙確認（主動流 " + (flowImbalance == null ? "缺失" : flowImbalance.toFixed(2)) + "、訂單簿 " + (bookImbalance == null ? "缺失" : bookImbalance.toFixed(2)) + "，需雙雙同向 ≥0.10）");
     if (!(adx >= 25))
@@ -1564,8 +1624,8 @@ function analyze(sym, candlesIn, ticker, cat, tf, feePct, ctx = {}) {
     missing.push("分數還差 " + (threshold - Math.abs(score)) + " 分（" + score + " / ±" + threshold + "）");
   if (breakout !== dir)
     missing.push("尚未" + (dir > 0 ? "突破前 20 根高點 " + fmt(priorHigh) : "跌破前 20 根低點 " + fmt(priorLow)));
-  else if (volRatio < 1.2)
-    missing.push("已突破但量能未放大（" + volRatio.toFixed(2) + " 倍，需 ≥1.20 倍確認）");
+  else if (volRatio == null || volRatio < 1.2)
+    missing.push("已突破但量能未放大（" + (volRatio ?? 0).toFixed(2) + " 倍，需 ≥1.20 倍確認）");
   if (adx == null || adx < 25)
     missing.push("ADX " + (adx == null ? "—" : adx.toFixed(1)) + " 未達 25，趨勢強度還不夠");
   if (Math.sign(align) !== dir || Math.abs(align) < 2)
@@ -1594,7 +1654,7 @@ function analyze(sym, candlesIn, ticker, cat, tf, feePct, ctx = {}) {
     }
     base.watchReason = reason;
     base.missing = (extra ?? []).concat(missing).slice(0, 5);
-    base.trendStart = !noTrend && (trendSignals >= 3 && Math.abs(score) >= Math.max(35, threshold - 18) || breakout === dir && volRatio >= 1.2 && Math.abs(score) >= 30);
+    base.trendStart = !noTrend && (trendSignals >= 3 && Math.abs(score) >= Math.max(35, threshold - 18) || breakout === dir && volRatio != null && volRatio >= 1.2 && Math.abs(score) >= 30);
     return base;
   };
   const ageMs = Date.now() - (last.ts + TF_MS[tf]);
@@ -1640,11 +1700,12 @@ function analyze(sym, candlesIn, ticker, cat, tf, feePct, ctx = {}) {
     sl = entryMid - dir * 0.9 * atr;
     risk = Math.abs(entryMid - sl);
   }
-  const fee = isFinite(feePct) && feePct >= 0 ? feePct : 0.1;
-  const spreadPct = ticker && ticker.ask && ticker.bid && price > 0 ? (ticker.ask - ticker.bid) / price * 100 : 0;
+  const fee = finNum(feePct) != null && feePct >= 0 ? feePct : 0.1;
+  const spreadPct = ticker && posNum(ticker.ask) != null && posNum(ticker.bid) != null
+    && ticker.ask >= ticker.bid ? (ticker.ask - ticker.bid) / price * 100 : null;
   /* 硬規則 B10：來回成本至少計入 0.3%，手續費輸入調低也不能
      把成本算小來放寬 costR */
-  const costPct = Math.max(fee * 2 + spreadPct + 0.05, 0.30);
+  const costPct = spreadPct == null ? NaN : Math.max(fee * 2 + spreadPct + 0.05, 0.30);
   const riskPct = Math.min(risk, 1.2 * atr) / entryMid * 100; /* costR以固定1.2ATR計，拉寬止損不能製造合格 */
   const costR = costPct / riskPct;
   base.costR = costR;
@@ -1662,14 +1723,14 @@ function analyze(sym, candlesIn, ticker, cat, tf, feePct, ctx = {}) {
     if (dir > 0) {
       const resistance = Math.max(...win50.map((c) => c.h));
       base.srSpaceR = price >= resistance ? null : (resistance - entryMid) / risk;
-      if (base.srSpaceR != null && base.srSpaceR < 1 && !(breakout === dir && volRatio >= 1.5)) {
+      if (base.srSpaceR != null && base.srSpaceR < 1 && !(breakout === dir && volRatio != null && volRatio >= 1.5)) {
         return watchOut("上方壓力 " + fmt(resistance) + " 距進場僅 " + base.srSpaceR.toFixed(2) + "R，TP1（2R）前先撞牆，空間不足只觀察。", ["等突破壓力 " + fmt(resistance) + " 並放量確認，或回踩拉開空間"]);
       }
       ev.push(base.srSpaceR == null ? "已突破 50 根 K 線高點，上方無近壓力" : "上方壓力 " + fmt(resistance) + " 距進場 " + base.srSpaceR.toFixed(2) + "R，空間足夠");
     } else {
       const support = Math.min(...win50.map((c) => c.l));
       base.srSpaceR = price <= support ? null : (entryMid - support) / risk;
-      if (base.srSpaceR != null && base.srSpaceR < 1 && !(breakout === dir && volRatio >= 1.5)) {
+      if (base.srSpaceR != null && base.srSpaceR < 1 && !(breakout === dir && volRatio != null && volRatio >= 1.5)) {
         return watchOut("下方支撐 " + fmt(support) + " 距進場僅 " + base.srSpaceR.toFixed(2) + "R，TP1（2R）前先撞牆，空間不足只觀察。", ["等跌破支撐 " + fmt(support) + " 並放量確認，或反彈拉開空間"]);
       }
       ev.push(base.srSpaceR == null ? "已跌破 50 根 K 線低點，下方無近支撐" : "下方支撐 " + fmt(support) + " 距進場 " + base.srSpaceR.toFixed(2) + "R，空間足夠");
@@ -1680,10 +1741,10 @@ function analyze(sym, candlesIn, ticker, cat, tf, feePct, ctx = {}) {
     /* 中性資金費率不算衍生品確認（2026-12-22）：同向小費率是常態、
        不是方向證據，舊版把它算進 S++ 確認是 bias；只認 OI 增倉。 */
     const derivConfirm = oiChangePct != null && oiChangePct >= 2;
-    const xConfirm = (ctx.xCount ?? 0) >= 3 && xSpreadPct != null && xSpreadPct <= 0.2;
+    const xConfirm = Number.isInteger(ctx.xCount) && ctx.xCount >= 3 && xSpreadPct != null && xSpreadPct <= 0.2;
     const srClear = base.srSpaceR == null || base.srSpaceR >= 2;
     const whaleConfirm = whaleScore != null && whaleScore * dir >= 25;
-    const sPlusPlus = margin >= 25 && mtfAdj >= 8 && (adx ?? 0) >= 35 && costR <= 0.06 && !divergence && !counterRegime && breakout === dir && volRatio >= 1.5 && Math.abs(align) === 2 && Math.sign(align) === dir && st.dir === dir && derivConfirm && xConfirm && srClear && whaleConfirm;
+    const sPlusPlus = margin >= 25 && mtfAdj >= 8 && (adx ?? 0) >= 35 && costR <= 0.06 && !divergence && !counterRegime && breakout === dir && volRatio != null && volRatio >= 1.5 && Math.abs(align) === 2 && Math.sign(align) === dir && st.dir === dir && derivConfirm && xConfirm && srClear && whaleConfirm;
     const sPlus = margin >= 20 && mtfAdj >= 8 && (adx ?? 0) >= 30 && costR <= 0.08 && !divergence && !counterRegime;
     const sGrade = margin >= 15 && mtfAdj >= 3 && (adx ?? 0) >= 25 && !divergence;
     const aGrade = margin >= 8 && mtfAdj >= 0 && !divergence;
@@ -1702,6 +1763,13 @@ function analyze(sym, candlesIn, ticker, cat, tf, feePct, ctx = {}) {
     base.levNote = "合約槓桿上限建議 " + base.maxLev + "x（強平距離約 " + liqDist.toFixed(1) + "%，為止損距離 " + riskPctLev.toFixed(2) + "% 的兩倍以上）；超過此槓桿，插針可能在止損前先強平。" + fundNote + "。強平價為估算，實際依交易所維持保證金與標記價格為準。";
     ev.push(base.levNote);
   }
+  const tp1 = entryMid + dir * 2 * risk, tp2 = entryMid + dir * 3.5 * risk;
+  const levelsOk = [entryLow,entryHigh,sl,tp1,tp2].every((v)=>posNum(v)!=null)
+    && entryLow <= entryHigh
+    && (dir > 0 ? sl < entryLow && tp1 > entryHigh && tp2 > tp1
+                : sl > entryHigh && tp1 < entryLow && tp2 < tp1);
+  if (!levelsOk)
+    return watchOut("進場/止損/止盈價位異常（非正數或順序錯誤），fail-closed 只觀察不給價位。", undefined, true);
   base.status = dir > 0 ? "long" : "short";
   /* 硬規則 B9：發出時凍結價格/時間/分數/各 gate 結果，事後只
      追加結果、不改原訊號 */
@@ -1711,14 +1779,14 @@ function analyze(sym, candlesIn, ticker, cat, tf, feePct, ctx = {}) {
     threshold: threshold, dir: dir,
     gateResults: Object.freeze(Object.assign({}, base.gateResults)),
     entryLow: entryLow, entryHigh: entryHigh, sl: sl,
-    tp1: entryMid + dir * 2 * risk, tp2: entryMid + dir * 3.5 * risk,
+    tp1: tp1, tp2: tp2,
     costR: costR
   });
   base.entryLow = entryLow;
   base.entryHigh = entryHigh;
   base.sl = sl;
-  base.tp1 = entryMid + dir * 2 * risk;
-  base.tp2 = entryMid + dir * 3.5 * risk;
+  base.tp1 = tp1;
+  base.tp2 = tp2;
   base.invalidation = "價格離開進場區間不追；" + tf + " K 線收盤" + (dir > 0 ? "跌破" : "站上") + "止損 " + fmt(sl) + " 即失效出場；或評分反轉至反向門檻，訊號作廢。";
   return base;
 }
@@ -3054,8 +3122,8 @@ async function deepCheckTw(item, ctx) {
     ev.push("月線向上（近 5 日斜率為正）");
   }
   if (breakout) {
-    score += volRatio != null && volRatio >= 1.5 ? 10 : 6;
-    ev.push(`突破前 20 日高點 ${fmtTw(high20)}${volRatio != null && volRatio >= 1.5 ? "且放量確認" : "（量能未明顯放大）"}`);
+    score += volRatio != null && volRatio != null && volRatio >= 1.5 ? 10 : 6;
+    ev.push(`突破前 20 日高點 ${fmtTw(high20)}${volRatio != null && volRatio != null && volRatio >= 1.5 ? "且放量確認" : "（量能未明顯放大）"}`);
   }
   if (rsi >= 50 && rsi <= 72) {
     score += 5;
@@ -3068,12 +3136,12 @@ async function deepCheckTw(item, ctx) {
     counter.push(`RSI(14) ${rsi.toFixed(0)} 偏弱，尚無止跌證據`);
   }
   if (volRatio != null) {
-    if (volRatio >= 1.5 && item.chgPct > 0) {
+    if (volRatio != null && volRatio >= 1.5 && item.chgPct > 0) {
       score += 6;
-      ev.push(`量能 ${volRatio.toFixed(2)} 倍 20 日均量，上漲放量`);
-    } else if (volRatio < 0.6) {
+      ev.push(`量能 ${(volRatio ?? 0).toFixed(2)} 倍 20 日均量，上漲放量`);
+    } else if (volRatio != null && volRatio < 0.6) {
       score -= 4;
-      counter.push(`量能僅 ${volRatio.toFixed(2)} 倍均量，參與度低`);
+      counter.push(`量能僅 ${(volRatio ?? 0).toFixed(2)} 倍均量，參與度低`);
     }
   }
   if (item.instNet != null && item.volume > 0) {
@@ -3160,6 +3228,10 @@ async function deepCheckTw(item, ctx) {
   out.score = score;
   out.trendStart = score >= item.threshold - 12 && price > ma20 && ma5 > ma20;
   const conflicts = [];
+  if (inputFailures.length) conflicts.push("即時 ticker 異常（"+inputFailures.join("、")+"），fail-closed");
+  if (volRatio == null) conflicts.push("量能資料缺失/均量為零，fail-closed 不用中性量比補");
+  if (rangePos == null) conflicts.push("20 根區間異常，fail-closed");
+  if (!(atr > 0)) conflicts.push("ATR 缺失/異常，fail-closed");
   if (item.chgPct >= 9.5)
     conflicts.push("接近漲停（+10% 上限），追價買不到或隔日跳空風險高");
   if (rsi > 82)
@@ -5088,6 +5160,7 @@ setTimeout(function(){buildTwUniverse(false).catch(function(){});},9000);
 <script src="selfheal.js?v=12242220" defer></script>
 <script src="insights.js?v=12242220" defer></script>
 <script src="futures.js?v=12242220" defer></script>
+<script src="gaps.js?v=12242220" defer></script>
 <script>
 /* device-responsive-v1：自動偵測裝置類型，旋轉/視窗縮放即時更新 */
 (function(){
@@ -5106,7 +5179,7 @@ setTimeout(function(){buildTwUniverse(false).catch(function(){});},9000);
 <script>
 /* auto-update v1224-2345：書籤/主畫面不用刪，偵測新版自動刷新 */
 (function(){
- var APP_VERSION="v1225-0040";
+ var APP_VERSION="v1225-0050";
  function tryUpdate(newV){
   try{
    var prev=JSON.parse(localStorage.getItem("dh_update_try")||"null");

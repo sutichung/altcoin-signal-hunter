@@ -89,7 +89,16 @@
     document.querySelectorAll("[data-usfork]").forEach(function (b) {
       b.setAttribute("aria-pressed", b.getAttribute("data-usfork") === fork ? "true" : "false");
     });
-    if (fork === "congress") render();
+    if (fork === "congress") { loadSnap(); render(); }
+  }
+  var snapLoading = false;
+  function loadSnap() {
+    if (state.loaded || snapLoading) return;
+    snapLoading = true;
+    fetch("congress-snapshot.json?t=" + Date.now(), { cache: "no-store" })
+      .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+      .then(function (j) { state.snap = j; state.loaded = true; if (state.fork === "congress") render(); })
+      .catch(function () { state.loaded = true; if (state.fork === "congress") render(); });
   }
   function init() {
     var view = el("usView");
@@ -128,10 +137,7 @@
     el("congressSearchInput").addEventListener("input", function (e) {
       state.search = e.target.value.trim(); render();
     });
-    fetch("congress-snapshot.json?t=" + Date.now(), { cache: "no-store" })
-      .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
-      .then(function (j) { state.snap = j; state.loaded = true; if (state.fork === "congress") render(); })
-      .catch(function () { state.loaded = true; if (state.fork === "congress") render(); });
+    /* 延遲載入：快照約150KB，點開議員交易分岔才抓，進站不佔頻寬 */
   }
   window.DHCongress = { _state: state, _conclusion: conclusion, _setFork: setFork };
   function idle(fn){if(window.requestIdleCallback)requestIdleCallback(fn,{timeout:2500});else setTimeout(fn,600);}
