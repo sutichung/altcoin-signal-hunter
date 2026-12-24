@@ -126,6 +126,35 @@ function cardHtml(o,kind){
     +"</div></details>"
     +"</article>";
 }
+
+function freshnessText(at,now){
+  if(!at||!isFinite(at)||at<=0)return "資料時間不明，fail-closed 只觀察";
+  var ageMin=Math.max(0,Math.round(((now||Date.now())-at)/60000));
+  if(ageMin<=5)return "資料新鮮（"+ageMin+" 分鐘前抓取）";
+  if(ageMin<=15)return "資料偏舊（"+ageMin+" 分鐘前抓取，切回本頁自動重掃）";
+  return "資料過舊（"+ageMin+" 分鐘前抓取，價位僅供參考、切回本頁重掃後再判斷）";
+}
+function verdictLine(kind,items,at,now){
+  items=items||[];
+  var longs=items.filter(function(o){return o.dir==="long";});
+  var shorts=items.filter(function(o){return o.dir==="short";});
+  var scored=items.filter(function(o){return o.score!=null&&isFinite(o.score);});
+  if(!items.length||!scored.length)
+    return "結論：資料不足，只觀察不做。"+freshnessText(at,now)+"。";
+  var avg=scored.reduce(function(a,o){return a+o.score;},0)/scored.length;
+  var net=longs.length-shorts.length;
+  var bias,action;
+  if(net>0&&avg>10){bias="偏多";action=kind==="us"?"只挑買點檔、回測守住再進，不追高":"做多優先，空單等觸發";}
+  else if(net<0&&avg<-10){bias="偏空";action=kind==="us"?"避開弱勢股、不接刀，等止跌確認":"做空優先，多單等觸發";}
+  else if((net>0&&avg<-10)||(net<0&&avg>10)){bias="多空分歧";action="方向不一致，現在不做，等一致再出手";}
+  else{bias="中性";action="等觸發現在不做";}
+  var top=function(list){return list.slice(0,3).map(function(o){return o.name;}).join("、");};
+  var parts=["結論："+bias+"（平均分數 "+(avg>=0?"+":"")+avg.toFixed(0)+"）",
+    (kind==="us"?"買點 ":"做多 ")+longs.length+" 檔"+(longs.length?"（"+top(longs)+"）":""),
+    (kind==="us"?"避開 ":"做空 ")+shorts.length+" 檔"+(shorts.length?"（"+top(shorts)+"）":""),
+    "觀察 "+(items.length-longs.length-shorts.length)+" 檔",action,freshnessText(at,now)];
+  return parts.join(" · ")+"。";
+}
 function render(kind){
   var st=store[kind],box=el(kind+"Cards"),meta=el(kind+"Meta");
   if(!box)return;
@@ -147,8 +176,10 @@ function render(kind){
   var longs=st.items.filter(function(o){return o.dir==="long";}).length;
   var shorts=st.items.filter(function(o){return o.dir==="short";}).length;
   var open=usMarketOpen();
-  if(meta&&st.error)meta.innerHTML='<div class="reco-empty"><div class="big">資料暫時讀不到</div>'+esc2(st.error)+'。fail-closed 不給價位。</div>';
-  else if(meta)meta.innerHTML='<div class="reco-empty" style="text-align:left">'
+  if(meta&&st.error&&!st.items.length)meta.innerHTML='<div class="reco-empty"><div class="big">資料暫時讀不到</div>'+esc2(st.error)+'。fail-closed 不給價位。</div>';
+  else if(meta)meta.innerHTML='<div class="reco-empty" style="text-align:left"><b>'+esc2(verdictLine(kind,st.items,st.at))+'</b><br>'
+    +(st.error?'<span class="down">⚠ 本輪更新失敗（'+esc2(st.error)+'），以下為舊資料，價位降參考。</span><br>':"")
+    +(st.partial?'<span class="down">⚠ 部分市場讀不到（'+esc2(st.partial)+'），該市場標的缺席不造假。</span><br>':"")
     +(kind==="us"
       ?"美股掃描市值前段 "+st.items.length+" 檔：買點 <b>"+longs+"</b>、避開 <b>"+shorts+"</b>。美股"+(open===true?"盤中":open===false?"已休市，顯示最後收盤":"")+"。"
       :"CFD/外匯 "+st.items.length+" 檔：做多 <b>"+longs+"</b>、做空 <b>"+shorts+"</b>。")
@@ -178,11 +209,11 @@ async function scanUs(force){
       var key=(it.description||it.name).toLowerCase();
       if(seen[key])return; seen[key]=1; items.push(it);});
     items.sort(function(a,b){return Math.abs(b.score||0)-Math.abs(a.score||0);});
-    st.items=items;st.at=Date.now();st.error=null;
+    st.items=items;st.at=Date.now();st.error=null;st.partial=null;
   }catch(e){
     var meta=el("usMeta");
     if(meta)meta.innerHTML='<div class="reco-empty"><div class="big">美股資料暫時讀不到</div>'+esc2(e.message)+'。fail-closed 不給買點，稍後切回美股頁籤自動重試。</div>';
-    st.items=[];st.at=0;st.error=e.message;
+    if(!st.items||!st.items.length){st.items=[];st.at=0;}st.error=e.message;
   }
   st.loading=false;render("us");
 }
@@ -195,17 +226,23 @@ async function scanCfd(force){
     var byMarket={};
     CFD_LIST.forEach(function(x){(byMarket[x.m]=byMarket[x.m]||[]).push(x);});
     var zhMap={};CFD_LIST.forEach(function(x){zhMap[x.s]=x.zh;});
-    var all=[];
-    for(var m in byMarket){
-      var rows=await tvScan(m,{symbols:{tickers:byMarket[m].map(function(x){return x.s;}),query:{types:[]}},columns:COLS});
-      rows.forEach(function(r){all.push(rowToItem(r,zhMap[r.s]));});
-    }
+    var markets=Object.keys(byMarket);
+    var settled=await Promise.allSettled(markets.map(function(m){
+      return tvScan(m,{symbols:{tickers:byMarket[m].map(function(x){return x.s;}),query:{types:[]}},columns:COLS});
+    }));
+    var all=[],failed=[];
+    settled.forEach(function(r,i){
+      if(r.status==="fulfilled")r.value.forEach(function(row){all.push(rowToItem(row,zhMap[row.s]));});
+      else failed.push(markets[i]);
+    });
+    if(!all.length)throw new Error("CFD 全部市場讀不到（"+failed.join("、")+"）");
     all.sort(function(a,b){return Math.abs(b.score||0)-Math.abs(a.score||0);});
     st.items=all;st.at=Date.now();st.error=null;
+    st.partial=failed.length?failed.join("、"):null;
   }catch(e){
     var meta=el("cfdMeta");
     if(meta)meta.innerHTML='<div class="reco-empty"><div class="big">CFD 資料暫時讀不到</div>'+esc2(e.message)+'。fail-closed 不給方向，稍後切回 CFD 頁籤自動重試。</div>';
-    st.items=[];st.at=0;st.error=e.message;
+    if(!st.items||!st.items.length){st.items=[];st.at=0;}st.error=e.message;
   }
   st.loading=false;render("cfd");
 }
@@ -226,5 +263,5 @@ function bind(kind){
 }
 bind("us");bind("cfd");
 window.scanUs=scanUs;window.scanCfd=scanCfd;
-window.__usCfdAnalyze=analyze; /* 供測試 */
+window.__usCfdAnalyze=analyze;window.__usCfdVerdict=verdictLine;window.__usCfdFreshness=freshnessText; /* 供測試 */
 })();

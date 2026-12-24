@@ -613,7 +613,7 @@ document.addEventListener("visibilitychange",function(){if(!document.hidden)appl
 
 </head>
 <body>
-<header class="topbar"><div class="wrap"><img class="logo" src="icon.svg" alt="" aria-hidden="true" width="34" height="34" decoding="async" fetchpriority="high"><h1>cheng 數據獵手</h1><span class="clock mono" id="twClock" title="台灣時間 UTC+8">UTC+8 --:--:--</span><span class="ver mono">v1225-0025</span><span class="top-actions"><button type="button" class="icon-btn" id="diagBtn" aria-label="系統診斷">?</button><button type="button" class="icon-btn" id="settingsBtn" aria-label="設定與推播">⚙️</button></span></div></header>
+<header class="topbar"><div class="wrap"><img class="logo" src="icon.svg" alt="" aria-hidden="true" width="34" height="34" decoding="async" fetchpriority="high"><h1>cheng 數據獵手</h1><span class="clock mono" id="twClock" title="台灣時間 UTC+8">UTC+8 --:--:--</span><span class="ver mono">v1225-0030</span><span class="top-actions"><button type="button" class="icon-btn" id="diagBtn" aria-label="系統診斷">?</button><button type="button" class="icon-btn" id="settingsBtn" aria-label="設定與推播">⚙️</button></span></div></header>
 
 <div class="statusbar">
 <div class="wrap status-row">
@@ -2952,7 +2952,7 @@ async function buildTwUniverse(force = false) {
       tsmcChgPct: tsmc ? tsmc.chgPct : null, tsmcInstNet: tsmc ? tsmc.instNet : null,
       scanned: items.length,
       sectorsTop: sectorIdx.slice(0, 5),
-      sectorsBottom: sectorIdx.slice(-5).reverse(),
+      sectorsBottom: sectorIdx.slice(Math.max(5, sectorIdx.length - 5)).reverse(),
       poolInfo: "上市普通股全市場掃描 " + items.length + " 檔（排除 ETF/權證/特別股；處置股 " + punishSet.size + " 檔排除、注意股 " + noticeSet.size + " 檔扣分）"
         + "· 快篩候選 " + candSet.size + " 檔深檢日K趨勢 · 三大法人 " + t86Days.length + " 日 · 門檻 " + threshold + " 分（依大盤 regime）",
       dataNotes: notes,
@@ -4727,6 +4727,29 @@ function lotsText(shares){
   if(shares==null)return "—";
   return (shares>=0?"+":"")+Math.round(shares/1000).toLocaleString()+" 張";
 }
+function twVerdictLine(meta){
+  var items=state.twBoard?state.twBoard.items:[];
+  var buy=items.filter(function(i){return i.status==="buy";}).length;
+  var trend=items.filter(function(i){return i.trendStart&&i.status!=="buy";}).length;
+  var up=items.filter(function(i){return i.chgPct>0;}).length;
+  var down=items.filter(function(i){return i.chgPct<0;}).length;
+  var breadth=(up+down)>0?Math.round(up/(up+down)*100):null;
+  var t=meta.taiexChgPct;
+  var bias,action;
+  if(t!=null&&t<=-2){bias="偏空";action="大盤重挫日，買點門檻已收緊，不接刀等止跌";}
+  else if(buy>0&&(breadth==null||breadth>=50)){bias="偏多";action="只挑合格買點、回測守住再進，不追高";}
+  else if(buy>0){bias="多空分歧";action="有買點但廣度偏弱，部位縮小、嚴守止損";}
+  else if(trend>0){bias="中性偏觀察";action="無合格買點，趨勢啟動等觸發現在不做";}
+  else{bias="中性";action="無合格買點，現在不做等下一輪";}
+  var scannedAt=state.twBoard?state.twBoard.scannedAt:0;
+  var ageMin=scannedAt>0?Math.max(0,Math.round((Date.now()-scannedAt)/60000)):null;
+  var fresh=ageMin==null?"掃描時間不明":ageMin<=10?"資料新鮮（"+ageMin+" 分鐘前掃描）"
+    :"資料偏舊（"+ageMin+" 分鐘前掃描，切回台股頁自動重掃）";
+  return "結論："+bias+" · 上漲 "+up+"／下跌 "+down+" 檔"
+    +(breadth!=null?"（廣度 "+breadth+"%）":"")
+    +" · 合格買點 "+buy+" 檔 · 趨勢啟動 "+trend+" 檔 · "+action
+    +" · 交易日 "+(meta.tradeDate||"不明")+" · "+fresh+"。";
+}
 function renderTwMeta(bulk,progress){
   var meta=bulk.meta;
   var buy=state.twBoard?state.twBoard.items.filter(function(i){return i.status==="buy";}).length:null;
@@ -4738,9 +4761,10 @@ function renderTwMeta(bulk,progress){
   };
   $("twMeta").innerHTML=
     '<div class="panel"><div class="row" style="display:flex;gap:10px;flex-wrap:wrap;align-items:baseline">'
-    +'<b style="font-size:16px">大盤 '+fmtTw(meta.taiex)+'</b><span class="mono '+(meta.taiexChgPct>=0?"up":"down")+'">'+fmtPct(meta.taiexChgPct)+'</span>'
-    +'<span>台積電 <span class="mono '+(meta.tsmcChgPct>=0?"up":"down")+'">'+fmtPct(meta.tsmcChgPct)+'</span>（法人 '+lotsText(meta.tsmcInstNet)+'）</span>'
+    +'<b style="font-size:16px">大盤 '+fmtTw(meta.taiex)+'</b><span class="mono '+(meta.taiexChgPct==null?"":meta.taiexChgPct>=0?"up":"down")+'">'+fmtPct(meta.taiexChgPct)+'</span>'
+    +'<span>台積電 <span class="mono '+(meta.tsmcChgPct==null?"":meta.tsmcChgPct>=0?"up":"down")+'">'+fmtPct(meta.tsmcChgPct)+'</span>（法人 '+lotsText(meta.tsmcInstNet)+'）</span>'
     +'<span style="color:var(--muted)">'+esc(meta.sessionLabel)+'</span></div>'
+    +'<p class="pool-info"><b>'+esc(twVerdictLine(meta))+'</b></p>'
     +sectorLine(meta.sectorsTop,"強勢類股")+sectorLine(meta.sectorsBottom,"弱勢類股")
     +(progress&&progress.scanning?'<div class="scan-progress"><div class="row"><span class="mono">候選深檢 '+progress.done+"/"+progress.total+' 檔（日K＋法人＋營收）</span></div>'
       +'<div class="progress-track"><div class="progress-fill" style="width:'+Math.round(progress.done/Math.max(1,progress.total)*100)+'%"></div></div></div>':"")
@@ -5082,7 +5106,7 @@ setTimeout(function(){buildTwUniverse(false).catch(function(){});},9000);
 <script>
 /* auto-update v1224-2345：書籤/主畫面不用刪，偵測新版自動刷新 */
 (function(){
- var APP_VERSION="v1225-0025";
+ var APP_VERSION="v1225-0030";
  function tryUpdate(newV){
   try{
    var prev=JSON.parse(localStorage.getItem("dh_update_try")||"null");
