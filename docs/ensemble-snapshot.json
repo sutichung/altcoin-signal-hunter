@@ -1,8 +1,8 @@
 {
  "version": 1,
  "shadow_only": true,
- "generated_at_taipei": "2026-12-24T05:18:25+08:00",
- "generated_at_ms": 1798060705810,
+ "generated_at_taipei": "2026-12-24T17:18:24+08:00",
+ "generated_at_ms": 1798103904405,
  "note": "開源模型影子預測集成：未通過樣本外+成本驗證，不進合格判定、不覆蓋假突破/莊家否決、不是買賣建議。方向命中比例不是勝率。",
  "horizon_hours": 24,
  "context_bars": 512,
@@ -13,77 +13,77 @@
     "toto": {
      "label": "Toto 2.0-22m",
      "direction": "down",
-     "pred_change_pct": -0.512,
-     "q10_24h": 45241.207,
-     "q50_24h": 46957.6367,
-     "q90_24h": 48800.7969,
-     "last_close": 47199.2,
+     "pred_change_pct": -0.616,
+     "q10_24h": 46052.5039,
+     "q50_24h": 47790.293,
+     "q90_24h": 49658.1562,
+     "last_close": 48086.6,
      "walkforward": {
       "n": 60,
       "hits": 27,
       "hit_ratio": 0.45,
-      "mae_pct": 3.423,
-      "flat_mae_pct": 3.251,
-      "cost_rule_trades": 34,
-      "cost_rule_avg_net_pct": -0.386,
-      "cost_rule_total_net_pct": -13.112
+      "mae_pct": 3.315,
+      "flat_mae_pct": 2.99,
+      "cost_rule_trades": 38,
+      "cost_rule_avg_net_pct": -0.621,
+      "cost_rule_total_net_pct": -23.58
      }
     },
     "tirex": {
      "label": "TiRex-2",
      "direction": "down",
-     "pred_change_pct": -0.208,
-     "q10_24h": 45382.2812,
-     "q50_24h": 47100.9648,
-     "q90_24h": 48622.0039,
-     "last_close": 47199.2,
+     "pred_change_pct": -0.428,
+     "q10_24h": 46260.0703,
+     "q50_24h": 47880.7109,
+     "q90_24h": 49581.9297,
+     "last_close": 48086.6,
      "walkforward": {
       "n": 60,
       "hits": 35,
       "hit_ratio": 0.5833,
-      "mae_pct": 3.344,
-      "flat_mae_pct": 3.251,
-      "cost_rule_trades": 28,
-      "cost_rule_avg_net_pct": -0.576,
-      "cost_rule_total_net_pct": -16.129
+      "mae_pct": 3.16,
+      "flat_mae_pct": 2.99,
+      "cost_rule_trades": 32,
+      "cost_rule_avg_net_pct": -0.243,
+      "cost_rule_total_net_pct": -7.78
      }
     },
     "chronos": {
      "label": "Chronos-2",
      "direction": "up",
-     "pred_change_pct": 0.298,
-     "q10_24h": 46157.6797,
-     "q50_24h": 47339.7812,
-     "q90_24h": 48657.6758,
-     "last_close": 47199.2,
+     "pred_change_pct": 0.84,
+     "q10_24h": 46332.0156,
+     "q50_24h": 48490.7266,
+     "q90_24h": 51160.082,
+     "last_close": 48086.6,
      "walkforward": {
       "n": 60,
-      "hits": 24,
-      "hit_ratio": 0.4,
-      "mae_pct": 3.569,
-      "flat_mae_pct": 3.251,
-      "cost_rule_trades": 52,
-      "cost_rule_avg_net_pct": -1.156,
-      "cost_rule_total_net_pct": -60.112
+      "hits": 29,
+      "hit_ratio": 0.4833,
+      "mae_pct": 3.333,
+      "flat_mae_pct": 2.99,
+      "cost_rule_trades": 53,
+      "cost_rule_avg_net_pct": -0.434,
+      "cost_rule_total_net_pct": -22.984
      }
     },
     "timesfm": {
      "label": "TimesFM 2.5",
      "direction": "down",
-     "pred_change_pct": -0.054,
-     "q10_24h": 45203.3203,
-     "q50_24h": 47173.5078,
-     "q90_24h": 49089.2773,
-     "last_close": 47199.2,
+     "pred_change_pct": -0.008,
+     "q10_24h": 45851.4453,
+     "q50_24h": 48082.6016,
+     "q90_24h": 50254.957,
+     "last_close": 48086.6,
      "walkforward": {
       "n": 60,
       "hits": 26,
       "hit_ratio": 0.4333,
-      "mae_pct": 3.404,
-      "flat_mae_pct": 3.251,
-      "cost_rule_trades": 47,
-      "cost_rule_avg_net_pct": -0.112,
-      "cost_rule_total_net_pct": -5.279
+      "mae_pct": 3.462,
+      "flat_mae_pct": 2.99,
+      "cost_rule_trades": 48,
+      "cost_rule_avg_net_pct": -0.436,
+      "cost_rule_total_net_pct": -20.928
      }
     },
     "kronos": {
@@ -116,77 +116,77 @@
     "toto": {
      "label": "Toto 2.0-22m",
      "direction": "down",
-     "pred_change_pct": -0.656,
-     "q10_24h": 1448.1105,
-     "q50_24h": 1512.957,
-     "q90_24h": 1587.4572,
-     "last_close": 1522.95,
+     "pred_change_pct": -0.829,
+     "q10_24h": 1488.3889,
+     "q50_24h": 1554.4,
+     "q90_24h": 1625.0808,
+     "last_close": 1567.39,
      "walkforward": {
       "n": 60,
       "hits": 27,
       "hit_ratio": 0.45,
-      "mae_pct": 3.423,
-      "flat_mae_pct": 3.251,
-      "cost_rule_trades": 34,
-      "cost_rule_avg_net_pct": -0.386,
-      "cost_rule_total_net_pct": -13.112
+      "mae_pct": 3.315,
+      "flat_mae_pct": 2.99,
+      "cost_rule_trades": 38,
+      "cost_rule_avg_net_pct": -0.621,
+      "cost_rule_total_net_pct": -23.58
      }
     },
     "tirex": {
      "label": "TiRex-2",
      "direction": "down",
-     "pred_change_pct": -0.606,
-     "q10_24h": 1445.688,
-     "q50_24h": 1513.7219,
-     "q90_24h": 1578.2388,
-     "last_close": 1522.95,
+     "pred_change_pct": -1.309,
+     "q10_24h": 1474.4049,
+     "q50_24h": 1546.8704,
+     "q90_24h": 1612.7261,
+     "last_close": 1567.39,
      "walkforward": {
       "n": 60,
       "hits": 35,
       "hit_ratio": 0.5833,
-      "mae_pct": 3.344,
-      "flat_mae_pct": 3.251,
-      "cost_rule_trades": 28,
-      "cost_rule_avg_net_pct": -0.576,
-      "cost_rule_total_net_pct": -16.129
+      "mae_pct": 3.16,
+      "flat_mae_pct": 2.99,
+      "cost_rule_trades": 32,
+      "cost_rule_avg_net_pct": -0.243,
+      "cost_rule_total_net_pct": -7.78
      }
     },
     "chronos": {
      "label": "Chronos-2",
      "direction": "down",
-     "pred_change_pct": -0.648,
-     "q10_24h": 1455.5226,
-     "q50_24h": 1513.0851,
-     "q90_24h": 1573.4091,
-     "last_close": 1522.95,
+     "pred_change_pct": -0.474,
+     "q10_24h": 1496.1659,
+     "q50_24h": 1559.9633,
+     "q90_24h": 1621.6001,
+     "last_close": 1567.39,
      "walkforward": {
       "n": 60,
-      "hits": 24,
-      "hit_ratio": 0.4,
-      "mae_pct": 3.569,
-      "flat_mae_pct": 3.251,
-      "cost_rule_trades": 52,
-      "cost_rule_avg_net_pct": -1.156,
-      "cost_rule_total_net_pct": -60.112
+      "hits": 29,
+      "hit_ratio": 0.4833,
+      "mae_pct": 3.333,
+      "flat_mae_pct": 2.99,
+      "cost_rule_trades": 53,
+      "cost_rule_avg_net_pct": -0.434,
+      "cost_rule_total_net_pct": -22.984
      }
     },
     "timesfm": {
      "label": "TimesFM 2.5",
      "direction": "down",
-     "pred_change_pct": -0.531,
-     "q10_24h": 1443.7643,
-     "q50_24h": 1514.8582,
-     "q90_24h": 1574.5046,
-     "last_close": 1522.95,
+     "pred_change_pct": -0.599,
+     "q10_24h": 1477.4684,
+     "q50_24h": 1558.0005,
+     "q90_24h": 1618.5132,
+     "last_close": 1567.39,
      "walkforward": {
       "n": 60,
       "hits": 26,
       "hit_ratio": 0.4333,
-      "mae_pct": 3.404,
-      "flat_mae_pct": 3.251,
-      "cost_rule_trades": 47,
-      "cost_rule_avg_net_pct": -0.112,
-      "cost_rule_total_net_pct": -5.279
+      "mae_pct": 3.462,
+      "flat_mae_pct": 2.99,
+      "cost_rule_trades": 48,
+      "cost_rule_avg_net_pct": -0.436,
+      "cost_rule_total_net_pct": -20.928
      }
     },
     "kronos": {
@@ -218,30 +218,30 @@
  "sentiment": {
   "model": "arsentev-ai/finbert-alternative-financial-sentiment",
   "revision": "52d25821c95ab6b2026fc42341d9d0f682a9af8c",
-  "news_generated_at_ms": 1798060634284,
+  "news_generated_at_ms": 1798103841955,
   "all": {
    "n": 70,
-   "positive": 0.1768,
-   "negative": 0.2711,
-   "neutral": 0.5521
+   "positive": 0.2678,
+   "negative": 0.1734,
+   "neutral": 0.5588
   },
   "crypto": {
    "n": 19,
-   "positive": 0.1617,
-   "negative": 0.3076,
-   "neutral": 0.5307
+   "positive": 0.3148,
+   "negative": 0.2465,
+   "neutral": 0.4388
   },
   "btc_titles": {
-   "n": 7,
-   "positive": 0.0736,
-   "negative": 0.3864,
-   "neutral": 0.5399
+   "n": 8,
+   "positive": 0.2539,
+   "negative": 0.1421,
+   "neutral": 0.604
   },
   "eth_titles": {
-   "n": 5,
-   "positive": 0.1364,
-   "negative": 0.0809,
-   "neutral": 0.7826
+   "n": 4,
+   "positive": 0.1596,
+   "negative": 0.1666,
+   "neutral": 0.6738
   }
  },
  "ensemble_vote_walkforward": {
@@ -252,19 +252,19 @@
  "baselines": {
   "naive_momentum_prev24h": {
    "n": 60,
-   "hits": 25,
-   "hit_ratio": 0.4167,
-   "mae_pct": 4.948,
-   "flat_mae_pct": 3.251,
-   "cost_rule_trades": 58,
-   "cost_rule_avg_net_pct": -0.519,
-   "cost_rule_total_net_pct": -30.101
+   "hits": 32,
+   "hit_ratio": 0.5333,
+   "mae_pct": 4.009,
+   "flat_mae_pct": 2.99,
+   "cost_rule_trades": 59,
+   "cost_rule_avg_net_pct": 0.411,
+   "cost_rule_total_net_pct": 24.269
   },
   "flat_zero": {
    "n": 60,
    "hits": null,
    "hit_ratio": null,
-   "mae_pct": 3.251,
+   "mae_pct": 2.99,
    "note": "預測不變基準，只比 MAE，無方向"
   }
  }

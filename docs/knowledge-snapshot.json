@@ -1,24 +1,24 @@
 {
  "version": 1,
- "generatedAt": 1798060399663,
+ "generatedAt": 1798103616388,
  "note": "後台自動學習快照：盤勢歷史累積＋行為金融偏誤＋金融學原則；只供思考引擎診斷，不加分、不放寬門檻、不宣稱勝率",
  "market": {
   "regime": "long",
-  "breadthPct": 67,
+  "breadthPct": 92,
   "phase": "risk-on 擴張",
   "crowdedLong": 0,
   "crowdedShort": 3,
-  "highVolCount": 20,
-  "coinCount": 60,
-  "avgRsi": 54,
-  "scannedAt": 1798060341640
+  "highVolCount": 8,
+  "coinCount": 51,
+  "avgRsi": 64,
+  "scannedAt": 1798103552537
  },
  "learning": {
-  "regimeRuns": 24,
+  "regimeRuns": 27,
   "transitions": 3,
-  "persistencePct": 87,
+  "persistencePct": 88,
   "settledSamples": 2,
-  "lesson": "已累積 24 輪盤勢，regime 持續率 87%，轉換 3 次；持續率高時順勢、轉換頻繁時降倉"
+  "lesson": "已累積 27 輪盤勢，regime 持續率 88%，轉換 3 次；持續率高時順勢、轉換頻繁時降倉"
  },
  "psychology": [
   "羊群效應/FOMO：廣度過熱時追價者多，歷史上擁擠多頭的回撤更陡——只等回踩，不追急漲",
@@ -28,9 +28,8 @@
  ],
  "finance": [
   "趨勢溢價：risk-on 時順勢交易的期望值較佳，但擁擠度上升時溢價被槓桿吃掉",
-  "波動叢聚：20/60 幣 ATR%≥2，高波動會持續一段時間，止損距離與倉位要按波動縮放（固定 1% 風險）",
   "相關性：加密幣高度同向，多檔同方向訊號不是分散，是同一筆賭注放大，組合閘門已限制",
-  "資訊定價：加密新聞情緒 -2（關鍵字估計），多源查證事件才算資訊，單源消息多已被定價或為謠言",
+  "資訊定價：加密新聞情緒 -4（關鍵字估計），多源查證事件才算資訊，單源消息多已被定價或為謠言",
   "樣本學習：紙上結算 n=2/30，期望值尚未可估，任何「勝率」說法都不可信，維持小風險驗證"
  ]
 }
