@@ -1,0 +1,295 @@
+{
+ "version": 1,
+ "shadow_only": true,
+ "generated_at_ms": 1798118324701,
+ "generated_at_taipei": "2026-12-24T21:18:44+08:00",
+ "note": "全部 AI agent 統一登錄：方向/信心/時間戳/是否影子。信心是證據強度不是勝率；衝突只降觀察永不升級、不加分不放寬門檻。",
+ "registry": [
+  {
+   "agent_id": "kronos",
+   "label": "Kronos-mini",
+   "kind": "ml_model",
+   "license": "MIT",
+   "source": "NeoQuasar/Kronos-mini",
+   "shadow": true,
+   "status": "shadow"
+  },
+  {
+   "agent_id": "toto",
+   "label": "Toto 2.0-22m",
+   "kind": "ml_model",
+   "license": "Apache-2.0",
+   "source": "Datadog/Toto-2.0-22m",
+   "shadow": true,
+   "status": "shadow"
+  },
+  {
+   "agent_id": "tirex",
+   "label": "TiRex-2",
+   "kind": "ml_model",
+   "license": "Apache-2.0",
+   "source": "NX-AI/TiRex-2",
+   "shadow": true,
+   "status": "shadow"
+  },
+  {
+   "agent_id": "chronos",
+   "label": "Chronos-2",
+   "kind": "ml_model",
+   "license": "Apache-2.0",
+   "source": "amazon/chronos-2",
+   "shadow": true,
+   "status": "shadow"
+  },
+  {
+   "agent_id": "timesfm",
+   "label": "TimesFM 2.5",
+   "kind": "ml_model",
+   "license": "Apache-2.0",
+   "source": "google/timesfm-2.5-200m-pytorch",
+   "shadow": true,
+   "status": "shadow"
+  },
+  {
+   "agent_id": "finbert",
+   "label": "FinBERT 情緒",
+   "kind": "sentiment",
+   "license": "MIT",
+   "source": "arsentev-ai/finbert-alternative-financial-sentiment",
+   "shadow": true,
+   "status": "shadow"
+  },
+  {
+   "agent_id": "rule_technical",
+   "label": "技術 agent",
+   "kind": "rule",
+   "license": "自建規則",
+   "source": "quant/agents.py",
+   "shadow": false,
+   "status": "live_vote"
+  },
+  {
+   "agent_id": "rule_whale",
+   "label": "莊家 agent",
+   "kind": "rule",
+   "license": "自建規則",
+   "source": "quant/agents.py",
+   "shadow": false,
+   "status": "live_vote"
+  },
+  {
+   "agent_id": "rule_news",
+   "label": "新聞 agent",
+   "kind": "rule",
+   "license": "自建規則",
+   "source": "quant/agents.py",
+   "shadow": false,
+   "status": "live_vote"
+  },
+  {
+   "agent_id": "rule_quant",
+   "label": "量化 agent",
+   "kind": "rule",
+   "license": "自建規則",
+   "source": "quant/agents.py",
+   "shadow": false,
+   "status": "live_vote"
+  },
+  {
+   "agent_id": "rule_risk",
+   "label": "風險 agent",
+   "kind": "rule",
+   "license": "自建規則",
+   "source": "quant/agents.py",
+   "shadow": false,
+   "status": "live_vote"
+  },
+  {
+   "agent_id": "rule_macro",
+   "label": "宏觀 agent",
+   "kind": "rule",
+   "license": "自建規則",
+   "source": "quant/agents.py",
+   "shadow": false,
+   "status": "live_vote"
+  },
+  {
+   "agent_id": "smc",
+   "label": "SMC 判讀 agent",
+   "kind": "diagnostic",
+   "license": "自建規則",
+   "source": "quant/trader_logic.py",
+   "shadow": true,
+   "status": "live_diagnostic"
+  },
+  {
+   "agent_id": "triangle",
+   "label": "三角收斂 agent",
+   "kind": "diagnostic",
+   "license": "自建規則",
+   "source": "quant/trader_logic.py",
+   "shadow": true,
+   "status": "live_diagnostic"
+  },
+  {
+   "agent_id": "pump",
+   "label": "爆拉篩選 agent",
+   "kind": "diagnostic",
+   "license": "自建規則",
+   "source": "quant/pump_screen.py",
+   "shadow": true,
+   "status": "live_diagnostic"
+  }
+ ],
+ "assets": {
+  "BTC-USDT": {
+   "agents": [
+    {
+     "agent_id": "kronos",
+     "label": "Kronos-mini",
+     "kind": "ml_model",
+     "direction": 1,
+     "confidence": 1.0,
+     "timestamp_ms": 1798118324701,
+     "shadow": true,
+     "status": "shadow",
+     "reason": "24h 預測 +2.55%（影子，不是勝率）"
+    },
+    {
+     "agent_id": "toto",
+     "label": "Toto 2.0-22m",
+     "kind": "ml_model",
+     "direction": -1,
+     "confidence": 0.2005,
+     "timestamp_ms": 1798118324701,
+     "shadow": true,
+     "status": "shadow",
+     "reason": "24h 預測 -0.40%（影子，不是勝率）"
+    },
+    {
+     "agent_id": "tirex",
+     "label": "TiRex-2",
+     "kind": "ml_model",
+     "direction": -1,
+     "confidence": 0.128,
+     "timestamp_ms": 1798118324701,
+     "shadow": true,
+     "status": "shadow",
+     "reason": "24h 預測 -0.26%（影子，不是勝率）"
+    },
+    {
+     "agent_id": "chronos",
+     "label": "Chronos-2",
+     "kind": "ml_model",
+     "direction": 1,
+     "confidence": 0.1635,
+     "timestamp_ms": 1798118324701,
+     "shadow": true,
+     "status": "shadow",
+     "reason": "24h 預測 +0.33%（影子，不是勝率）"
+    },
+    {
+     "agent_id": "timesfm",
+     "label": "TimesFM 2.5",
+     "kind": "ml_model",
+     "direction": -1,
+     "confidence": 0.0665,
+     "timestamp_ms": 1798118324701,
+     "shadow": true,
+     "status": "shadow",
+     "reason": "24h 預測 -0.13%（影子，不是勝率）"
+    }
+   ],
+   "aggregate": {
+    "up": 2,
+    "down": 3,
+    "cast": 5,
+    "abstain_or_neutral": 0,
+    "total": 5,
+    "consistency": 0.6,
+    "consensus": false
+   }
+  },
+  "ETH-USDT": {
+   "agents": [
+    {
+     "agent_id": "kronos",
+     "label": "Kronos-mini",
+     "kind": "ml_model",
+     "direction": 1,
+     "confidence": 0.965,
+     "timestamp_ms": 1798118324701,
+     "shadow": true,
+     "status": "shadow",
+     "reason": "24h 預測 +1.93%（影子，不是勝率）"
+    },
+    {
+     "agent_id": "toto",
+     "label": "Toto 2.0-22m",
+     "kind": "ml_model",
+     "direction": -1,
+     "confidence": 0.3605,
+     "timestamp_ms": 1798118324701,
+     "shadow": true,
+     "status": "shadow",
+     "reason": "24h 預測 -0.72%（影子，不是勝率）"
+    },
+    {
+     "agent_id": "tirex",
+     "label": "TiRex-2",
+     "kind": "ml_model",
+     "direction": -1,
+     "confidence": 0.614,
+     "timestamp_ms": 1798118324701,
+     "shadow": true,
+     "status": "shadow",
+     "reason": "24h 預測 -1.23%（影子，不是勝率）"
+    },
+    {
+     "agent_id": "chronos",
+     "label": "Chronos-2",
+     "kind": "ml_model",
+     "direction": -1,
+     "confidence": 0.1815,
+     "timestamp_ms": 1798118324701,
+     "shadow": true,
+     "status": "shadow",
+     "reason": "24h 預測 -0.36%（影子，不是勝率）"
+    },
+    {
+     "agent_id": "timesfm",
+     "label": "TimesFM 2.5",
+     "kind": "ml_model",
+     "direction": -1,
+     "confidence": 0.334,
+     "timestamp_ms": 1798118324701,
+     "shadow": true,
+     "status": "shadow",
+     "reason": "24h 預測 -0.67%（影子，不是勝率）"
+    }
+   ],
+   "aggregate": {
+    "up": 1,
+    "down": 4,
+    "cast": 5,
+    "abstain_or_neutral": 0,
+    "total": 5,
+    "consistency": 0.8,
+    "consensus": true
+   }
+  }
+ },
+ "sentiment_agents": [
+  {
+   "agent_id": "finbert",
+   "label": "FinBERT 情緒",
+   "kind": "sentiment",
+   "direction": 1,
+   "confidence": 0.21679999999999994,
+   "timestamp_ms": 1798118324701,
+   "shadow": true,
+   "status": "shadow",
+   "reason": "新聞情緒正 29%／負 18%，只作背景"
+  }
+ ]
+}

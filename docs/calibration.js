@@ -1,4 +1,5 @@
 "use strict";
+  function idle(fn){if(window.requestIdleCallback)requestIdleCallback(fn,{timeout:2500});else setTimeout(fn,600);}
 /* 勝率校準（每幣／分數區間）：只讀後台封存紙上帳本結算快照
    calibration-snapshot.json。任一層樣本 <30 不顯示勝率百分比，
    只顯示 n/30 與勝敗筆數——1 勝 0 敗不是 100% 勝率。
@@ -138,6 +139,6 @@
                      bucketLabel: bucketLabel, _fmtGroup: fmtGroup,
                      _setSnap: function (j) { snap = j; } };
   if (document.readyState === "loading")
-    document.addEventListener("DOMContentLoaded", function () { renderPanel(); load(); });
-  else { renderPanel(); load(); }
+    document.addEventListener("DOMContentLoaded", function () { renderPanel(); idle(load); });
+  else { renderPanel(); idle(load); }
 })();

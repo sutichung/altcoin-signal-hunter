@@ -1,4 +1,5 @@
 "use strict";
+  function idle(fn){if(window.requestIdleCallback)requestIdleCallback(fn,{timeout:2500});else setTimeout(fn,600);}
 /* 爆拉幣候選面板（2026-12-24 @jamess_0415 檢查法）：底部橫盤
    >=30天 + 24h交易額>=20萬U + 日線大綠吞。
    硬規則：觀察名單、不是合格訊號，不加分、不放寬門檻；候選仍須
@@ -62,6 +63,6 @@
   }
   if (typeof window !== "undefined") {
     if (document.readyState === "loading")
-      document.addEventListener("DOMContentLoaded", load); else load();
+      document.addEventListener("DOMContentLoaded", function(){idle(load);}); else idle(load);
   }
 })();

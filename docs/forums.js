@@ -49,7 +49,7 @@
     html += '<p class="pool-info"><b>熱門討論</b></p>';
     (d.hot_posts || []).slice(0, 12).forEach(function (p) {
       html += '<p class="pool-info">[' + esc(p.source) + "] "
-        + (p.url ? '<a href="' + esc(p.url) + '" target="_blank" rel="noopener">'
+        + (p.url ? '<a href="' + esc(/^https?:\/\//i.test(p.url||'')?p.url:'#') + '" target="_blank" rel="noopener noreferrer">'
           + esc(p.title) + "</a>" : esc(p.title))
         + (p.shill ? " ⚠疑似喊單已降權" : "") + "</p>";
     });
@@ -61,7 +61,8 @@
     anchor.insertAdjacentHTML("afterend", html);
   }
   window.DHForums = { _topConclusion: topConclusion };
-  fetch("forums-snapshot.json?t=" + Date.now(), { cache: "no-store" })
+  function idle(fn){if(window.requestIdleCallback)requestIdleCallback(fn,{timeout:2500});else setTimeout(fn,600);}
+  idle(function(){ fetch("forums-snapshot.json?t=" + Date.now(), { cache: "no-store" })
     .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
-    .then(render).catch(function () { /* 快照未上線不顯示，不造假 */ });
+    .then(render).catch(function () { /* 快照未上線不顯示，不造假 */ }); });
 })();

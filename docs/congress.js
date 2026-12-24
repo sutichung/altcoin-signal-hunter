@@ -38,7 +38,7 @@
       + (r.lagDays != null ? ' · 延遲 <b>' + r.lagDays + ' 天</b>' : "")
       + (r.late ? ' · <b>逾期申報</b>' : "") + '</p>'
       + '<div class="observe-note">' + esc(conclusion(r)) + '</div>'
-      + (r.docUrl ? '<p class="pool-info"><a href="' + esc(r.docUrl) + '" target="_blank" rel="noopener">官方申報文件（回查來源）</a></p>' : "")
+      + (r.docUrl ? '<p class="pool-info"><a href="' + esc(/^https?:\/\//i.test(r.docUrl||'')?r.docUrl:'#') + '" target="_blank" rel="noopener noreferrer">官方申報文件（回查來源）</a></p>' : "")
       + '</article>';
   }
   function render() {
@@ -134,6 +134,7 @@
       .catch(function () { state.loaded = true; if (state.fork === "congress") render(); });
   }
   window.DHCongress = { _state: state, _conclusion: conclusion, _setFork: setFork };
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
-  else init();
+  function idle(fn){if(window.requestIdleCallback)requestIdleCallback(fn,{timeout:2500});else setTimeout(fn,600);}
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", function(){idle(init);});
+  else idle(init);
 })();
