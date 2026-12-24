@@ -563,6 +563,10 @@ html[data-dpr="3"] .card,html[data-dpr="3"] .panel,html[data-dpr="3"] .overview,
 html[data-device="compact"] .live-line{font-size:11.5px}
 html[data-orientation="landscape"] .conclusion-strip{margin-bottom:8px;padding:9px 14px}
 
+.fut-card{display:block}.fut-bar{display:flex;height:8px;border-radius:99px;overflow:hidden;background:var(--border,#232c3d);margin:6px 0}
+.fut-long{background:var(--long,#10b981)}.fut-short{background:var(--short,#f43f5e)}
+.fut-plan{border:1px solid var(--border,#232c3d);border-radius:10px;padding:8px 10px;margin-top:8px;font-size:12px;color:var(--text-muted,#8b98ae)}
+.fut-plan-long{border-left:3px solid var(--long,#10b981)}.fut-plan-short{border-left:3px solid var(--short,#f43f5e)}
 </style>
 <script>
 /* 跟隨 iPhone 系統深/淺色：iOS 主畫面 PWA 的 prefers-color-scheme
@@ -609,7 +613,7 @@ document.addEventListener("visibilitychange",function(){if(!document.hidden)appl
 
 </head>
 <body>
-<header class="topbar"><div class="wrap"><img class="logo" src="icon.svg" alt="" aria-hidden="true" width="34" height="34" decoding="async" fetchpriority="high"><h1>cheng 數據獵手</h1><span class="clock mono" id="twClock" title="台灣時間 UTC+8">UTC+8 --:--:--</span><span class="ver mono">v1225-0010</span><span class="top-actions"><button type="button" class="icon-btn" id="diagBtn" aria-label="系統診斷">?</button><button type="button" class="icon-btn" id="settingsBtn" aria-label="設定與推播">⚙️</button></span></div></header>
+<header class="topbar"><div class="wrap"><img class="logo" src="icon.svg" alt="" aria-hidden="true" width="34" height="34" decoding="async" fetchpriority="high"><h1>cheng 數據獵手</h1><span class="clock mono" id="twClock" title="台灣時間 UTC+8">UTC+8 --:--:--</span><span class="ver mono">v1225-0020</span><span class="top-actions"><button type="button" class="icon-btn" id="diagBtn" aria-label="系統診斷">?</button><button type="button" class="icon-btn" id="settingsBtn" aria-label="設定與推播">⚙️</button></span></div></header>
 
 <div class="statusbar">
 <div class="wrap status-row">
@@ -716,7 +720,7 @@ document.addEventListener("visibilitychange",function(){if(!document.hidden)appl
 <div class="pager" id="pager"><button type="button" class="btn" id="pagePrev">‹ 上一頁</button><span class="mono" id="pageInfo">–</span><button type="button" class="btn" id="pageNext">下一頁 ›</button></div>
 </div>
 
-<div class="subtabs" id="stocksSubtabs" hidden role="group" aria-label="股市子分頁"><button type="button" data-subtab="tw" aria-pressed="true">台股</button><button type="button" data-subtab="us" aria-pressed="false">美股</button><button type="button" data-subtab="cfd" aria-pressed="false">CFD</button></div>
+<div class="subtabs" id="stocksSubtabs" hidden role="group" aria-label="股市子分頁"><button type="button" data-subtab="tw" aria-pressed="true">台股</button><button type="button" data-subtab="us" aria-pressed="false">美股</button><button type="button" data-subtab="cfd" aria-pressed="false">CFD</button><button type="button" data-subtab="fut" aria-pressed="false">期貨選擇權</button></div>
 <div id="twView" hidden>
 <section class="reco" aria-label="台股分析專區">
 <div class="reco-head">
@@ -769,6 +773,13 @@ document.addEventListener("visibilitychange",function(){if(!document.hidden)appl
 </div>
 <div id="cfdCards" class="grid"><div class="skeleton"></div><div class="skeleton"></div></div>
 <div class="pager"><button type="button" class="btn" id="cfdPagePrev">‹ 上一頁</button><span class="mono" id="cfdPageInfo">–</span><button type="button" class="btn" id="cfdPageNext">下一頁 ›</button></div>
+</div>
+
+<div id="futView" hidden>
+<section class="reco" aria-label="期貨與選擇權多空分析專區">
+<div class="reco-head"><h2>期貨 · 選擇權</h2><span class="reco-badge">台指期/美股期貨 多空 · TXO Call/Put</span></div>
+<div id="futMeta"><div class="skeleton"></div><div class="skeleton"></div></div>
+</section>
 </div>
 
 <div id="quantView" hidden>
@@ -4832,17 +4843,18 @@ function showView(v){
   $("twView").hidden=v!=="tw";
   $("usView").hidden=v!=="us";
   $("cfdView").hidden=v!=="cfd";
+  $("futView").hidden=v!=="fut";
   $("quantView").hidden=v!=="quant";
   $("tradersView").hidden=v!=="traders";
   $("whaleView").hidden=v!=="whales";
   var _sb=$("stocksSubtabs"),_mb=$("smartSubtabs");
-  if(_sb)_sb.hidden=!(v==="tw"||v==="us"||v==="cfd");
+  if(_sb)_sb.hidden=!(v==="tw"||v==="us"||v==="cfd"||v==="fut");
   if(_mb)_mb.hidden=!(v==="traders"||v==="whales");
   document.querySelectorAll("[data-subtab]").forEach(function(b){
     b.setAttribute("aria-pressed",b.getAttribute("data-subtab")===v?"true":"false");});
   document.querySelectorAll(".bottomnav button").forEach(function(b){
     var t=b.getAttribute("data-tab");
-    b.setAttribute("aria-current",(t==="reco"&&v==="home")||(t==="signals"&&v==="signals")||(t==="stocks"&&(v==="tw"||v==="us"||v==="cfd"))||(t==="quant"&&v==="quant")||(t==="smart"&&(v==="traders"||v==="whales"))?"page":"false");
+    b.setAttribute("aria-current",(t==="reco"&&v==="home")||(t==="signals"&&v==="signals")||(t==="stocks"&&(v==="tw"||v==="us"||v==="cfd"||v==="fut"))||(t==="quant"&&v==="quant")||(t==="smart"&&(v==="traders"||v==="whales"))?"page":"false");
   });
   window.scrollTo({top:0,behavior:"smooth"});
 }
@@ -4852,10 +4864,11 @@ function setMarketTab(m){
   if(m==="tw"){showView("tw");scanTw(false);}
   else if(m==="us"){showView("us");if(window.scanUs)window.scanUs(false);}
   else if(m==="cfd"){showView("cfd");if(window.scanCfd)window.scanCfd(false);}
+  else if(m==="fut"){showView("fut");if(window.scanFutures)window.scanFutures();}
   else if(m==="quant"){showView("quant");if(window.scanQuant)window.scanQuant(false);}
   else if(m==="traders"){showView("traders");if(window.scanTraders)window.scanTraders(false);}
   else{
-    if(state.view==="tw"||state.view==="us"||state.view==="cfd"||state.view==="quant"||state.view==="traders"||state.view==="whales")showView("home");
+    if(state.view==="tw"||state.view==="us"||state.view==="cfd"||state.view==="fut"||state.view==="quant"||state.view==="traders"||state.view==="whales")showView("home");
     renderCrypto();
   }
   updateLiveLine();
@@ -4935,7 +4948,7 @@ function goTab(tab){
   if(tab==="smart"){var sm=state.lastSmartTab||"traders";
     if(sm==="whales"){showView("whales");}else{setMarketTab("traders");}return;}
   if(tab==="whales"){showView("whales");return;}
-  if(tab==="tw"||tab==="us"||tab==="cfd"||tab==="quant"||tab==="traders"){setMarketTab(tab);return;}
+  if(tab==="tw"||tab==="us"||tab==="cfd"||tab==="fut"||tab==="quant"||tab==="traders"){setMarketTab(tab);return;}
   state.marketTab="all";
   showView(tab==="signals"?"signals":"home");
   renderCrypto();
@@ -4943,7 +4956,7 @@ function goTab(tab){
 document.querySelectorAll("[data-subtab]").forEach(function(b){
   b.addEventListener("click",function(){
     var t=b.getAttribute("data-subtab");
-    if(t==="tw"||t==="us"||t==="cfd")state.lastStockTab=t;
+    if(t==="tw"||t==="us"||t==="cfd"||t==="fut")state.lastStockTab=t;
     if(t==="traders"||t==="whales")state.lastSmartTab=t;
     goTab(t);
   });
@@ -5050,6 +5063,7 @@ setTimeout(function(){buildTwUniverse(false).catch(function(){});},9000);
 <script src="pump.js?v=12242220" defer></script>
 <script src="selfheal.js?v=12242220" defer></script>
 <script src="insights.js?v=12242220" defer></script>
+<script src="futures.js?v=12242220" defer></script>
 <script>
 /* device-responsive-v1：自動偵測裝置類型，旋轉/視窗縮放即時更新 */
 (function(){
@@ -5068,7 +5082,7 @@ setTimeout(function(){buildTwUniverse(false).catch(function(){});},9000);
 <script>
 /* auto-update v1224-2345：書籤/主畫面不用刪，偵測新版自動刷新 */
 (function(){
- var APP_VERSION="v1225-0010";
+ var APP_VERSION="v1225-0020";
  function tryUpdate(newV){
   try{
    var prev=JSON.parse(localStorage.getItem("dh_update_try")||"null");
