@@ -339,7 +339,7 @@ details.analysis-fold>summary:active{opacity:.7}
 .signal-fork-grid .fork-desc{display:block;margin-top:4px;color:var(--muted);font-size:13px;line-height:1.45}
 .signal-fork-grid .fork-count{display:inline-block;margin-top:8px;font-size:12px;font-weight:800;color:var(--accent)}
 @media(min-width:901px){.signal-fork{bottom:24px}}
-/* traders zone v1224-2232 */
+/* traders zone v1224-2250 */
 .tr-ex{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:5px 0;border-bottom:1px dashed var(--line);font-size:13px}
 .tr-exname{font-weight:800;min-width:62px}
 .tr-bar{flex:1;min-width:70px;height:8px;border-radius:99px;background:var(--short);opacity:.85;overflow:hidden;display:inline-block}
@@ -352,10 +352,11 @@ html[data-theme="dark"]{--bg:#0b0e13;--panel:#12161e;--panel2:#171c26;--ink:#edf
 html[data-theme="dark"]{--bg:#000;--panel:rgba(28,28,30,.72);--panel2:rgba(44,44,46,.8);--ink:#f5f5f7;--muted:#a1a1a6;--line:rgba(255,255,255,.12);--accent:#2997ff}
 html[data-theme="dark"]{--long:#0ECB81;--short:#F6465D;--warn:#F59E0B;--warn-ink:#FBBF24;--warn-bg:#2E2307;--long-bg:#0B2A20;--short-bg:#33141B}
 .theme-btn{margin-left:auto;flex:none;width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:var(--panel);color:var(--ink);font-size:17px;display:grid;place-items:center;cursor:pointer}
+.settings-panel{display:none!important}
 </style>
 </head>
 <body>
-<header class="topbar"><div class="wrap"><img class="logo" src="icon.svg" alt="" aria-hidden="true"><h1>cheng 數據獵手</h1><span class="clock mono" id="twClock" title="台灣時間 UTC+8">UTC+8 --:--:--</span><span class="ver mono">v1224-2232</span></div></header>
+<header class="topbar"><div class="wrap"><img class="logo" src="icon.svg" alt="" aria-hidden="true"><h1>cheng 數據獵手</h1><span class="clock mono" id="twClock" title="台灣時間 UTC+8">UTC+8 --:--:--</span><span class="ver mono">v1224-2250</span></div></header>
 
 <div class="statusbar">
 <div class="wrap status-row">
@@ -4715,9 +4716,9 @@ setTimeout(function(){buildTwUniverse(false).catch(function(){});},9000);
 })();
 </script>
 <script>
-/* auto-update v1224-2232：書籤/主畫面不用刪，偵測新版自動刷新 */
+/* auto-update v1224-2250：書籤/主畫面不用刪，偵測新版自動刷新 */
 (function(){
- var APP_VERSION="v1224-2232";
+ var APP_VERSION="v1224-2250";
  function tryUpdate(newV){
   try{
    var prev=JSON.parse(localStorage.getItem("dh_update_try")||"null");
