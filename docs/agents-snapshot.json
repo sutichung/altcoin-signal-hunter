@@ -1,6 +1,7 @@
 {
  "version": 1,
  "shadow_only": true,
+ "refreshed_at_ms": 1798128776656,
  "generated_at_ms": 1798118324701,
  "generated_at_taipei": "2026-12-24T21:18:44+08:00",
  "note": "全部 AI agent 統一登錄：方向/信心/時間戳/是否影子。信心是證據強度不是勝率；衝突只降觀察永不升級、不加分不放寬門檻。",
@@ -137,6 +138,15 @@
    "kind": "diagnostic",
    "license": "自建規則",
    "source": "quant/pump_screen.py",
+   "shadow": true,
+   "status": "live_diagnostic"
+  },
+  {
+   "agent_id": "har_rv",
+   "label": "HAR-RV 波動 agent",
+   "kind": "diagnostic",
+   "license": "自建規則（Corsi 2009 公開模型）",
+   "source": "quant/har_rv.py",
    "shadow": true,
    "status": "live_diagnostic"
   }
