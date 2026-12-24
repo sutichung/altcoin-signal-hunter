@@ -3,7 +3,7 @@
    只快取同站靜態殼層（html/js/svg/manifest）stale-while-revalidate：
    進站先開舊殼、背景抓新版；行情 API 與 scan-snapshot.json 永不快取，
    訊號價位只來自即時掃描或標時間的快照，不拿舊頁面價位開單。 */
-var SHELL_CACHE = "dh-shell-v1225-0020";
+var SHELL_CACHE = "dh-shell-v1225-0025";
 var SHELL = ["./", "index.html", "push.js", "push-config.js", "liq.js", "us-cfd.js", "news.js", "altcoin.js", "quant.js", "traders.js", "calibration.js", "knowledge.js", "agents.js", "congress.js", "context.js", "research.js", "forums.js", "models.js", "risk.js", "selfheal.js", "insights.js", "futures.js", "icon.svg", "manifest.webmanifest"];
 self.addEventListener("install", function (e) {
   e.waitUntil(caches.open(SHELL_CACHE).then(function (c) {
@@ -18,7 +18,7 @@ self.addEventListener("activate", function (e) {
 self.addEventListener("fetch", function (e) {
   var url = new URL(e.request.url);
   if (e.request.method !== "GET" || url.origin !== self.location.origin) return;
-  if (url.pathname.endsWith("scan-snapshot.json") || url.pathname.endsWith("news-snapshot.json") || url.pathname.endsWith("altcoin-context.json") || url.pathname.endsWith("calibration-snapshot.json") || url.pathname.endsWith("knowledge-snapshot.json") || url.pathname.endsWith("traders-snapshot.json") || url.pathname.endsWith("version.json") || url.pathname.endsWith("universe-snapshot.json") || url.pathname.endsWith("congress-snapshot.json") || url.pathname.endsWith("options-snapshot.json") || url.pathname.endsWith("flow-snapshot.json") || url.pathname.endsWith("forums-snapshot.json") || url.pathname.endsWith("ensemble-snapshot.json") || url.pathname.endsWith("agents-snapshot.json") || url.pathname.endsWith("risk-snapshot.json") || url.pathname.endsWith("pump-snapshot.json" || url.pathname.endsWith("futures-snapshot.json")) || url.pathname.endsWith("tradingview-lite.txt")) return; /* 永遠抓最新 */
+  if (url.pathname.endsWith("scan-snapshot.json") || url.pathname.endsWith("news-snapshot.json") || url.pathname.endsWith("altcoin-context.json") || url.pathname.endsWith("calibration-snapshot.json") || url.pathname.endsWith("knowledge-snapshot.json") || url.pathname.endsWith("traders-snapshot.json") || url.pathname.endsWith("version.json") || url.pathname.endsWith("universe-snapshot.json") || url.pathname.endsWith("congress-snapshot.json") || url.pathname.endsWith("options-snapshot.json") || url.pathname.endsWith("flow-snapshot.json") || url.pathname.endsWith("forums-snapshot.json") || url.pathname.endsWith("ensemble-snapshot.json") || url.pathname.endsWith("agents-snapshot.json") || url.pathname.endsWith("risk-snapshot.json") || url.pathname.endsWith("pump-snapshot.json") || url.pathname.endsWith("futures-snapshot.json") || url.pathname.endsWith("tradingview-lite.txt")) return; /* 永遠抓最新 */
   /* 只快取殼層白名單：所有 snapshot/json/txt 永不進快取（防舊價位與敏感資料殘留） */
   if (!/\.(html|js|svg|webmanifest)$/.test(url.pathname) && !url.pathname.endsWith("/")) return;
   var isNav = e.request.mode === "navigate" || url.pathname.endsWith("/") || url.pathname.endsWith("index.html");
