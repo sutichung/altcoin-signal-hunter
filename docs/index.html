@@ -198,6 +198,7 @@ details.settings summary::-webkit-details-marker{display:none}
 .observe-note{background:var(--panel2);border-radius:9px;padding:9px 11px;font-size:13px;line-height:1.65;color:var(--muted)}
 .trend-note{border:1px solid var(--accent);border-radius:9px;padding:9px 11px;font-size:13px;line-height:1.65}
 .trend-note ul{margin:3px 0 0;padding-left:17px}
+.smc-line{font-size:12.5px;line-height:1.65;color:var(--muted);border-top:1px dashed var(--line);padding-top:8px;margin-top:8px}.smc-line b{color:var(--text)}
 .invalidate{font-size:12.5px;line-height:1.65;border-top:1px dashed var(--line);padding-top:8px;color:var(--muted)}
 .invalidate b{color:var(--ink)}
 .whale-panel{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:13px;line-height:1.65}
@@ -338,7 +339,7 @@ details.analysis-fold>summary:active{opacity:.7}
 .signal-fork-grid .fork-desc{display:block;margin-top:4px;color:var(--muted);font-size:13px;line-height:1.45}
 .signal-fork-grid .fork-count{display:inline-block;margin-top:8px;font-size:12px;font-weight:800;color:var(--accent)}
 @media(min-width:901px){.signal-fork{bottom:24px}}
-/* traders zone v1224-0009 */
+/* traders zone v1224-2015 */
 .tr-ex{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:5px 0;border-bottom:1px dashed var(--line);font-size:13px}
 .tr-exname{font-weight:800;min-width:62px}
 .tr-bar{flex:1;min-width:70px;height:8px;border-radius:99px;background:var(--short);opacity:.85;overflow:hidden;display:inline-block}
@@ -350,7 +351,7 @@ details.analysis-fold>summary:active{opacity:.7}
 </style>
 </head>
 <body>
-<header class="topbar"><div class="wrap"><div class="logo" aria-hidden="true">C</div><h1>cheng 數據獵手</h1><span class="clock mono" id="twClock" title="台灣時間 UTC+8">UTC+8 --:--:--</span><span class="ver mono">v1224-0009</span></div></header>
+<header class="topbar"><div class="wrap"><div class="logo" aria-hidden="true">C</div><h1>cheng 數據獵手</h1><span class="clock mono" id="twClock" title="台灣時間 UTC+8">UTC+8 --:--:--</span><span class="ver mono">v1224-2015</span></div></header>
 
 <div class="statusbar">
 <div class="wrap status-row">
@@ -4076,6 +4077,14 @@ function analysisFoldHTML(key,inner,title,sub){
 /* 推薦幣判斷資料收合（2026-12-20 使用者要求）：分數細項/RSI/ADX/量能/
    costR/費率/OI/來源/校準＋大戶＋思考引擎＋理由鏈全收進「判斷資料」，
    預設收起、展開記住；評分、進場/止損/TP、失效條件留在外面常駐。 */
+/* SMC 判讀一行小結（2026-12-24）：後台 trader notes 的 SMC 行拉到
+   判斷資料摺疊外常駐，卡片上直接看三步驟/OB/FVG；診斷 only。 */
+function smcLineHTML(i){
+  var lines=(i.evidence||[]).filter(function(e){return String(e).indexOf("SMC")>=0;});
+  if(!lines.length)return "";
+  return '<div class="smc-line"><b>SMC 判讀</b> · '+lines.map(function(e){
+    return esc(String(e).replace(/^交易手邏輯：/,""));}).join("<br>")+"</div>";
+}
 function judgmentFoldHTML(key,i){
   return analysisFoldHTML(key,metaHTML(i)+whalePanelHTML(i)+thinkingHTML(i)+reasoningHTML(i,false),
     "判斷資料","分數細項 · RSI/ADX/量能/costR · 大戶 · 思考引擎 · 理由鏈（點開/收合）");
@@ -4234,7 +4243,7 @@ function cardHTML(i){
     +'<div class="score-row"><span>評分</span><div class="score-bar"><span class="zero"></span><i style="'
       +(i.score>=0?"left:50%;width:"+(i.score/2)+"%":"right:50%;width:"+(-i.score/2)+"%")
       +';background:'+(i.score>=0?"var(--long)":"var(--short)")+'"></i></div><b class="mono">'+i.score+'</b></div>'
-    +levelsHTML(i)
+    +levelsHTML(i)+smcLineHTML(i)
     +judgmentFoldHTML(i.market+":"+i.sym,i)
     +(i.invalidation?'<div class="invalidate"><b>失效條件：</b>'+esc(i.invalidation)+'</div>':"")
     +'</article>';
@@ -4252,7 +4261,7 @@ function featuredHTML(i){
     +dirBadge(i)+gradeBadge(i)+regimeBadge(i)+lockBadge(i)+portfolioBadge(i)+whaleBadge(i)
     +'<span class="entry-state '+(inZone?"in":"out")+'">'+(inZone?"即時價在進場區間":nearZone?"即時價接近進場區間":"即時價離開進場區間，不追價")+'</span>'
     +'<span>評分 <b class="mono">'+i.score+'</b></span></div>'
-    +sparkSVG(i)+levelsHTML(i)+judgmentFoldHTML("featured:"+i.market+":"+i.sym,i)
+    +sparkSVG(i)+levelsHTML(i)+smcLineHTML(i)+judgmentFoldHTML("featured:"+i.market+":"+i.sym,i)
     +(i.invalidation?'<div class="invalidate"><b>失效條件：</b>'+esc(i.invalidation)+'</div>':"")
     +'</div>';
 }
@@ -4667,24 +4676,24 @@ priceLoop();
 setTimeout(function(){buildTwUniverse(false).catch(function(){});},9000);
 
 </script>
-<script src="push-config.js?v=12240009"></script>
-<script src="push.js?v=12240009"></script>
-<script src="liq.js?v=12240009"></script>
-<script src="us-cfd.js?v=12240009"></script>
-<script src="news.js?v=12240009"></script>
-<script src="altcoin.js?v=12240009"></script>
-<script src="quant.js?v=12240009"></script>
-<script src="traders.js?v=12240009"></script>
-<script src="calibration.js?v=12240009"></script>
-<script src="knowledge.js?v=12240009"></script>
-<script src="agents.js?v=12240009"></script>
-<script src="congress.js?v=12240009"></script>
-<script src="context.js?v=12240009"></script>
-<script src="research.js?v=12240009"></script>
-<script src="forums.js?v=12240009"></script>
-<script src="models.js?v=12240009"></script>
-<script src="risk.js?v=12240009"></script>
-<script src="selfheal.js?v=12240009"></script>
+<script src="push-config.js?v=12242015"></script>
+<script src="push.js?v=12242015"></script>
+<script src="liq.js?v=12242015"></script>
+<script src="us-cfd.js?v=12242015"></script>
+<script src="news.js?v=12242015"></script>
+<script src="altcoin.js?v=12242015"></script>
+<script src="quant.js?v=12242015"></script>
+<script src="traders.js?v=12242015"></script>
+<script src="calibration.js?v=12242015"></script>
+<script src="knowledge.js?v=12242015"></script>
+<script src="agents.js?v=12242015"></script>
+<script src="congress.js?v=12242015"></script>
+<script src="context.js?v=12242015"></script>
+<script src="research.js?v=12242015"></script>
+<script src="forums.js?v=12242015"></script>
+<script src="models.js?v=12242015"></script>
+<script src="risk.js?v=12242015"></script>
+<script src="selfheal.js?v=12242015"></script>
 <script>
 /* device-responsive-v1：自動偵測裝置類型，旋轉/視窗縮放即時更新 */
 (function(){
@@ -4701,9 +4710,9 @@ setTimeout(function(){buildTwUniverse(false).catch(function(){});},9000);
 })();
 </script>
 <script>
-/* auto-update v1224-0009：書籤/主畫面不用刪，偵測新版自動刷新 */
+/* auto-update v1224-2015：書籤/主畫面不用刪，偵測新版自動刷新 */
 (function(){
- var APP_VERSION="v1224-0009";
+ var APP_VERSION="v1224-2015";
  function tryUpdate(newV){
   try{
    var prev=JSON.parse(localStorage.getItem("dh_update_try")||"null");

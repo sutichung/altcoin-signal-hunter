@@ -32,7 +32,7 @@
     if (!view || document.getElementById("researchPanel")) return;
     var panel = document.createElement("details");
     panel.className = "panel liq-panel"; panel.id = "researchPanel";
-    panel.innerHTML = "<summary>研究整合 · 盈虧比/多代理/六階段/Kronos/TradingView橋接 "
+    panel.innerHTML = "<summary>研究整合 · SMC/盈虧比/多代理/六階段/Kronos/TradingView橋接 "
       + '<span class="liq-sum">影子驗證中 · 不放寬門檻</span></summary><div>'
       + '<p class="pool-info"><b>盈虧比（已內建）</b>：合格訊號分段止盈 TP1=2R、TP2=3.5R，權重 RR=2.75R；'
       + "未計成本損益兩平勝率約 26.7%，成本以 costR≤0.15 另行把關。低勝率靠 RR 賺錢的前提是每筆先定 1R 風險、進場即設止損、"
@@ -45,6 +45,11 @@
       + "中時框找結構（1H 趨勢/BOS/Fib 回踩區/支撐壓力）、小時框等觸發（收盤確認防假突破，方向翻轉需連續 2 次掃描）。"
       + "三層同向才可能合格；大時框與小時框衝突一律等觸發現在不做，不用 5 分鐘情緒改 4H 方向、不因盯盤頻率提高就縮短持倉時框。"
       + "訊號有效期與掃描節奏對齊，過期不用舊價位。</p>"
+      + '<p class="pool-info"><b>SMC 聰明錢判讀（已內建，診斷 only）</b>：結構（HH/HL 與 BOS/CHoCH，收盤突破才算、影線穿過只是掃流動性）、'
+      + "流動性（等高/等低與區間邊緣的止損池被掃後收回）、訂單塊 OB（結構突破前最後一根反向 K 的區間）、缺口 FVG（三根 K 未填補的失衡區）。"
+      + "進場三步驟：①掃流動性收回 ②結構突破確認 ③回踩 OB/FVG 區——每幣卡片顯示三步驟具備幾步與 OB/FVG 區間。"
+      + "硬規則：SMC 只作診斷證據，不加分、不放寬門檻，三步全齊仍要等主訊號合格（量比/ADX/costR/假突破否決全過）才做，不單靠 SMC 進場；"
+      + "失效條件：收盤穿過 OB/FVG 區遠側，該區作廢不再等回踩。SMC 是公開教學概念、edge 未證實，不宣稱勝率。</p>"
       + '<p class="pool-info"><b>市場心理學防線（行為金融實證）</b>：結論先行——散戶虧損主因是行為不是資訊：'
       + "處置效應（贏太早賣、虧抱太久，Odean 1998 帳戶實證）、過度交易（Barber &amp; Odean 2000 最高換手組年報酬落後大盤 6.5 個百分點）、"
       + "損失厭惡驅動報復交易。系統對策已寫死：紙上連虧≥2筆冷卻24小時不封新單、連勝≥3筆單筆風險上限收緊0.5%永不加倉、"
