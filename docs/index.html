@@ -339,7 +339,7 @@ details.analysis-fold>summary:active{opacity:.7}
 .signal-fork-grid .fork-desc{display:block;margin-top:4px;color:var(--muted);font-size:13px;line-height:1.45}
 .signal-fork-grid .fork-count{display:inline-block;margin-top:8px;font-size:12px;font-weight:800;color:var(--accent)}
 @media(min-width:901px){.signal-fork{bottom:24px}}
-/* traders zone v1224-2308 */
+/* traders zone v1224-2312 */
 .tr-ex{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:5px 0;border-bottom:1px dashed var(--line);font-size:13px}
 .tr-exname{font-weight:800;min-width:62px}
 .tr-bar{flex:1;min-width:70px;height:8px;border-radius:99px;background:var(--short);opacity:.85;overflow:hidden;display:inline-block}
@@ -354,7 +354,7 @@ html[data-theme="dark"]{--long:#0ECB81;--short:#F6465D;--warn:#F59E0B;--warn-ink
 .theme-btn{margin-left:auto;flex:none;width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:var(--panel);color:var(--ink);font-size:17px;display:grid;place-items:center;cursor:pointer}
 .settings-panel{display:none!important}
 
-/* v1224-2308 UI 重構：5分頁/Modal/KPI層級/Skeleton，邏輯不變 */
+/* v1224-2312 UI 重構：5分頁/Modal/KPI層級/Skeleton，邏輯不變 */
 .bottomnav{grid-template-columns:repeat(5,1fr)!important}
 .top-actions{margin-left:auto;display:flex;gap:8px;align-items:center}
 .icon-btn{width:36px;height:36px;border-radius:12px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);font-size:16px;display:grid;place-items:center;cursor:pointer}
@@ -417,7 +417,7 @@ document.addEventListener("visibilitychange",function(){if(!document.hidden)appl
 </script>
 </head>
 <body>
-<header class="topbar"><div class="wrap"><img class="logo" src="icon.svg" alt="" aria-hidden="true"><h1>cheng 數據獵手</h1><span class="clock mono" id="twClock" title="台灣時間 UTC+8">UTC+8 --:--:--</span><span class="ver mono">v1224-2308</span><span class="top-actions"><button type="button" class="icon-btn" id="diagBtn" aria-label="系統診斷">?</button><button type="button" class="icon-btn" id="settingsBtn" aria-label="設定與推播">⚙️</button></span></div></header>
+<header class="topbar"><div class="wrap"><img class="logo" src="icon.svg" alt="" aria-hidden="true"><h1>cheng 數據獵手</h1><span class="clock mono" id="twClock" title="台灣時間 UTC+8">UTC+8 --:--:--</span><span class="ver mono">v1224-2312</span><span class="top-actions"><button type="button" class="icon-btn" id="diagBtn" aria-label="系統診斷">?</button><button type="button" class="icon-btn" id="settingsBtn" aria-label="設定與推播">⚙️</button></span></div></header>
 
 <div class="statusbar">
 <div class="wrap status-row">
@@ -431,11 +431,6 @@ document.addEventListener("visibilitychange",function(){if(!document.hidden)appl
 </div>
 
 <main class="wrap">
-<div class="tf-bar"><div class="seg" role="group" aria-label="K線週期">
-<button type="button" data-tf="1H" aria-pressed="false">1H</button>
-<button type="button" data-tf="4H" aria-pressed="true">4H</button>
-<button type="button" data-tf="1D" aria-pressed="false">1D</button>
-</div>
 </div>
 <div id="cryptoView">
 <div class="conclusion-strip" id="conclusionStrip"><div class="skeleton" style="height:22px;margin:0"></div></div>
@@ -4750,7 +4745,7 @@ updateClock();setInterval(updateClock,1000);
 
 document.addEventListener("dh-news",function(){ if(state.boards.spot||state.boards.perp)renderCrypto(); });
 
-/* v1224-2308：設定/診斷移入 Modal（節點搬移，id 與監聽不變） */
+/* v1224-2312：設定/診斷移入 Modal（節點搬移，id 與監聽不變） */
 (function(){
   var sp=document.querySelector(".settings-panel"),ss=$("settingsSlot");
   if(sp&&ss){sp.open=true;ss.appendChild(sp);}
@@ -4813,9 +4808,9 @@ setTimeout(function(){buildTwUniverse(false).catch(function(){});},9000);
 })();
 </script>
 <script>
-/* auto-update v1224-2308：書籤/主畫面不用刪，偵測新版自動刷新 */
+/* auto-update v1224-2312：書籤/主畫面不用刪，偵測新版自動刷新 */
 (function(){
- var APP_VERSION="v1224-2308";
+ var APP_VERSION="v1224-2312";
  function tryUpdate(newV){
   try{
    var prev=JSON.parse(localStorage.getItem("dh_update_try")||"null");
