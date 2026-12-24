@@ -613,7 +613,7 @@ document.addEventListener("visibilitychange",function(){if(!document.hidden)appl
 
 </head>
 <body>
-<header class="topbar"><div class="wrap"><img class="logo" src="icon.svg" alt="" aria-hidden="true" width="34" height="34" decoding="async" fetchpriority="high"><h1>cheng 數據獵手</h1><span class="clock mono" id="twClock" title="台灣時間 UTC+8">UTC+8 --:--:--</span><span class="ver mono">v1225-0030</span><span class="top-actions"><button type="button" class="icon-btn" id="diagBtn" aria-label="系統診斷">?</button><button type="button" class="icon-btn" id="settingsBtn" aria-label="設定與推播">⚙️</button></span></div></header>
+<header class="topbar"><div class="wrap"><img class="logo" src="icon.svg" alt="" aria-hidden="true" width="34" height="34" decoding="async" fetchpriority="high"><h1>cheng 數據獵手</h1><span class="clock mono" id="twClock" title="台灣時間 UTC+8">UTC+8 --:--:--</span><span class="ver mono">v1225-0040</span><span class="top-actions"><button type="button" class="icon-btn" id="diagBtn" aria-label="系統診斷">?</button><button type="button" class="icon-btn" id="settingsBtn" aria-label="設定與推播">⚙️</button></span></div></header>
 
 <div class="statusbar">
 <div class="wrap status-row">
@@ -5106,7 +5106,7 @@ setTimeout(function(){buildTwUniverse(false).catch(function(){});},9000);
 <script>
 /* auto-update v1224-2345：書籤/主畫面不用刪，偵測新版自動刷新 */
 (function(){
- var APP_VERSION="v1225-0030";
+ var APP_VERSION="v1225-0040";
  function tryUpdate(newV){
   try{
    var prev=JSON.parse(localStorage.getItem("dh_update_try")||"null");

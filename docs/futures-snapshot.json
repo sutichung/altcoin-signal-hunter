@@ -1,6 +1,6 @@
 {
  "version": 1,
- "generatedAt": 1798129300323,
+ "generatedAt": 1798129521541,
  "freshness": {
   "staleAfterMs": 21600000,
   "note": "台指期/選擇權為期交所日資料、美股期貨 Yahoo 可能延遲；快照逾6小時未更新標偏舊（4小時排程漏跑）"
@@ -66,135 +66,135 @@
   {
    "id": "ES",
    "name": "S&P500 期貨 ES",
-   "price": 7492,
-   "changePct": 0.68,
+   "price": 7495.75,
+   "changePct": 0.73,
    "score": 25,
    "direction": "多空分歧",
    "longSharePct": 63,
    "shortSharePct": 37,
-   "ema20": 7285.24,
-   "ema50": 7433.94,
-   "rsi": 58.07,
-   "atr": 141.3,
+   "ema20": 7285.6,
+   "ema50": 7434.09,
+   "rsi": 58.2,
+   "atr": 141.34,
    "verdict": "不做",
    "side": "無方向",
    "reasons": [
     "價在 EMA20 上",
     "EMA20<EMA50 趨勢偏空",
-    "RSI 58.07 多方動能",
-    "5日動能 +4.11%"
+    "RSI 58.2 多方動能",
+    "5日動能 +4.16%"
    ],
    "longPlan": {
-    "trigger": "回踩 EMA20 7285.24 守住，或收盤站上 7562.65",
+    "trigger": "回踩 EMA20 7285.6 守住，或收盤站上 7566.42",
     "entryZone": [
-     7242.85,
-     7327.63
+     7243.19,
+     7328
     ],
-    "stop": 7115.67,
-    "target": 7624.37,
-    "invalid": "收盤跌破 7115.67 做多失效"
+    "stop": 7115.99,
+    "target": 7624.81,
+    "invalid": "收盤跌破 7115.99 做多失效"
    },
    "shortPlan": {
-    "trigger": "反彈 EMA20 7285.24 受阻，或收盤跌破 7421.35",
+    "trigger": "反彈 EMA20 7285.6 受阻，或收盤跌破 7425.08",
     "entryZone": [
-     7242.85,
-     7327.63
+     7243.19,
+     7328
     ],
-    "stop": 7454.8,
-    "target": 6946.11,
-    "invalid": "收盤站上 7454.8 做空失效"
+    "stop": 7455.2,
+    "target": 6946.38,
+    "invalid": "收盤站上 7455.2 做空失效"
    },
    "extra": {
-    "marketTime": 1798128698
+    "marketTime": 1798128920
    }
   },
   {
    "id": "NQ",
    "name": "Nasdaq100 期貨 NQ",
-   "price": 28364.5,
-   "changePct": 0.79,
+   "price": 28383.75,
+   "changePct": 0.86,
    "score": 25,
    "direction": "多空分歧",
    "longSharePct": 63,
    "shortSharePct": 37,
-   "ema20": 27286.63,
-   "ema50": 28095,
-   "rsi": 61.96,
-   "atr": 734.02,
+   "ema20": 27288.46,
+   "ema50": 28095.76,
+   "rsi": 62.08,
+   "atr": 734.61,
    "verdict": "不做",
    "side": "無方向",
    "reasons": [
     "價在 EMA20 上",
     "EMA20<EMA50 趨勢偏空",
-    "RSI 61.96 多方動能",
-    "5日動能 +3.57%"
+    "RSI 62.08 多方動能",
+    "5日動能 +3.64%"
    ],
    "longPlan": {
-    "trigger": "回踩 EMA20 27286.63 守住，或收盤站上 28731.51",
+    "trigger": "回踩 EMA20 27288.46 守住，或收盤站上 28751.06",
     "entryZone": [
-     27066.42,
-     27506.84
+     27068.08,
+     27508.85
     ],
-    "stop": 26405.8,
-    "target": 29048.28,
-    "invalid": "收盤跌破 26405.8 做多失效"
+    "stop": 26406.93,
+    "target": 29051.53,
+    "invalid": "收盤跌破 26406.93 做多失效"
    },
    "shortPlan": {
-    "trigger": "反彈 EMA20 27286.63 受阻，或收盤跌破 27997.49",
+    "trigger": "反彈 EMA20 27288.46 受阻，或收盤跌破 28016.44",
     "entryZone": [
-     27066.42,
-     27506.84
+     27068.08,
+     27508.85
     ],
-    "stop": 28167.46,
-    "target": 25524.97,
-    "invalid": "收盤站上 28167.46 做空失效"
+    "stop": 28170,
+    "target": 25525.39,
+    "invalid": "收盤站上 28170 做空失效"
    },
    "extra": {
-    "marketTime": 1798128698
+    "marketTime": 1798128917
    }
   },
   {
    "id": "YM",
    "name": "道瓊期貨 YM",
-   "price": 50849,
-   "changePct": 0.72,
+   "price": 50862,
+   "changePct": 0.75,
    "score": 10,
    "direction": "多空分歧",
    "longSharePct": 55,
    "shortSharePct": 45,
-   "ema20": 50024.09,
-   "ema50": 50786.58,
-   "rsi": 50.29,
-   "atr": 813.79,
+   "ema20": 50025.33,
+   "ema50": 50787.09,
+   "rsi": 50.39,
+   "atr": 813.71,
    "verdict": "不做",
    "side": "無方向",
    "reasons": [
     "價在 EMA20 上",
     "EMA20<EMA50 趨勢偏空",
-    "5日動能 +3.84%"
+    "5日動能 +3.86%"
    ],
    "longPlan": {
-    "trigger": "回踩 EMA20 50024.09 守住，或收盤站上 51255.89",
+    "trigger": "回踩 EMA20 50025.33 守住，或收盤站上 51268.86",
     "entryZone": [
-     49779.95,
-     50268.23
+     49781.21,
+     50269.44
     ],
-    "stop": 49047.55,
-    "target": 51977.18,
-    "invalid": "收盤跌破 49047.55 做多失效"
+    "stop": 49048.87,
+    "target": 51978.24,
+    "invalid": "收盤跌破 49048.87 做多失效"
    },
    "shortPlan": {
-    "trigger": "反彈 EMA20 50024.09 受阻，或收盤跌破 50442.11",
+    "trigger": "反彈 EMA20 50025.33 受阻，或收盤跌破 50455.14",
     "entryZone": [
-     49779.95,
-     50268.23
+     49781.21,
+     50269.44
     ],
-    "stop": 51000.63,
-    "target": 48071,
-    "invalid": "收盤站上 51000.63 做空失效"
+    "stop": 51001.78,
+    "target": 48072.41,
+    "invalid": "收盤站上 51001.78 做空失效"
    },
    "extra": {
-    "marketTime": 1798128695
+    "marketTime": 1798128913
    }
   }
  ],
@@ -225,7 +225,7 @@
   "putCallOiRatioPct": 45.46
  },
  "usOptionsBias": {
-  "vix": 15.02,
+  "vix": 15.01,
   "bias": "VIX 中性：Call/Put 方向跟 ES/NQ 多空結論，不單獨下單",
   "gap": "美股選擇權鏈 OI/MaxPain 無免費源，未提供、不造假"
  },
