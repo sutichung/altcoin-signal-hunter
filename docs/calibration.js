@@ -108,10 +108,23 @@
       ? new Date(snap.generated_at_ms).toLocaleString("zh-TW", { timeZone: "Asia/Taipei", hour12: false })
       : "—";
     body.innerHTML =
-      '<p class="pool-info">來源：封存紙上帳本前向結算（非回測、非真單），評分版本 ' +
+      '<p class="pool-info">來源：紙上封存＋影子前向追蹤＋凍結回測多來源（非真單），評分版本 ' +
       esc(snap.score_version || "—") + "，快照 " + esc(when) + "（UTC+8）。" +
       "勝＝淨 R&gt;0（含成本）；任一層滿 30 筆才顯示校準勝率（Laplace 平滑＋95% 區間＋平均淨 R），" +
       "未滿只顯示 n/30。分數區間為後台封存分數定義（±35/±55門檻），網站即時分數（±55/65/70）不塞入此區間。校準只供參考，不加分、不放寬門檻、不保證獲利。</p>" +
+      (snap.sources ? '<div class="pool-info"><b>多來源校準</b>' +
+        Object.keys(snap.sources).map(function (k) {
+          var g = snap.sources[k];
+          return "<div>" + esc(g.label || k) + "：" + esc(fmtGroup(g)) +
+            (g.open != null ? "（追蹤中 " + g.open + " 筆）" : "") + "</div>";
+        }).join("") +
+        (snap.combined ? "<div><b>綜合估計</b>：" +
+          (snap.combined.win_rate_estimate != null
+            ? "勝率約 " + pct(snap.combined.win_rate_estimate) +
+              "，平均淨 " + Number(snap.combined.avg_net_r_estimate).toFixed(3) +
+              "R（加權 n=" + snap.combined.weighted_n + "）"
+            : "樣本不足") + "；" + esc(snap.combined.note || "") + "</div>" : "") +
+        "</div>" : "") +
       '<div class="pool-info"><b>分數區間</b>' + rows + "</div>" +
       '<div class="pool-info" style="margin-top:8px"><b>每幣</b>' + symRows + "</div>";
   }

@@ -339,7 +339,7 @@ details.analysis-fold>summary:active{opacity:.7}
 .signal-fork-grid .fork-desc{display:block;margin-top:4px;color:var(--muted);font-size:13px;line-height:1.45}
 .signal-fork-grid .fork-count{display:inline-block;margin-top:8px;font-size:12px;font-weight:800;color:var(--accent)}
 @media(min-width:901px){.signal-fork{bottom:24px}}
-/* traders zone v1224-2250 */
+/* traders zone v1224-2302 */
 .tr-ex{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:5px 0;border-bottom:1px dashed var(--line);font-size:13px}
 .tr-exname{font-weight:800;min-width:62px}
 .tr-bar{flex:1;min-width:70px;height:8px;border-radius:99px;background:var(--short);opacity:.85;overflow:hidden;display:inline-block}
@@ -354,9 +354,18 @@ html[data-theme="dark"]{--long:#0ECB81;--short:#F6465D;--warn:#F59E0B;--warn-ink
 .theme-btn{margin-left:auto;flex:none;width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:var(--panel);color:var(--ink);font-size:17px;display:grid;place-items:center;cursor:pointer}
 .settings-panel{display:none!important}
 </style>
+<script>
+/* 跟隨 iPhone 系統深/淺色：iOS 主畫面 PWA 的 prefers-color-scheme
+   有時不即時更新，用 matchMedia 監聽強制套用 data-theme（仍是跟隨系統，
+   不是手動模式）；切回前景時再核對一次。 */
+(function(){var mq=matchMedia("(prefers-color-scheme: dark)");
+function apply(){document.documentElement.dataset.theme=mq.matches?"dark":"light"}
+apply(); if(mq.addEventListener)mq.addEventListener("change",apply);
+document.addEventListener("visibilitychange",function(){if(!document.hidden)apply()});})();
+</script>
 </head>
 <body>
-<header class="topbar"><div class="wrap"><img class="logo" src="icon.svg" alt="" aria-hidden="true"><h1>cheng 數據獵手</h1><span class="clock mono" id="twClock" title="台灣時間 UTC+8">UTC+8 --:--:--</span><span class="ver mono">v1224-2250</span></div></header>
+<header class="topbar"><div class="wrap"><img class="logo" src="icon.svg" alt="" aria-hidden="true"><h1>cheng 數據獵手</h1><span class="clock mono" id="twClock" title="台灣時間 UTC+8">UTC+8 --:--:--</span><span class="ver mono">v1224-2302</span></div></header>
 
 <div class="statusbar">
 <div class="wrap status-row">
@@ -4716,9 +4725,9 @@ setTimeout(function(){buildTwUniverse(false).catch(function(){});},9000);
 })();
 </script>
 <script>
-/* auto-update v1224-2250：書籤/主畫面不用刪，偵測新版自動刷新 */
+/* auto-update v1224-2302：書籤/主畫面不用刪，偵測新版自動刷新 */
 (function(){
- var APP_VERSION="v1224-2250";
+ var APP_VERSION="v1224-2302";
  function tryUpdate(newV){
   try{
    var prev=JSON.parse(localStorage.getItem("dh_update_try")||"null");
