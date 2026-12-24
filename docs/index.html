@@ -609,7 +609,7 @@ document.addEventListener("visibilitychange",function(){if(!document.hidden)appl
 
 </head>
 <body>
-<header class="topbar"><div class="wrap"><img class="logo" src="icon.svg" alt="" aria-hidden="true" width="34" height="34" decoding="async" fetchpriority="high"><h1>cheng 數據獵手</h1><span class="clock mono" id="twClock" title="台灣時間 UTC+8">UTC+8 --:--:--</span><span class="ver mono">v1224-2345</span><span class="top-actions"><button type="button" class="icon-btn" id="diagBtn" aria-label="系統診斷">?</button><button type="button" class="icon-btn" id="settingsBtn" aria-label="設定與推播">⚙️</button></span></div></header>
+<header class="topbar"><div class="wrap"><img class="logo" src="icon.svg" alt="" aria-hidden="true" width="34" height="34" decoding="async" fetchpriority="high"><h1>cheng 數據獵手</h1><span class="clock mono" id="twClock" title="台灣時間 UTC+8">UTC+8 --:--:--</span><span class="ver mono">v1225-0010</span><span class="top-actions"><button type="button" class="icon-btn" id="diagBtn" aria-label="系統診斷">?</button><button type="button" class="icon-btn" id="settingsBtn" aria-label="設定與推播">⚙️</button></span></div></header>
 
 <div class="statusbar">
 <div class="wrap status-row">
@@ -3598,7 +3598,7 @@ function pearsonCorr(a,b){
   var n=Math.min(a.length,b.length);
   if(n<MIN_CORR_SAMPLES)return null;
   var x=a.slice(-n),y=b.slice(-n),mx=0,my=0,i;
-  for(i=0;i<n;i++){mx+=x[i];my+=y[i];}
+  for(i=0;i<n;i++){if(!Number.isFinite(x[i])||!Number.isFinite(y[i]))return null;mx+=x[i];my+=y[i];}
   mx/=n;my/=n;
   var sxx=0,syy=0,sxy=0;
   for(i=0;i<n;i++){var dx=x[i]-mx,dy=y[i]-my;sxx+=dx*dx;syy+=dy*dy;sxy+=dx*dy;}
@@ -3647,7 +3647,7 @@ function applyPortfolioGates(market){
   /* 市場廣度：EMA12>EMA50 占比（無數據的幣排除，不算下跌） */
   var up=0,total=0;
   board.items.forEach(function(i){
-    if(i.ema12==null||i.ema50==null)return;
+    if(!Number.isFinite(i.ema12)||!Number.isFinite(i.ema50))return;
     total++;if(i.ema12>i.ema50)up++;
   });
   var frac=total?up/total:null;
@@ -3680,12 +3680,18 @@ function applyPortfolioGates(market){
         "等 K 線歷史足夠驗證相關性，或同向集群先解除");
       downCorr++;return;
     }
-    var hits=[];
+    var hits=[],unverifiable=[];
     peers.forEach(function(k){
-      if(!k.logRets||k.logRets.length<MIN_CORR_SAMPLES)return;
       var c=pearsonCorr(mine,k.logRets);
-      if(c!=null&&c>=CORR_THRESHOLD)hits.push(k.sym+" "+c.toFixed(2));
+      if(c==null){unverifiable.push(k.sym);return;}
+      if(c>=CORR_THRESHOLD)hits.push(k.sym+" "+c.toFixed(2));
     });
+    if(unverifiable.length){
+      downgradePortfolio(i,"correlation_unverifiable",
+        "組合閘門（相關性）降級觀察：已保留同向訊號（"+unverifiable.join("、")+"）報酬歷史不足或不可用，無法驗證與 "+i.sym+" 的相關性，fail-closed 不給價位。",
+        "等 K 線歷史足夠驗證相關性，或同向集群先解除");
+      downCorr++;return;
+    }
     if(hits.length>MAX_CORR_PEERS){
       downgradePortfolio(i,"correlated_cluster",
         "組合閘門（相關性集群）降級觀察："+i.sym+" "+dirName(i.dir)+"與已保留同向訊號相關性 ≥"+CORR_THRESHOLD.toFixed(2)+"（"+hits.join("、")+"），同方向一起動的幣是一注下多次、不是分散，集群最多保留一對，本檔降觀察不給價位。",
@@ -5062,7 +5068,7 @@ setTimeout(function(){buildTwUniverse(false).catch(function(){});},9000);
 <script>
 /* auto-update v1224-2345：書籤/主畫面不用刪，偵測新版自動刷新 */
 (function(){
- var APP_VERSION="v1224-2345";
+ var APP_VERSION="v1225-0010";
  function tryUpdate(newV){
   try{
    var prev=JSON.parse(localStorage.getItem("dh_update_try")||"null");
