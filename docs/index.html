@@ -339,7 +339,7 @@ details.analysis-fold>summary:active{opacity:.7}
 .signal-fork-grid .fork-desc{display:block;margin-top:4px;color:var(--muted);font-size:13px;line-height:1.45}
 .signal-fork-grid .fork-count{display:inline-block;margin-top:8px;font-size:12px;font-weight:800;color:var(--accent)}
 @media(min-width:901px){.signal-fork{bottom:24px}}
-/* traders zone v1224-2302 */
+/* traders zone v1224-2308 */
 .tr-ex{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:5px 0;border-bottom:1px dashed var(--line);font-size:13px}
 .tr-exname{font-weight:800;min-width:62px}
 .tr-bar{flex:1;min-width:70px;height:8px;border-radius:99px;background:var(--short);opacity:.85;overflow:hidden;display:inline-block}
@@ -353,6 +353,58 @@ html[data-theme="dark"]{--bg:#000;--panel:rgba(28,28,30,.72);--panel2:rgba(44,44
 html[data-theme="dark"]{--long:#0ECB81;--short:#F6465D;--warn:#F59E0B;--warn-ink:#FBBF24;--warn-bg:#2E2307;--long-bg:#0B2A20;--short-bg:#33141B}
 .theme-btn{margin-left:auto;flex:none;width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:var(--panel);color:var(--ink);font-size:17px;display:grid;place-items:center;cursor:pointer}
 .settings-panel{display:none!important}
+
+/* v1224-2308 UI 重構：5分頁/Modal/KPI層級/Skeleton，邏輯不變 */
+.bottomnav{grid-template-columns:repeat(5,1fr)!important}
+.top-actions{margin-left:auto;display:flex;gap:8px;align-items:center}
+.icon-btn{width:36px;height:36px;border-radius:12px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);font-size:16px;display:grid;place-items:center;cursor:pointer}
+.tf-bar{display:flex;justify-content:flex-end;margin:10px 0}
+.tf-bar .seg{display:inline-flex}
+.subtabs{display:flex;gap:8px;margin:10px 0;overflow-x:auto}
+.subtabs[hidden]{display:none}
+.subtabs button{border:1px solid var(--line);background:var(--panel);color:var(--muted);font-size:13px;font-weight:700;padding:8px 18px;border-radius:99px;cursor:pointer;white-space:nowrap}
+.subtabs button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.modal-backdrop{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.55);display:none;align-items:flex-end;justify-content:center}
+.modal-backdrop.open{display:flex}
+.modal-sheet{width:100%;max-width:560px;max-height:84vh;overflow-y:auto;background:var(--panel);border:1px solid var(--line);border-radius:24px 24px 0 0;padding:18px}
+.modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.modal-head h3{margin:0;font-size:17px}
+.modal-sheet .settings-panel{display:block!important}
+.modal-sheet .scan-progress{display:block!important}
+.overview .stat .n{font-size:17px;color:var(--muted)}
+.overview .stat.primary .n{font-size:32px;color:#f59e0b}
+.overview .stat.long .n{font-size:24px;color:var(--long)}
+.overview .stat.short .n{font-size:24px;color:var(--short)}
+.overview .stat.trend .n,.overview .stat.watch .n{color:var(--muted)}
+.skeleton{height:72px;border-radius:20px;margin:8px 0;background:linear-gradient(90deg,var(--panel2) 25%,var(--line) 50%,var(--panel2) 75%);background-size:200% 100%;animation:dh-shimmer 1.4s infinite}
+@keyframes dh-shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
+.signal-fork-grid button{min-height:128px;padding:22px 16px}
+.signal-fork-grid .fork-name{font-size:26px}
+.market-switch{display:inline-flex;gap:6px;margin-left:auto}
+.market-switch button{border:1px solid var(--line);background:var(--panel);color:var(--muted);border-radius:99px;padding:6px 14px;font-weight:700;cursor:pointer}
+.market-switch button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+
+.conclusion-strip{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:12px 16px;margin:0 0 12px;font-size:14px;font-weight:700}
+.conclusion-strip .act{color:var(--muted);font-weight:600}
+.mono,.n,.count{font-variant-numeric:tabular-nums}
+.bottomnav button{position:relative;min-height:52px}
+.nav-badge{position:absolute;top:2px;right:calc(50% - 22px);min-width:18px;height:18px;border-radius:99px;background:#f43f5e;color:#fff;font-size:11px;font-weight:800;display:grid;place-items:center;padding:0 5px}
+.nav-badge[hidden]{display:none}
+.card,.panel,.reco-list,.featured,.trend-panel,.overview,.empty,.reco-empty{border-radius:16px}
+.grid{gap:12px}
+button{min-height:44px}
+.bottomnav button,.subtabs button,.market-switch button{min-height:44px}
+.card.qualified-long{border-left:4px solid var(--long)}
+.card.qualified-short{border-left:4px solid var(--short)}
+.price-flash-up{color:var(--long)!important;transition:color .3s}
+.price-flash-down{color:var(--short)!important;transition:color .3s}
+html[data-theme="light"] .overview .stat.primary .n{color:#b45309}
+html[data-theme="light"] .reco-badge{color:#b45309}
+@media (prefers-reduced-motion: reduce){.skeleton{animation:none}.price-flash-up,.price-flash-down{transition:none}*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+.levels{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.level .v{font-variant-numeric:tabular-nums}
+.levels-meta{text-align:right;font-size:11px;color:var(--muted);margin-top:4px}
 </style>
 <script>
 /* 跟隨 iPhone 系統深/淺色：iOS 主畫面 PWA 的 prefers-color-scheme
@@ -365,12 +417,12 @@ document.addEventListener("visibilitychange",function(){if(!document.hidden)appl
 </script>
 </head>
 <body>
-<header class="topbar"><div class="wrap"><img class="logo" src="icon.svg" alt="" aria-hidden="true"><h1>cheng 數據獵手</h1><span class="clock mono" id="twClock" title="台灣時間 UTC+8">UTC+8 --:--:--</span><span class="ver mono">v1224-2302</span></div></header>
+<header class="topbar"><div class="wrap"><img class="logo" src="icon.svg" alt="" aria-hidden="true"><h1>cheng 數據獵手</h1><span class="clock mono" id="twClock" title="台灣時間 UTC+8">UTC+8 --:--:--</span><span class="ver mono">v1224-2308</span><span class="top-actions"><button type="button" class="icon-btn" id="diagBtn" aria-label="系統診斷">?</button><button type="button" class="icon-btn" id="settingsBtn" aria-label="設定與推播">⚙️</button></span></div></header>
 
 <div class="statusbar">
 <div class="wrap status-row">
 <span class="dot" id="dot" aria-hidden="true"></span>
-<div class="live-line" id="liveLine">後台快照顯示中 · 背景自動更新</div>
+<div class="live-line" id="liveLine">更新中…</div>
 <button type="button" class="btn" id="dndBtn" aria-pressed="false" title="勿擾：只記錄訊號，不跳通知、不出聲">🔔 提醒</button>
 </div>
 <div class="wrap progress-wrap">
@@ -379,10 +431,17 @@ document.addEventListener("visibilitychange",function(){if(!document.hidden)appl
 </div>
 
 <main class="wrap">
+<div class="tf-bar"><div class="seg" role="group" aria-label="K線週期">
+<button type="button" data-tf="1H" aria-pressed="false">1H</button>
+<button type="button" data-tf="4H" aria-pressed="true">4H</button>
+<button type="button" data-tf="1D" aria-pressed="false">1D</button>
+</div>
+</div>
 <div id="cryptoView">
+<div class="conclusion-strip" id="conclusionStrip"><div class="skeleton" style="height:22px;margin:0"></div></div>
 <div class="overview" aria-label="掃描總覽">
 <div class="stat"><div class="n mono" id="stScanned">–</div><div class="l">實際掃描</div></div>
-<div class="stat"><div class="n mono" id="stQualified">–</div><div class="l">合格推薦</div></div>
+<div class="stat primary"><div class="n mono" id="stQualified">–</div><div class="l">合格推薦</div></div>
 <div class="stat long"><div class="n mono" id="stLong">–</div><div class="l">做多／買點</div></div>
 <div class="stat short"><div class="n mono" id="stShort">–</div><div class="l">做空（合約）</div></div>
 <div class="stat trend"><div class="n mono" id="stTrend">–</div><div class="l">趨勢啟動</div></div>
@@ -401,6 +460,13 @@ document.addEventListener("visibilitychange",function(){if(!document.hidden)appl
 </details>
 </section>
 
+<section class="reco" id="reco" aria-label="推薦訊號面板">
+<div class="reco-head">
+<h2>推薦訊號</h2>
+<span class="reco-badge">S++ 最高</span><span class="candle-cd mono" id="candleCd" title="當前 K 棒收線倒數（台灣時間 UTC+8）"></span>
+</div>
+<div id="recoPanel"><div class="skeleton"></div><div class="skeleton"></div></div>
+</section>
 <details class="panel liq-panel" id="liqDetails">
 <summary>爆倉地圖 · 資金費率結論 <span class="liq-sum" id="liqSummary">分析中…</span></summary>
 <div class="liq-tools"><label for="liqSym">幣種</label><select id="liqSym" aria-label="爆倉地圖幣種"><option value="BTC">BTC</option><option value="ETH">ETH</option><option value="SOL">SOL</option></select></div>
@@ -417,21 +483,9 @@ document.addEventListener("visibilitychange",function(){if(!document.hidden)appl
 <div id="calibBody"><p class="pool-info">讀取封存紙上帳本結算校準中；樣本未滿 30 筆不給勝率%…</p></div>
 </details>
 
-<section class="reco" id="reco" aria-label="推薦訊號面板">
-<div class="reco-head">
-<h2>推薦訊號</h2>
-<span class="reco-badge">S++ 最高</span><span class="candle-cd mono" id="candleCd" title="當前 K 棒收線倒數（台灣時間 UTC+8）"></span>
-</div>
-<div id="recoPanel"><div class="reco-empty">後台快照載入中，推薦顯示在這裡。</div></div>
-</section>
 
 <details class="toolbar settings-panel" aria-label="掃描設定與狀態"><summary>設定 · 週期／手續費／推播</summary>
 <div class="controls">
-<div class="seg" role="group" aria-label="K線週期">
-<button type="button" data-tf="1H" aria-pressed="false">1H</button>
-<button type="button" data-tf="4H" aria-pressed="true">4H</button>
-<button type="button" data-tf="1D" aria-pressed="false">1D</button>
-</div>
 <label class="fee">單邊手續費 %
 <input id="feeInput" class="mono" type="number" inputmode="decimal" min="0" max="2" step="0.01" value="0.10" aria-label="單邊手續費百分比">
 </label>
@@ -459,7 +513,7 @@ document.addEventListener("visibilitychange",function(){if(!document.hidden)appl
 
 <div id="signalView" hidden>
 <section class="reco" aria-label="訊號專區">
-<div class="reco-head"><h2 id="signalTitle">訊號專區</h2><span class="reco-badge" id="signalCount">–</span></div>
+<div class="reco-head"><h2 id="signalTitle">訊號專區</h2><span class="market-switch" role="group" aria-label="現貨合約切換"><button type="button" data-market-switch="spot" aria-pressed="false">現貨</button><button type="button" data-market-switch="perp" aria-pressed="false">合約</button></span><span class="reco-badge" id="signalCount">–</span></div>
 </section>
 <div class="searchrow"><input id="searchInput" type="search" placeholder="搜尋幣種，如 PEPE、SOL" aria-label="搜尋幣種"></div>
 <div class="filters" role="group" aria-label="訊號篩選">
@@ -471,17 +525,18 @@ document.addEventListener("visibilitychange",function(){if(!document.hidden)appl
 <button type="button" data-filter="watch" aria-pressed="false">觀察</button>
 </div>
 
-<div id="cards" class="grid"><div class="loading">載入後台快照…</div></div>
+<div id="cards" class="grid"><div class="skeleton"></div><div class="skeleton"></div></div>
 <div class="pager" id="pager"><button type="button" class="btn" id="pagePrev">‹ 上一頁</button><span class="mono" id="pageInfo">–</span><button type="button" class="btn" id="pageNext">下一頁 ›</button></div>
 </div>
 
+<div class="subtabs" id="stocksSubtabs" hidden role="group" aria-label="股市子分頁"><button type="button" data-subtab="tw" aria-pressed="true">台股</button><button type="button" data-subtab="us" aria-pressed="false">美股</button><button type="button" data-subtab="cfd" aria-pressed="false">CFD</button></div>
 <div id="twView" hidden>
 <section class="reco" aria-label="台股分析專區">
 <div class="reco-head">
 <h2>台股</h2>
 <span class="reco-badge">只給買點</span>
 </div>
-<div id="twMeta"><div class="reco-empty">台股資料載入中…</div></div>
+<div id="twMeta"><div class="skeleton"></div></div>
 <div id="twFeatured"></div>
 </section>
 <div class="searchrow"><input id="twSearchInput" type="search" placeholder="搜尋台股代號或名稱，如 2330、台積電" aria-label="搜尋台股"></div>
@@ -491,7 +546,7 @@ document.addEventListener("visibilitychange",function(){if(!document.hidden)appl
 <button type="button" data-twfilter="trend" aria-pressed="false">趨勢啟動</button>
 <button type="button" data-twfilter="watch" aria-pressed="false">觀察</button>
 </div>
-<div id="twCards" class="grid"><div class="loading">台股資料載入中…</div></div>
+<div id="twCards" class="grid"><div class="skeleton"></div><div class="skeleton"></div></div>
 <div class="pager" id="twPager"><button type="button" class="btn" id="twPagePrev">‹ 上一頁</button><span class="mono" id="twPageInfo">–</span><button type="button" class="btn" id="twPageNext">下一頁 ›</button></div>
 </div>
 
@@ -500,7 +555,7 @@ document.addEventListener("visibilitychange",function(){if(!document.hidden)appl
 <div id="usView" hidden>
 <section class="reco" aria-label="美股分析專區">
 <div class="reco-head"><h2>美股</h2><span class="reco-badge">只給買點 · 報價可能延遲15分鐘</span></div>
-<div id="usMeta"><div class="reco-empty">美股資料載入中…</div></div>
+<div id="usMeta"><div class="skeleton"></div></div>
 </section>
 <div class="searchrow"><input id="usSearchInput" type="search" placeholder="搜尋美股代號或名稱，如 NVDA、Apple" aria-label="搜尋美股"></div>
 <div class="filters" role="group" aria-label="美股篩選">
@@ -509,14 +564,14 @@ document.addEventListener("visibilitychange",function(){if(!document.hidden)appl
 <button type="button" data-usfilter="short" aria-pressed="false">避開</button>
 <button type="button" data-usfilter="watch" aria-pressed="false">觀察</button>
 </div>
-<div id="usCards" class="grid"><div class="loading">美股資料載入中…</div></div>
+<div id="usCards" class="grid"><div class="skeleton"></div><div class="skeleton"></div></div>
 <div class="pager"><button type="button" class="btn" id="usPagePrev">‹ 上一頁</button><span class="mono" id="usPageInfo">–</span><button type="button" class="btn" id="usPageNext">下一頁 ›</button></div>
 </div>
 
 <div id="cfdView" hidden>
 <section class="reco" aria-label="CFD分析預測專區">
 <div class="reco-head"><h2>CFD 分析預測</h2><span class="reco-badge">指數·商品·外匯 多空</span></div>
-<div id="cfdMeta"><div class="reco-empty">CFD 資料載入中…</div></div>
+<div id="cfdMeta"><div class="skeleton"></div></div>
 </section>
 <div class="searchrow"><input id="cfdSearchInput" type="search" placeholder="搜尋 CFD，如 黃金、EURUSD、SPX" aria-label="搜尋CFD"></div>
 <div class="filters" role="group" aria-label="CFD篩選">
@@ -525,7 +580,7 @@ document.addEventListener("visibilitychange",function(){if(!document.hidden)appl
 <button type="button" data-cfdfilter="short" aria-pressed="false">做空</button>
 <button type="button" data-cfdfilter="watch" aria-pressed="false">觀察</button>
 </div>
-<div id="cfdCards" class="grid"><div class="loading">CFD 資料載入中…</div></div>
+<div id="cfdCards" class="grid"><div class="skeleton"></div><div class="skeleton"></div></div>
 <div class="pager"><button type="button" class="btn" id="cfdPagePrev">‹ 上一頁</button><span class="mono" id="cfdPageInfo">–</span><button type="button" class="btn" id="cfdPageNext">下一頁 ›</button></div>
 </div>
 
@@ -541,10 +596,11 @@ document.addEventListener("visibilitychange",function(){if(!document.hidden)appl
 <button type="button" data-quantfilter="short" aria-pressed="false">做空預測</button>
 <button type="button" data-quantfilter="watch" aria-pressed="false">觀察</button>
 </div>
-<div id="quantCards" class="grid"><div class="loading">量化模型計算中…</div></div>
+<div id="quantCards" class="grid"><div class="skeleton"></div><div class="skeleton"></div></div>
 <div class="pager"><button type="button" class="btn" id="quantPagePrev">‹ 上一頁</button><span class="mono" id="quantPageInfo">–</span><button type="button" class="btn" id="quantPageNext">下一頁 ›</button></div>
 </div>
 
+<div class="subtabs" id="smartSubtabs" hidden role="group" aria-label="聰明錢子分頁"><button type="button" data-subtab="traders" aria-pressed="true">頂尖交易員</button><button type="button" data-subtab="whales" aria-pressed="false">大戶錢包</button></div>
 <div id="tradersView" hidden>
 <section class="reco" aria-label="實時頂尖交易員專區">
 <div class="reco-head"><h2>實時頂尖交易員</h2><span class="reco-badge">每家交易所 · 90秒刷新</span></div>
@@ -557,14 +613,14 @@ document.addEventListener("visibilitychange",function(){if(!document.hidden)appl
 <button type="button" data-trfilter="short" aria-pressed="false">頂尖偏空</button>
 <button type="button" data-trfilter="diverge" aria-pressed="false">與散戶背離</button>
 </div>
-<div id="tradersCards" class="grid"><div class="loading">抓取各交易所頂尖交易員數據中…</div></div>
+<div id="tradersCards" class="grid"><div class="skeleton"></div><div class="skeleton"></div></div>
 <div id="tradersLead"></div>
 </div>
 
 <div id="whaleView" hidden>
 <section class="reco" aria-label="大戶錢包觀測專區">
 <div class="reco-head"><h2>大戶錢包觀測專區</h2><span class="reco-badge">公開標籤地址 · 每4小時更新</span></div>
-<div id="whaleZone"><div class="reco-empty">大戶錢包快照載入中…</div></div>
+<div id="whaleZone"><div class="skeleton"></div></div>
 </section>
 </div>
 
@@ -574,38 +630,11 @@ document.addEventListener("visibilitychange",function(){if(!document.hidden)appl
 
 <footer><div class="wrap"><p>非投資建議，不保證獲利。</p></div></footer>
 <nav class="bottomnav" aria-label="App 導覽">
-<button type="button" data-tab="reco" aria-current="page">
-<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1" fill="currentColor"/></svg>
-推薦<span class="count mono" id="navRecoCount">–</span>
-</button>
-<button type="button" data-tab="signals" aria-current="false">
-<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 12 8 12 11 5 14 19 17 12 21 12"/></svg>
-訊號<span class="count mono" id="navSignalCount">–</span>
-</button>
-<button type="button" data-tab="tw" aria-current="false">
-<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 17 8 11 12 14 21 5"/><polyline points="15 5 21 5 21 11"/></svg>
-台股<span class="count mono" id="navTwCount">–</span>
-</button>
-<button type="button" data-tab="us" aria-current="false">
-<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="14" rx="2"/><polyline points="7 14 10 10 13 12 17 7"/></svg>
-美股<span class="count mono" id="navUsCount">–</span>
-</button>
-<button type="button" data-tab="cfd" aria-current="false">
-<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polyline points="3 12 21 12"/><path d="M12 3a15 15 0 0 1 0 18a15 15 0 0 1 0-18"/></svg>
-CFD<span class="count mono" id="navCfdCount">–</span>
-</button>
-<button type="button" data-tab="quant" aria-current="false">
-<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 20 4 10"/><polyline points="10 20 10 4"/><polyline points="16 20 16 13"/><polyline points="22 20 22 7"/></svg>
-量化<span class="count mono" id="navQuantCount">–</span>
-</button>
-<button type="button" data-tab="traders" aria-current="false">
-<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/></svg>
-頂尖<span class="count mono" id="navTradersCount">–</span>
-</button>
-<button type="button" data-tab="whales" aria-current="false">
-<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 15c2-4 6-7 11-7 3 0 5 1 7 3-1 0-2 1-2 2 0 4-4 7-9 7-3 0-6-2-7-5z"/><circle cx="15" cy="11" r="1" fill="currentColor"/></svg>
-大戶<span class="count mono" id="navWhaleCount">–</span>
-</button>
+<button type="button" data-tab="reco" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1" fill="currentColor"/></svg>總覽<span class="nav-badge" id="navBadge" hidden>0</span></button>
+<button type="button" data-tab="signals" aria-current="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 12 8 12 11 5 14 19 17 12 21 12"/></svg>加密<span class="count mono" id="navSignalCount">–</span></button>
+<button type="button" data-tab="stocks" aria-current="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 17 8 11 12 14 21 5"/><polyline points="15 5 21 5 21 11"/></svg>股市</button>
+<button type="button" data-tab="quant" aria-current="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><polyline points="4 20 4 10"/><polyline points="10 20 10 4"/><polyline points="16 20 16 13"/><polyline points="22 20 22 7"/></svg>量化</button>
+<button type="button" data-tab="smart" aria-current="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/></svg>聰明錢</button>
 </nav>
 
 <div class="signal-fork-backdrop" id="signalForkBackdrop" hidden></div>
@@ -618,6 +647,15 @@ CFD<span class="count mono" id="navCfdCount">–</span>
 </div>
 </section>
 
+
+<div class="modal-backdrop" id="settingsModal" role="dialog" aria-modal="true" aria-label="設定與推播">
+<div class="modal-sheet"><div class="modal-head"><h3>設定與推播</h3>
+<button type="button" class="icon-btn" data-close-modal aria-label="關閉">✕</button></div>
+<div id="settingsSlot"></div></div></div>
+<div class="modal-backdrop" id="diagModal" role="dialog" aria-modal="true" aria-label="系統診斷">
+<div class="modal-sheet"><div class="modal-head"><h3>系統診斷</h3>
+<button type="button" class="icon-btn" data-close-modal aria-label="關閉">✕</button></div>
+<div id="diagSlot"></div></div></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
@@ -3663,7 +3701,7 @@ async function cryptoLoop(){
       await delay(document.hidden?1500:250);
     }catch(e){
       setDot(false);
-      $("liveLine").textContent="連線中斷，自動重連中…（"+(e&&e.message?e.message:e)+"）";
+      $("liveLine").textContent="連線中斷，重連中…";
       await delay(5000);
     }
   }
@@ -3676,7 +3714,7 @@ function updateLiveLine(){
   if(state.paused){$("liveLine").textContent="已暫停掃描與價格更新，按「繼續」恢復全自動";return;}
   /* 全自動無感（2026-12-23 使用者要求不用手動、不要看到掃描過程）：
      背景靜默掃描，狀態列只顯示快照/價格時間，不顯示掃描進度 */
-  $("liveLine").textContent=state.priceAt?("自動更新中 · 價格 "+taipeiTime(state.priceAt)):"後台快照顯示中 · 背景自動更新";
+  $("liveLine").textContent=state.priceAt?("更新 "+taipeiTime(state.priceAt)):"更新中…";
 }
 
 /* ---------- 即時價格每秒：更新數字＋逐幣失效檢查（每個掃描幣都一樣） ---------- */
@@ -4022,7 +4060,7 @@ function levelsHTML(i){
     +'<div class="level tp"><div class="l">'+(spot?"止盈賣出 TP2（3.5R）":"TP2（3.5R）")+'</div><div class="v mono">'+fmt(i.tp2)+'</div></div>'
     +(i.market==="perp"?'<div class="level"><div class="l">槓桿上限</div><div class="v mono">'+(i.maxLev||"—")+'x</div></div>'
       +'<div class="level"><div class="l">預估強平價</div><div class="v mono">'+fmt(i.liqPrice)+'</div></div>':"")
-    +'</div>';
+    +'</div><div class="levels-meta mono">RR 2.75R'+(i.costR!=null?" · costR "+Number(i.costR).toFixed(3)+"R":"")+'</div>';
 }
 function metaHTML(i){
   var bits=[];
@@ -4318,7 +4356,7 @@ function renderCrypto(){
   var qOf=function(m){return all.filter(function(i){return i.status!=="watch"&&(m==="all"||i.market===m);}).length;};
   $("forkSpotCount").textContent="買點 "+qOf("spot");
   $("forkPerpCount").textContent="多空 "+qOf("perp");
-  $("navRecoCount").textContent=qOf("all");
+  var _nb=$("navBadge");if(_nb){var _q=qOf("all");_nb.textContent=_q;_nb.hidden=!_q;}
   $("navSignalCount").textContent=all.length||"–";
   var scannedAt=Math.max(state.boards.spot?state.boards.spot.scannedAt:0,state.boards.perp?state.boards.perp.scannedAt:0);
   var fromCache=(state.boards.spot&&(state.boards.spot.fromCache||state.boards.spot.partial))||(state.boards.perp&&(state.boards.perp.fromCache||state.boards.perp.partial));
@@ -4328,6 +4366,13 @@ function renderCrypto(){
     :regimeInfo.regime==="long"?'· 市場調整 <b class="up">BTC 4H 偏多</b>（EMA12&gt;EMA50，已收盤）→ 優先做多／現貨買點，逆勢做空門檻 +15＋雙確認'
     :regimeInfo.regime==="short"?'· 市場調整 <b class="down">BTC 4H 偏空</b>（EMA12&lt;EMA50，已收盤）→ 優先做空，逆勢做多／買點門檻 +15＋雙確認'
     :'· 市場調整 <b>BTC 4H regime 未知</b> → fail-closed 全部只觀察，不給價位';
+  var _cs=$("conclusionStrip");
+  if(_cs){
+    var _reg=!regimeInfo?"BTC 4H 判定中":regimeInfo.regime==="long"?"BTC 4H 偏多":regimeInfo.regime==="short"?"BTC 4H 偏空":"BTC 4H 未知";
+    var _q=qualified.length;
+    var _act=_q>0?"看合格卡片價位，進場即設止損":"等觸發，不追";
+    _cs.innerHTML=esc(_reg)+" · 合格 "+_q+' <span class="act">· '+esc(_act)+"</span>";
+  }
   var lockSyms=activeDirLocks();
   if(lockSyms.length)$("btcRegime").innerHTML+=" · 方向鎖定中 "+lockSyms.length+" 檔（"+lockSyms.slice(0,6).join("、")+(lockSyms.length>6?"…":"")+"，反向不給訊號）";
   var whaleMajors=["BTC","ETH","SOL"].map(function(sym){
@@ -4371,7 +4416,7 @@ function renderCrypto(){
 function renderReco(items,qualified){
   var panel=$("recoPanel");
   if(!state.boards.spot&&!state.boards.perp){
-    panel.innerHTML='<div class="reco-empty">後台快照載入中，推薦顯示在這裡。</div>';return;
+    panel.innerHTML='<div class="skeleton"></div><div class="skeleton"></div>';return;
   }
   var trend=items.filter(function(i){return i.trendStart;});
   var trendHTML=trend.length
@@ -4383,8 +4428,10 @@ function renderReco(items,qualified){
       }).join("")+"</div>"
     :"";
   if(!qualified.length){
-    panel.innerHTML='<div class="reco-empty"><div class="big">本輪'+(state.marketTab==="all"?"雙市場":marketLabel(state.marketTab))+'不推薦</div>'
-      +items.length+' 檔全部未通過門檻（分數／趨勢／量能／costR／證據衝突任一不過就觀察）。不是沒方向，是證據不夠——系統不硬湊訊號，下一輪自動重掃。被哪道閘門擋下看上方閘門漏斗逐因計數。</div>'+trendHTML;
+    var _f=gateFunnel(items);
+    panel.innerHTML='<div class="reco-empty"><div class="big">目前 0 合格</div>'
+      +(_f.length?"主要擋在："+esc(_f.slice(0,3).map(function(x){return x[0]+" "+x[1];}).join(" · "))+"。":"")
+      +'證據不夠不硬湊，背景自動重掃，有合格會推播。診斷明細在右上角 ?。</div>'+trendHTML;
     return;
   }
   var featured=qualified.find(function(i){return i.market+":"+i.sym===state.featuredKey;})||qualified[0];
@@ -4422,7 +4469,7 @@ function renderCards(items){
   if(state.page>=pages)state.page=pages-1;
   if(state.page<0)state.page=0;
   if(!list.length){
-    box.innerHTML='<div class="empty">'+(allCryptoItems().length?"沒有符合篩選的幣種。":"後台快照載入中…")+"</div>";
+    box.innerHTML=allCryptoItems().length?'<div class="empty">沒有符合篩選的幣種。</div>':'<div class="skeleton"></div><div class="skeleton"></div>';
   }else{
     box.innerHTML=list.slice(state.page*state.limit,(state.page+1)*state.limit).map(cardHTML).join("");
   }
@@ -4511,7 +4558,7 @@ function renderTw(){
   if(!state.twBoard)return;
   var items=state.twBoard.items;
   var buy=items.filter(function(i){return i.status==="buy";});
-  $("navTwCount").textContent=buy.length;
+  var _nt=$("navTwCount");if(_nt)_nt.textContent=buy.length;
   renderTwMeta({meta:state.twBoard.meta},state.twProgress);
   var featured=buy.find(function(i){return i.code===state.twFeatured;})||buy[0];
   $("twFeatured").innerHTML=buy.length
@@ -4555,9 +4602,14 @@ function showView(v){
   $("quantView").hidden=v!=="quant";
   $("tradersView").hidden=v!=="traders";
   $("whaleView").hidden=v!=="whales";
+  var _sb=$("stocksSubtabs"),_mb=$("smartSubtabs");
+  if(_sb)_sb.hidden=!(v==="tw"||v==="us"||v==="cfd");
+  if(_mb)_mb.hidden=!(v==="traders"||v==="whales");
+  document.querySelectorAll("[data-subtab]").forEach(function(b){
+    b.setAttribute("aria-pressed",b.getAttribute("data-subtab")===v?"true":"false");});
   document.querySelectorAll(".bottomnav button").forEach(function(b){
     var t=b.getAttribute("data-tab");
-    b.setAttribute("aria-current",(t==="reco"&&v==="home")||(t==="signals"&&v==="signals")||(t==="tw"&&v==="tw")||(t==="us"&&v==="us")||(t==="cfd"&&v==="cfd")||(t==="quant"&&v==="quant")||(t==="traders"&&v==="traders")||(t==="whales"&&v==="whales")?"page":"false");
+    b.setAttribute("aria-current",(t==="reco"&&v==="home")||(t==="signals"&&v==="signals")||(t==="stocks"&&(v==="tw"||v==="us"||v==="cfd"))||(t==="quant"&&v==="quant")||(t==="smart"&&(v==="traders"||v==="whales"))?"page":"false");
   });
   window.scrollTo({top:0,behavior:"smooth"});
 }
@@ -4617,6 +4669,8 @@ $("twPageNext").addEventListener("click",function(){state.twPage++;renderTw();})
 
 /* 訊號分岔入口：底部「訊號」先選現貨/合約，再進對應訊號專區 */
 function syncSignalSwitch(){
+  document.querySelectorAll("[data-market-switch]").forEach(function(b){
+    b.setAttribute("aria-pressed",b.getAttribute("data-market-switch")===state.marketTab?"true":"false");});
   var t=$("signalTitle");
   if(t)t.textContent=state.marketTab==="spot"?"現貨訊號":state.marketTab==="perp"?"合約訊號":"訊號專區";
 }
@@ -4627,6 +4681,7 @@ function openSignalFork(){
   $("signalFork").hidden=false;$("signalForkBackdrop").hidden=false;
 }
 function goSignalMarket(m){
+  try{localStorage.setItem("dh_signal_market",m);}catch(e){}
   closeSignalFork();
   state.marketTab=m;state.page=0;state.featuredKey=null;
   syncSignalSwitch();
@@ -4634,21 +4689,37 @@ function goSignalMarket(m){
   renderCrypto();
   updateLiveLine();
 }
+document.querySelectorAll("[data-market-switch]").forEach(function(b){
+  b.addEventListener("click",function(){goSignalMarket(b.getAttribute("data-market-switch"));});
+});
 document.querySelectorAll("[data-signal-fork]").forEach(function(b){
   b.addEventListener("click",function(){goSignalMarket(b.getAttribute("data-signal-fork"));});
 });
 $("signalForkBackdrop").addEventListener("click",closeSignalFork);
 document.addEventListener("keydown",function(e){if(e.key==="Escape")closeSignalFork();});
 function goTab(tab){
+  if(tab==="stocks"){setMarketTab(state.lastStockTab||"tw");return;}
+  if(tab==="smart"){var sm=state.lastSmartTab||"traders";
+    if(sm==="whales"){showView("whales");}else{setMarketTab("traders");}return;}
   if(tab==="whales"){showView("whales");return;}
   if(tab==="tw"||tab==="us"||tab==="cfd"||tab==="quant"||tab==="traders"){setMarketTab(tab);return;}
   state.marketTab="all";
   showView(tab==="signals"?"signals":"home");
   renderCrypto();
 }
+document.querySelectorAll("[data-subtab]").forEach(function(b){
+  b.addEventListener("click",function(){
+    var t=b.getAttribute("data-subtab");
+    if(t==="tw"||t==="us"||t==="cfd")state.lastStockTab=t;
+    if(t==="traders"||t==="whales")state.lastSmartTab=t;
+    goTab(t);
+  });
+});
 document.querySelectorAll(".bottomnav button").forEach(function(b){
   b.addEventListener("click",function(){
     if(b.getAttribute("data-tab")==="signals"){
+      var saved=null;try{saved=localStorage.getItem("dh_signal_market");}catch(e){}
+      if(saved==="spot"||saved==="perp"){goSignalMarket(saved);return;}
       if($("signalFork").hidden)openSignalFork();else closeSignalFork();
       return;
     }
@@ -4678,6 +4749,23 @@ renderDnd();
 updateClock();setInterval(updateClock,1000);
 
 document.addEventListener("dh-news",function(){ if(state.boards.spot||state.boards.perp)renderCrypto(); });
+
+/* v1224-2308：設定/診斷移入 Modal（節點搬移，id 與監聽不變） */
+(function(){
+  var sp=document.querySelector(".settings-panel"),ss=$("settingsSlot");
+  if(sp&&ss){sp.open=true;ss.appendChild(sp);}
+  var dp=document.querySelector(".scan-progress"),ds=$("diagSlot");
+  if(dp&&ds){dp.hidden=false;dp.style.display="";ds.appendChild(dp);}
+  function open(id){var m=$(id);if(m)m.classList.add("open");}
+  function closeAll(){document.querySelectorAll(".modal-backdrop").forEach(function(m){m.classList.remove("open");});}
+  var db=$("diagBtn"),gb=$("settingsBtn");
+  if(db)db.addEventListener("click",function(){open("diagModal");});
+  if(gb)gb.addEventListener("click",function(){open("settingsModal");});
+  document.querySelectorAll("[data-close-modal]").forEach(function(b){b.addEventListener("click",closeAll);});
+  document.querySelectorAll(".modal-backdrop").forEach(function(m){
+    m.addEventListener("click",function(e){if(e.target===m)closeAll();});});
+  document.addEventListener("keydown",function(e){if(e.key==="Escape")closeAll();});
+})();
 /* ---------- 啟動 ---------- */
 renderProgress();
 restoreBoards(); /* 進站秒顯示快取/後台快照，瀏覽器掃描背景靜默跑、跑完無聲更新 */
@@ -4725,9 +4813,9 @@ setTimeout(function(){buildTwUniverse(false).catch(function(){});},9000);
 })();
 </script>
 <script>
-/* auto-update v1224-2302：書籤/主畫面不用刪，偵測新版自動刷新 */
+/* auto-update v1224-2308：書籤/主畫面不用刪，偵測新版自動刷新 */
 (function(){
- var APP_VERSION="v1224-2302";
+ var APP_VERSION="v1224-2308";
  function tryUpdate(newV){
   try{
    var prev=JSON.parse(localStorage.getItem("dh_update_try")||"null");

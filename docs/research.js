@@ -36,7 +36,7 @@
       + '<span class="liq-sum">影子驗證中 · 不放寬門檻</span></summary><div>'
       + '<p class="pool-info"><b>自動設定（後台控制）</b>：週期 4H 主掃描＋BTC 4H regime 定方向、單邊手續費 0.10%、'
       + "來回成本下限 0.3%、costR≤0.15、高波動門檻 55、方向翻轉需連續 2 次掃描；全部後台自動調整，"
-      + "前台不再顯示設定面板。推播訂閱碼在下方按鈕複製。</p>"
+      + "前台不再顯示設定面板。推播訂閱碼在右上角 ⚙️ 設定裡複製。</p>"
       + '<p class="pool-info" id="autoPushSlot"></p>'
       + '<p class="pool-info"><b>盈虧比（已內建）</b>：合格訊號分段止盈 TP1=2R、TP2=3.5R，權重 RR=2.75R；'
       + "未計成本損益兩平勝率約 26.7%，成本以 costR≤0.15 另行把關。低勝率靠 RR 賺錢的前提是每筆先定 1R 風險、進場即設止損、"
@@ -84,10 +84,6 @@
       + '<p class="pool-info" id="researchCopyStatus" role="status"></p>'
       + "</div>";
     view.insertBefore(panel, view.firstChild);
-    var slot = document.getElementById("autoPushSlot");
-    var pb = document.getElementById("pushBtn"), ps = document.getElementById("pushStatus");
-    if (slot && pb) slot.appendChild(pb);
-    if (slot && ps) slot.appendChild(ps);
     panel.querySelectorAll("[data-prompt]").forEach(function (b) {
       b.addEventListener("click", function () { copyText(PROMPTS[b.getAttribute("data-prompt")], b); });
     });
