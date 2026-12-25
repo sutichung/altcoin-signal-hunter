@@ -3,11 +3,11 @@
    只快取同站靜態殼層（html/js/svg/manifest）stale-while-revalidate：
    進站先開舊殼、背景抓新版；行情 API 與 scan-snapshot.json 永不快取，
    訊號價位只來自即時掃描或標時間的快照，不拿舊頁面價位開單。 */
-var SHELL_CACHE = "dh-shell-v1225-1900";
-var SHELL = ["./", "index.html", "push.js", "push-config.js", "liq.js", "us-cfd.js", "news.js", "altcoin.js", "quant.js", "traders.js", "calibration.js", "knowledge.js", "agents.js", "congress.js", "context.js", "research.js", "forums.js", "models.js", "risk.js", "selfheal.js", "insights.js", "futures.js", "gaps.js", "pump.js", "alert-history.js", "refresh10s.js", "icon.svg", "logo.svg", "manifest.webmanifest"];
+var SHELL_CACHE = "dh-shell-v1225-2000";
+var SHELL = ["./", "index.html", "push.js", "push-config.js", "liq.js", "us-cfd.js", "news.js", "altcoin.js", "quant.js", "traders.js", "calibration.js", "knowledge.js", "agents.js", "congress.js", "context.js", "research.js", "forums.js", "models.js", "risk.js", "selfheal.js", "insights.js", "futures.js", "gaps.js", "pump.js", "alert-history.js", "refresh10s.js", "terminal.css", "icon.svg", "logo.svg", "manifest.webmanifest"];
 self.addEventListener("install", function (e) {
   e.waitUntil(caches.open(SHELL_CACHE).then(function (c) {
-    return Promise.all(SHELL.map(function (u) { return fetch(u, { cache: "no-cache" }).then(function (r) { if (r && r.ok && !(/\.(js|svg|webmanifest)$/.test(u) && /text\/html/i.test(r.headers.get("content-type") || ""))) return c.put(u, r).then(function () { return true; }); return false; }).catch(function () { return false; }); }))
+    return Promise.all(SHELL.map(function (u) { return fetch(u, { cache: "no-cache" }).then(function (r) { if (r && r.ok && !(/\.(js|css|svg|webmanifest)$/.test(u) && /text\/html/i.test(r.headers.get("content-type") || ""))) return c.put(u, r).then(function () { return true; }); return false; }).catch(function () { return false; }); }))
       .then(function (oks) {
         /* 核心殼（首頁）抓不到就不啟用新版：舊 SW 與舊殼繼續服務，
            不讓一次部署/網路失敗把離線殼換成半套。非核心檔仍逐檔容錯。 */
@@ -27,13 +27,13 @@ self.addEventListener("fetch", function (e) {
   if (e.request.method !== "GET" || url.origin !== self.location.origin) return;
   if (url.pathname.endsWith("scan-snapshot.json") || url.pathname.endsWith("news-snapshot.json") || url.pathname.endsWith("altcoin-context.json") || url.pathname.endsWith("calibration-snapshot.json") || url.pathname.endsWith("knowledge-snapshot.json") || url.pathname.endsWith("traders-snapshot.json") || url.pathname.endsWith("version.json") || url.pathname.endsWith("universe-snapshot.json") || url.pathname.endsWith("congress-snapshot.json") || url.pathname.endsWith("options-snapshot.json") || url.pathname.endsWith("flow-snapshot.json") || url.pathname.endsWith("forums-snapshot.json") || url.pathname.endsWith("ensemble-snapshot.json") || url.pathname.endsWith("agents-snapshot.json") || url.pathname.endsWith("risk-snapshot.json") || url.pathname.endsWith("pump-snapshot.json") || url.pathname.endsWith("futures-snapshot.json") || url.pathname.endsWith("gaps-snapshot.json") || url.pathname.endsWith("alert-history-snapshot.json") || url.pathname.endsWith("tradingview-lite.txt")) return; /* 永遠抓最新 */
   /* 只快取殼層白名單：所有 snapshot/json/txt 永不進快取（防舊價位與敏感資料殘留） */
-  if (!/\.(html|js|svg|webmanifest)$/.test(url.pathname) && !url.pathname.endsWith("/")) return;
+  if (!/\.(html|js|css|svg|webmanifest)$/.test(url.pathname) && !url.pathname.endsWith("/")) return;
   var isNav = e.request.mode === "navigate" || url.pathname.endsWith("/") || url.pathname.endsWith("index.html");
   e.respondWith(caches.open(SHELL_CACHE).then(function (cache) {
     return cache.match(e.request, { ignoreSearch: true }).catch(function () { return undefined; }).then(function (hit) {
       /* HTML 網路優先（no-store 繞過 Pages 10 分鐘快取）：書籤開到的一定是新版，離線才用殼 */
       var fresh = fetch(e.request.url, { cache: isNav ? "no-store" : "no-cache" }).then(function (res) {
-        if (res && res.ok) { if (!(/\.(js|svg|webmanifest)$/.test(url.pathname) && /text\/html/i.test(res.headers.get("content-type") || ""))) cache.put(url.origin + url.pathname, res.clone()).catch(function () {}); return res; }
+        if (res && res.ok) { if (!(/\.(js|css|svg|webmanifest)$/.test(url.pathname) && /text\/html/i.test(res.headers.get("content-type") || ""))) cache.put(url.origin + url.pathname, res.clone()).catch(function () {}); return res; }
         return hit || res; /* 部署中/伺服器 5xx：有殼先用殼，不把錯誤頁給使用者 */
       }).catch(function () { return hit; });
       if (!hit) return fresh.then(function (r) { return r || Response.error(); });
