@@ -1,5 +1,5 @@
 "use strict";
-/* 爆倉地圖 + 資金費率異常推播（公開數據推估，給方向結論不是只列數字）
+/* 爆倉地圖 + 資金費率異常推播（公開資料推估，給方向結論不是只列數字）
    爆倉地圖模型：OKX 即時價 + OI + 多空帳戶比 + 資金費率 + 近期實際爆倉樣本，
    以槓桿分層（100/50/25/10x）推估上下爆倉牆位置與金額，比較哪邊磁吸更強。
    誠實邊界：交易所不公開每個人倉位與槓桿，金額是模型推估不是真實掛單；
@@ -12,30 +12,77 @@
     { lev: 10, dist: 0.096, w: 0.26 }
   ];
   function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
-  function fmtUsd(v) {
-    if (v == null || !isFinite(v)) return "—";
-    if (Math.abs(v) >= 1e9) return "$" + (v / 1e9).toFixed(2) + "B";
-    if (Math.abs(v) >= 1e6) return "$" + (v / 1e6).toFixed(1) + "M";
-    if (Math.abs(v) >= 1e3) return "$" + (v / 1e3).toFixed(0) + "K";
-    return "$" + v.toFixed(0);
+  function fin(v) { return typeof v === "number" && Number.isFinite(v) ? v : null; }
+  function apiNum(v) {
+    if (typeof v === "number") return Number.isFinite(v) ? v : null;
+    if (typeof v !== "string" || !/^[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?$/.test(v.trim())) return null;
+    var n = Number(v); return Number.isFinite(n) ? n : null;
   }
-  function fmtPx(v) {
-    if (v == null || !isFinite(v)) return "—";
-    return v >= 100 ? v.toLocaleString("en-US", { maximumFractionDigits: 0 })
-      : v >= 1 ? v.toFixed(3) : v.toPrecision(4);
+  function freshTs(v, maxAgeMs, now) {
+    var n = apiNum(v), t = now == null ? Date.now() : now;
+    return n != null && n > 0 && n <= t + 60000 && t - n <= maxAgeMs ? n : null;
+  }
+  /* 大數進位推廣：999.95M 不顯示 1000.0M；小價6位有效數字展開不外露科學記號 */
+  function fmtUsd(v) {
+    if (typeof v !== "number" || !Number.isFinite(v)) return "—";
+    var a = Math.abs(v), s = v < 0 && a >= 0.5 ? "-" : "";
+    var u = [[1e12,"T",2],[1e9,"B",2],[1e6,"M",1],[1e3,"K",0]];
+    for (var i = 0; i < u.length; i++) {
+      if (a >= u[i][0]) {
+        var t = (a / u[i][0]).toFixed(u[i][2]);
+        if (Number(t) >= 1000 && i > 0) return s + "$" + (a / u[i-1][0]).toFixed(u[i-1][2]) + u[i-1][1];
+        return s + "$" + t + u[i][1];
+      }
+    }
+    var t0 = a.toFixed(0); return Number(t0) >= 1000 ? s + "$1.0K" : s + "$" + t0;
+  }
+  function fmtSig(n){if(typeof n!=="number"||!Number.isFinite(n))return "—";if(n===0)return "0";var s=n.toPrecision(6);
+    if(/[eE]/.test(s)){var p=s.split(/[eE]/),m=p[0],e=parseInt(p[1],10),neg=m.charAt(0)==="-";
+      if(neg)m=m.slice(1);var d=m.replace(".",""),dot=m.indexOf(".");
+      var pos=(dot<0?m.length:dot)+e,out;
+      if(pos<=0)out="0."+"0".repeat(-pos)+d;
+      else if(pos>=d.length)out=d+"0".repeat(pos-d.length);
+      else out=d.slice(0,pos)+"."+d.slice(pos);
+      s=(neg?"-":"")+out;}
+    if(s.indexOf(".")>=0)s=s.replace(/0+$/,"").replace(/\.$/,"");
+    return s;}
+    function fmtPx(v) {
+    if (typeof v !== "number" || !Number.isFinite(v) || v <= 0) return "—";
+    return v >= 100 ? v.toLocaleString("zh-TW", { maximumFractionDigits: 2 })
+      : v >= 1 ? v.toFixed(4).replace(/0+$/, "").replace(/\.$/, "") : fmtSig(v);
   }
 
-  /* 資金費率結論：正費率=多頭付費擁擠（擠壓偏空風險），負費率=空頭擁擠（逼空偏多） */
+  /* 資金費率正規化為 8h 費率（門檻 0.05%/0.1% 皆 %/8h 定義）：間隔因幣而異
+     （OKX WIF/PENGU 4h、Bitget 多幣 4h/1h，2026-12-25 實測），未正規化會把
+     4h 幣擁擠低估一半。間隔不明回 null fail-closed，不假設 8h。 */
+  function funding8h(rate, intervalHours) {
+    if (fin(rate) == null || Math.abs(rate) > 0.1) return null;
+    if (fin(intervalHours) == null || intervalHours < 1 || intervalHours > 24) return null;
+    var v = rate * 8 / intervalHours;
+    return Math.abs(v) <= 0.1 ? v : null;
+  }
+  function okxFundingIntervalHours(row) {
+    if (!row) return null;
+    var next = apiNum(row.fundingTime), prev = apiNum(row.prevFundingTime);
+    if (next == null || prev == null || next <= prev) return null;
+    var h = (next - prev) / 3600000;
+    return Number.isInteger(h) && h >= 1 && h <= 24 ? h : null;
+  }
+
+  /* 資金費率結論：正費率=多頭付費擁擠（擠壓偏空風險），負費率=空頭擁擠（逼空偏多）。
+     輸入 funding 必須已是 %/8h 正規化值（各抓取路徑負責正規化）。 */
   function analyzeFunding(sym, funding, chg24) {
-    if (funding == null || !isFinite(funding)) return null;
-    var pct = (funding * 100).toFixed(4) + "%/8h";
+    if (typeof sym !== "string" || !/^[A-Z0-9]{2,15}$/.test(sym)) return null;
+    if (fin(funding) == null || Math.abs(funding) > 0.1) return null;
+    if (fin(chg24) != null && (chg24 < -100 || chg24 > 10000)) chg24 = null;
+    var pct = (Number((funding * 100).toFixed(4)) === 0 ? "0.0000" : (funding * 100).toFixed(4)) + "%/8h";
     var zone = "neutral", dir = 0, label = "中性", action = "費率正常，不用因費率改方向";
     if (funding >= 0.001) { zone = "extreme-long"; dir = -2; label = "偏空風險（多頭極端擁擠）"; action = "不追多，等回踩或多頭擠壓掃完再看"; }
     else if (funding >= 0.0005) { zone = "crowded-long"; dir = -1; label = "微偏空（多頭擁擠）"; action = "追多要付高費率，進場等回踩"; }
     else if (funding <= -0.001) { zone = "extreme-short"; dir = 2; label = "偏多逼空（空頭極端擁擠）"; action = "不追空，空頭回補容易急拉"; }
     else if (funding <= -0.0005) { zone = "crowded-short"; dir = 1; label = "微偏多（空頭擁擠）"; action = "追空要付高費率，留意逼空"; }
     var extra = "";
-    if (chg24 != null && isFinite(chg24)) {
+    if (fin(chg24) != null) {
       if (dir < 0 && chg24 < -2) extra = "價格已跌但多頭還在付費，套牢多頭未退，下殺擠壓風險更高";
       else if (dir < 0 && chg24 > 5) extra = "價格急漲＋多頭擁擠，追高最容易被反殺";
       else if (dir > 0 && chg24 > 2) extra = "價格已漲但空頭還在付費，逼空燃料還在";
@@ -47,13 +94,16 @@
     };
   }
 
-  /* 爆倉地圖結論：比較下方多頭爆倉牆 vs 上方空頭爆倉牆的磁吸強度（金額/距離） */
+  /* 爆倉結論：上下牆磁吸強度（金額/距離） */
   function analyzeLiquidation(input) {
-    var sym = input.sym, price = input.price;
-    if (!price || !(price > 0)) return null;
-    var oiUsd = input.oiUsd > 0 ? input.oiUsd : null;
-    var ls = input.lsRatio > 0 ? input.lsRatio : null;
-    var longShare = ls ? ls / (1 + ls) : 0.5;
+    if (!input || typeof input !== "object") return null;
+    var sym = input.sym, price = fin(input.price);
+    if (typeof sym !== "string" || !/^[A-Z0-9]{2,15}$/.test(sym)) return null;
+    if (price == null || price <= 0) return null;
+    var oiUsd = fin(input.oiUsd) != null && input.oiUsd > 0 && input.oiUsd <= 1e15 ? input.oiUsd : null;
+    var ls = fin(input.lsRatio) != null && input.lsRatio > 0 && input.lsRatio <= 1e6 ? input.lsRatio : null;
+    if (ls == null) return null;
+    var longShare = ls / (1 + ls);
     var shortShare = 1 - longShare;
     function clusters(side) {
       var share = side === "long" ? longShare : shortShare;
@@ -68,6 +118,8 @@
     var down = clusters("long"), up = clusters("short");
     var magnetDown = down.reduce(function (a, c) { return a + c.magnet; }, 0);
     var magnetUp = up.reduce(function (a, c) { return a + c.magnet; }, 0);
+    if (!Number.isFinite(magnetUp) || !Number.isFinite(magnetDown)
+        || magnetUp + magnetDown <= 0) return null;
     var imbalance = (magnetUp - magnetDown) / (magnetUp + magnetDown); /* >0 上方磁吸強=偏多 */
     var nearDown = down.filter(function (c) { return c.distPct <= 2; });
     var nearUp = up.filter(function (c) { return c.distPct <= 2; });
@@ -79,8 +131,8 @@
     var score = imbalance * 70;
     var fund = analyzeFunding(sym, input.funding, input.chg24);
     if (fund) score += clamp(-input.funding / 0.001, -1, 1) * 20;
-    var rl = input.recentLongLiqUsd, rs = input.recentShortLiqUsd;
-    if (rl != null && rs != null && rl + rs > 0)
+    var rl = fin(input.recentLongLiqUsd), rs = fin(input.recentShortLiqUsd);
+    if (rl != null && rs != null && rl >= 0 && rs >= 0 && rl + rs > 0)
       score += (rs - rl) / (rl + rs) * 10; /* 近期空頭爆得多=逼空進行中偏多；多頭爆得多=下殺進行中偏空 */
     score = Math.round(clamp(score, -100, 100));
 
@@ -104,17 +156,18 @@
              down: down, up: up, nearDownUsd: nearDownUsd, nearUpUsd: nearUpUsd,
              nearDownPx: nearDownPx, nearUpPx: nearUpPx, score: score, dir: dir,
              label: label, conclusion: conclusion, funding: fund,
-             recentLongLiqUsd: rl != null ? rl : null, recentShortLiqUsd: rs != null ? rs : null };
+             recentLongLiqUsd: rl != null && rl >= 0 ? rl : null,
+             recentShortLiqUsd: rs != null && rs >= 0 ? rs : null };
   }
 
   if (typeof module !== "undefined" && module.exports) {
-    module.exports = { analyzeFunding: analyzeFunding, analyzeLiquidation: analyzeLiquidation };
+    module.exports = { analyzeFunding: analyzeFunding, analyzeLiquidation: analyzeLiquidation, funding8h: funding8h, okxFundingIntervalHours: okxFundingIntervalHours };
     return;
   }
 
   /* ---------- 瀏覽器 UI：摺疊一行，展開才看地圖 ---------- */
   function $(id) { return document.getElementById(id); }
-  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  function esc(s){return (typeof s==="string"?s:typeof s==="number"&&Number.isFinite(s)?String(s):"").replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
   async function fetchJSON(url) {
     var urls = [url];
     if (url.indexOf("https://www.okx.com") === 0) urls.push(url.replace("https://www.okx.com", "https://openapi.okx.com"));
@@ -132,77 +185,128 @@
     throw lastErr;
   }
   var cache = {}; /* sym -> {at, result} */
+  var intervalCache = {}; /* ex:sym -> {at, hours} 間隔表快取6h，補抓才打、不是每輪打 */
+  async function bybitIntervalHours(sym) {
+    var hit = intervalCache["Bybit:" + sym];
+    if (hit && hit.at <= Date.now() + 60000 && Date.now() - hit.at < 6 * 3600000) return hit.hours;
+    var hours = null;
+    try {
+      var j = await fetchJSON("https://api.bybit.com/v5/market/instruments-info?category=linear&symbol=" + encodeURIComponent(sym) + "USDT");
+      var row = j.retCode === 0 ? (((j.result && j.result.list) || [])[0] || {}) : {};
+      var mins = apiNum(row.fundingInterval);
+      if (mins != null && mins > 0) hours = mins / 60;
+    } catch (e) {}
+    intervalCache["Bybit:" + sym] = { at: Date.now(), hours: hours };
+    return hours;
+  }
+  async function binanceIntervalHours(sym) {
+    var hit = intervalCache["Binance:" + sym];
+    if (hit && hit.at <= Date.now() + 60000 && Date.now() - hit.at < 6 * 3600000) return hit.hours;
+    var hours = null; /* fundingInfo 只列調整幣：抓成功不在表=預設8h，抓失敗=null fail-closed */
+    try {
+      var rows = await fetchJSON("https://fapi.binance.com/fapi/v1/fundingInfo");
+      if (Array.isArray(rows)) {
+        hours = 8;
+        for (var i = 0; i < rows.length; i++)
+          if (rows[i].symbol === sym + "USDT") { hours = apiNum(rows[i].fundingIntervalHours); break; }
+      }
+    } catch (e) {}
+    intervalCache["Binance:" + sym] = { at: Date.now(), hours: hours };
+    return hours;
+  }
   async function loadLiq(sym) {
-    if (cache[sym] && Date.now() - cache[sym].at < 120000) return cache[sym].result;
-    var inst = sym + "-USDT-SWAP";
+    if (cache[sym] && cache[sym].at <= Date.now() + 60000 && Date.now() - cache[sym].at < 120000) return cache[sym].result;
+    var inst = encodeURIComponent(sym) + "-USDT-SWAP";
     var settled = await Promise.allSettled([
       fetchJSON("https://www.okx.com/api/v5/market/ticker?instId=" + inst),
       fetchJSON("https://www.okx.com/api/v5/public/open-interest?instType=SWAP&instId=" + inst),
-      fetchJSON("https://www.okx.com/api/v5/rubik/stat/contracts/long-short-account-ratio?ccy=" + sym + "&period=1H"),
+      fetchJSON("https://www.okx.com/api/v5/rubik/stat/contracts/long-short-account-ratio?ccy=" + encodeURIComponent(sym) + "&period=1H"),
       fetchJSON("https://www.okx.com/api/v5/public/funding-rate?instId=" + inst),
       fetchJSON("https://www.okx.com/api/v5/public/instruments?instType=SWAP&instId=" + inst),
-      fetchJSON("https://www.okx.com/api/v5/public/liquidation-orders?instType=SWAP&instFamily=" + sym + "-USDT&state=filled&limit=100")
+      fetchJSON("https://www.okx.com/api/v5/public/liquidation-orders?instType=SWAP&instFamily=" + encodeURIComponent(sym) + "-USDT&state=filled&limit=100")
     ]);
-    function data(i) { return settled[i].status === "fulfilled" ? (settled[i].value.data || []) : []; }
+    function data(i) { var v = settled[i].status === "fulfilled" ? settled[i].value : null; return v && v.code === "0" && Array.isArray(v.data) ? v.data : []; }
     var tick = data(0)[0] || {};
-    var price = parseFloat(tick.last || "");
-    var open24 = parseFloat(tick.open24h || "");
+    var tickFresh = freshTs(tick.ts, 120000) != null;
+    var price = tickFresh ? apiNum(tick.last) : null;
+    var open24 = tickFresh ? apiNum(tick.open24h) : null;
     var oi = data(1)[0] || {};
     var lsRow = data(2)[0] || [];
     var fundRow = data(3)[0] || {};
     var spec = data(4)[0] || {};
-    var ctVal = parseFloat(spec.ctVal || "");
+    var ctVal = apiNum(spec.ctVal);
     var recentLong = null, recentShort = null;
     var liqRows = data(5);
-    if (liqRows.length && ctVal > 0) {
+    if (liqRows.length && ctVal != null && ctVal > 0) {
       recentLong = 0; recentShort = 0;
       var cutoff = Date.now() - 24 * 3600 * 1000;
       liqRows.forEach(function (row) {
         (row.details || []).forEach(function (d) {
-          var ts = Number(d.ts || row.ts || 0);
-          if (ts && ts < cutoff) return;
-          var usd = parseFloat(d.sz || "0") * ctVal * parseFloat(d.bkPx || "0");
-          if (!isFinite(usd) || usd <= 0) return;
+          var ts = apiNum(d.ts != null ? d.ts : row.ts);
+          if (ts == null || ts < cutoff || ts > Date.now() + 60000) return;
+          var sz = apiNum(d.sz), bkPx = apiNum(d.bkPx);
+          if (sz == null || bkPx == null || sz <= 0 || bkPx <= 0) return;
+          var usd = sz * ctVal * bkPx;
+          if (!Number.isFinite(usd) || usd <= 0) return;
           if (d.side === "sell") recentLong += usd;       /* 強制賣出=多頭爆倉 */
           else if (d.side === "buy") recentShort += usd;  /* 強制買入=空頭爆倉 */
         });
       });
     }
+    var oiFresh = freshTs(oi.ts, 120000) != null;
+    var lsFresh = freshTs(lsRow[0], 2 * 3600000) != null;
+    var fundingFresh = freshTs(fundRow.ts, 15 * 60000) != null;
     var input = {
       sym: sym, price: price,
-      oiUsd: parseFloat(oi.oiUsd || "") || null,
-      lsRatio: parseFloat(lsRow[1] || "") || null,
-      funding: parseFloat(fundRow.fundingRate || ""),
-      chg24: price > 0 && open24 > 0 ? (price / open24 - 1) * 100 : null,
+      oiUsd: oiFresh ? apiNum(oi.oiUsd) : null,
+      lsRatio: lsFresh ? apiNum(lsRow[1]) : null,
+      funding: fundingFresh ? funding8h(apiNum(fundRow.fundingRate), okxFundingIntervalHours(fundRow)) : null,
+      chg24: price != null && price > 0 && open24 != null && open24 > 0
+        ? (price / open24 - 1) * 100 : null,
       recentLongLiqUsd: recentLong, recentShortLiqUsd: recentShort
     };
-    var sourceNote = "OKX 手機直連";
-    if (!(input.price > 0) || !input.oiUsd || !isFinite(input.funding)) {
+    var sourceNote = (input.price > 0 || input.oiUsd || fin(input.funding) != null || input.lsRatio)
+      ? "OKX 手機直連" : "OKX 手機直連失敗/缺欄位";
+    if (!(input.price > 0) || !input.oiUsd || fin(input.funding) == null) {
       /* OKX 缺欄位 -> Bybit 手機直連補（後端常態封鎖，手機台灣 IP 直連官方雙網域）；
          再缺價格/費率 -> Binance premiumIndex 補。爆倉樣本無公開批量端點就不補假。 */
       try {
-        var bj = await fetchJSON("https://api.bybit.com/v5/market/tickers?category=linear&symbol=" + sym + "USDT");
+        var bj = await fetchJSON("https://api.bybit.com/v5/market/tickers?category=linear&symbol=" + encodeURIComponent(sym) + "USDT");
+        if (bj.retCode !== 0) throw new Error("Bybit retCode " + bj.retCode);
         var bt = ((bj.result && bj.result.list) || [])[0] || {};
-        if (!(input.price > 0)) input.price = parseFloat(bt.lastPrice || "");
-        if (!input.oiUsd) input.oiUsd = parseFloat(bt.openInterestValue || "") || null;
-        if (!isFinite(input.funding)) input.funding = parseFloat(bt.fundingRate || "");
-        if (input.chg24 == null && parseFloat(bt.prevPrice24h) > 0 && input.price > 0)
-          input.chg24 = (input.price / parseFloat(bt.prevPrice24h) - 1) * 100;
-        sourceNote += "＋Bybit 手機直連補抓";
-        if (!input.lsRatio) {
-          var aj = await fetchJSON("https://api.bybit.com/v5/market/account-ratio?category=linear&symbol=" + sym + "USDT&period=1h&limit=1");
-          var ar = ((aj.result && aj.result.list) || [])[0] || {};
-          if (parseFloat(ar.buyRatio) > 0 && parseFloat(ar.sellRatio) > 0)
-            input.lsRatio = parseFloat(ar.buyRatio) / parseFloat(ar.sellRatio);
+        var bybitFresh = freshTs(bj.time, 120000) != null;
+        var bybitUsed = false;
+        if (bybitFresh) {
+          bybitUsed = true;
+          if (!(input.price > 0)) input.price = apiNum(bt.lastPrice);
+          if (!input.oiUsd) input.oiUsd = apiNum(bt.openInterestValue);
+          if (fin(input.funding) == null) input.funding = funding8h(apiNum(bt.fundingRate), await bybitIntervalHours(sym));
+          var prev24 = apiNum(bt.prevPrice24h);
+          if (input.chg24 == null && prev24 != null && prev24 > 0 && input.price > 0)
+            input.chg24 = (input.price / prev24 - 1) * 100;
         }
+        sourceNote += bybitUsed ? "＋Bybit 手機直連補抓" : "；Bybit 資料過期未採用";
+        if (!input.lsRatio) { try {
+          var aj = await fetchJSON("https://api.bybit.com/v5/market/account-ratio?category=linear&symbol=" + encodeURIComponent(sym) + "USDT&period=1h&limit=1");
+          if (aj.retCode !== 0) throw new Error("Bybit retCode " + aj.retCode);
+          var ar = ((aj.result && aj.result.list) || [])[0] || {};
+          var buyRatio = apiNum(ar.buyRatio), sellRatio = apiNum(ar.sellRatio);
+          if (freshTs(ar.timestamp, 2 * 3600000) != null
+              && buyRatio != null && sellRatio != null
+              && buyRatio > 0 && buyRatio <= 1 && sellRatio > 0 && sellRatio <= 1
+              && Math.abs(buyRatio + sellRatio - 1) <= 0.01)
+            input.lsRatio = buyRatio / sellRatio;
+        } catch (e2) { sourceNote += "；Bybit 多空比補抓失敗（" + String(e2 && e2.message || e2) + "）"; } }
       } catch (e) { sourceNote += "；Bybit 手機直連失敗（" + String(e && e.message || e) + "）"; }
     }
-    if (!(input.price > 0) || !isFinite(input.funding)) {
+    if (!(input.price > 0) || fin(input.funding) == null) {
       try {
-        var pj = await fetchJSON("https://fapi.binance.com/fapi/v1/premiumIndex?symbol=" + sym + "USDT");
-        if (!(input.price > 0)) input.price = parseFloat(pj.markPrice || "");
-        if (!isFinite(input.funding)) input.funding = parseFloat(pj.lastFundingRate || "");
-        sourceNote += "＋Binance 手機直連補抓";
+        var pj = await fetchJSON("https://fapi.binance.com/fapi/v1/premiumIndex?symbol=" + encodeURIComponent(sym) + "USDT");
+        if (freshTs(pj.time, 120000) != null) {
+          if (!(input.price > 0)) input.price = apiNum(pj.markPrice);
+          if (fin(input.funding) == null) input.funding = funding8h(apiNum(pj.lastFundingRate), await binanceIntervalHours(sym));
+          sourceNote += "＋Binance 手機直連補抓";
+        } else sourceNote += "；Binance 資料過期未採用";
       } catch (e) { sourceNote += "；Binance 手機直連失敗（" + String(e && e.message || e) + "）"; }
     }
     var result = analyzeLiquidation(input);
@@ -214,39 +318,49 @@
   }
 
   function barRow(c, maxN) {
-    var val = c.notional != null ? c.notional : c.relPct;
+    if (!c || typeof c !== "object") return "";
+    var val = typeof c.notional === "number" && Number.isFinite(c.notional) ? c.notional
+      : typeof c.relPct === "number" && Number.isFinite(c.relPct) ? c.relPct : 0;
     var w = maxN > 0 ? Math.max(2, val / maxN * 100) : 2;
     var cls = c.side === "short" ? "liq-up" : "liq-down";
-    var amt = c.notional != null ? fmtUsd(c.notional) : c.relPct.toFixed(1) + "% OI";
-    return '<div class="liq-row"><span class="liq-px mono">' + fmtPx(c.price) + '</span>'
-      + '<span class="liq-bar"><i class="' + cls + '" style="width:' + w.toFixed(1) + '%"></i></span>'
+    var amt = typeof c.notional === "number" && Number.isFinite(c.notional) ? fmtUsd(c.notional)
+      : (typeof c.relPct === "number" && Number.isFinite(c.relPct) ? c.relPct.toFixed(1) : "缺失") + "% OI";
+    return '<div class="liq-row"><span class="sr-only">' + (c.side === "short" ? "上方空頭爆倉牆：" : "下方多頭爆倉牆：") + '</span><span class="liq-px mono">' + fmtPx(c.price) + '</span>'
+      + '<span class="liq-bar" aria-hidden="true"><i class="' + cls + '" style="width:' + w.toFixed(1) + '%"></i></span>'
       + '<span class="liq-amt mono">' + amt + '</span>'
-      + '<span class="liq-lev">' + c.lev + 'x · ' + (c.side === "short" ? "+" : "-") + c.distPct.toFixed(1) + '%</span></div>';
+      + '<span class="liq-lev mono">' + (typeof c.lev === "number" && Number.isFinite(c.lev) ? c.lev : "—") + 'x · ' + (c.side === "short" ? "+" : "-") + (typeof c.distPct === "number" && Number.isFinite(c.distPct) ? c.distPct.toFixed(1) : "缺失") + '%</span></div>';
   }
   function renderLiq(r) {
     var box = $("liqBody"), sum = $("liqSummary");
     if (!box) return;
-    if (!r) { box.innerHTML = '<p class="pool-info">爆倉數據讀不到（OKX/Bybit/Binance 手機直連皆失敗），誠實標缺失 fail-closed，不補假數字，稍後自動重試。</p>'; return; }
-    if (sum) sum.textContent = r.sym + " " + r.label + "（" + (r.score >= 0 ? "+" : "") + r.score + "）";
+    if (!r || typeof r !== "object" || typeof r.sym !== "string"
+        || !Array.isArray(r.up) || !Array.isArray(r.down)
+        || typeof r.score !== "number" || !Number.isFinite(r.score)
+        || typeof r.conclusion !== "string") { if (sum) sum.textContent = "⚠資料讀不到";
+      box.innerHTML = '<p class="pool-info">爆倉資料讀不到（OKX/Bybit/Binance 手機直連皆失敗），誠實標缺失 fail-closed，不補假數字，稍後自動重試。</p>'; return; }
+    if (sum) sum.textContent = r.sym + " " + (typeof r.label === "string" ? r.label : "無結論") + "（" + (r.score >= 0 ? "+" : "") + r.score + "）"
+      + (typeof r.at === "number" && Number.isFinite(r.at) && r.at > 0 && r.at <= 8640000000000000
+        ? " · " + new Date(r.at).toLocaleTimeString("zh-TW", { timeZone: "Asia/Taipei", hour12: false, hourCycle: "h23", hour: "2-digit", minute: "2-digit" }) : " · 時間不明");
     var all = r.up.concat(r.down);
     var maxN = Math.max.apply(null, all.map(function (c) { return c.notional != null ? c.notional : c.relPct; }));
     var upRows = r.up.slice().reverse().map(function (c) { return barRow(c, maxN); }).join("");
     var downRows = r.down.map(function (c) { return barRow(c, maxN); }).join("");
     var recent = (r.recentLongLiqUsd != null)
-      ? '<p class="pool-info">近期實際爆倉樣本（OKX 公開紀錄最近100筆）：多頭爆 ' + fmtUsd(r.recentLongLiqUsd) + ' · 空頭爆 ' + fmtUsd(r.recentShortLiqUsd) + '</p>' : "";
+      ? '<p class="pool-info mono">近期實際爆倉樣本（OKX 公開紀錄最近100筆內、近24h）：多頭爆 ' + fmtUsd(r.recentLongLiqUsd) + ' · 空頭爆 ' + fmtUsd(r.recentShortLiqUsd) + '</p>' : "";
     box.innerHTML =
       '<p class="liq-conclusion">' + esc(r.conclusion) + '</p>'
-      + '<div class="liq-map" aria-label="爆倉地圖">'
+      + '<div class="liq-map" role="group" aria-label="爆倉地圖">'
       + '<div class="liq-side">上方空頭爆倉牆（漲上去掃空頭，買盤燃料）</div>' + upRows
-      + '<div class="liq-now mono">現價 ' + fmtPx(r.price) + (r.oiUsd ? ' · OI ' + fmtUsd(r.oiUsd) : '') + (r.lsRatio ? ' · 多空帳戶比 ' + r.lsRatio.toFixed(2) : '') + '</div>'
+      + '<div class="liq-now mono">現價 ' + fmtPx(r.price) + (typeof r.oiUsd === "number" && Number.isFinite(r.oiUsd) && r.oiUsd > 0 ? ' · OI ' + fmtUsd(r.oiUsd) : '') + (typeof r.lsRatio === "number" && Number.isFinite(r.lsRatio) && r.lsRatio > 0 ? ' · 多空帳戶比 ' + r.lsRatio.toFixed(2) : '') + '</div>'
       + downRows
       + '<div class="liq-side">下方多頭爆倉牆（跌下去掃多頭，賣盤燃料）</div></div>'
       + recent
-      + (r.sourceNote ? '<p class="pool-info">來源：' + esc(r.sourceNote) + ' · ' + esc(new Date(r.at).toLocaleString("zh-TW", { timeZone: "Asia/Taipei", hour12: false })) + '（後端缺失改手機直連補抓）</p>' : '')
-      + '<p class="pool-info">推估模型：OI × 多空比 × 槓桿分層（100/50/25/10x），交易所不公開真實倉位，金額為估計；方向結論看哪邊磁吸強＋資金費率擁擠，不是保證漲跌。</p>';
+      + (typeof r.sourceNote === "string" && r.sourceNote ? '<p class="pool-info">來源：' + esc(r.sourceNote) + ' · ' + esc(typeof r.at === "number" && Number.isFinite(r.at) && r.at > 0 && r.at <= 8640000000000000 ? new Date(r.at).toLocaleString("zh-TW", { timeZone: "Asia/Taipei", hour12: false, hourCycle: "h23" }) : "時間不明") + '（後端缺失改手機直連補抓）</p>' : '')
+      + '<p class="pool-info">推估模型：OI × 多空比 × 槓桿分層（100/50/25/10x），交易所不公開真實倉位，金額為估計；方向結論看哪邊磁吸強＋資金費率擁擠，僅供診斷、不加分不放寬門檻，不是保證漲跌、爆倉分數不是勝率。</p>';
   }
   function currentSym() { var s = $("liqSym"); return s && s.value ? s.value : "BTC"; }
   var loading = false;
+  window.DHLiq = { _render: renderLiq };
   async function refreshLiq() {
     if (loading || document.hidden) return;
     loading = true;
@@ -317,12 +431,16 @@
       await Promise.all(syms.map(async function (sym) {
         try {
           var pair = await Promise.all([
-            fetchJSON("https://www.okx.com/api/v5/public/funding-rate?instId=" + sym + "-USDT-SWAP"),
-            fetchJSON("https://www.okx.com/api/v5/market/ticker?instId=" + sym + "-USDT-SWAP")
+            fetchJSON("https://www.okx.com/api/v5/public/funding-rate?instId=" + encodeURIComponent(sym) + "-USDT-SWAP"),
+            fetchJSON("https://www.okx.com/api/v5/market/ticker?instId=" + encodeURIComponent(sym) + "-USDT-SWAP")
           ]);
-          var fr = parseFloat(((pair[0].data || [])[0] || {}).fundingRate || "");
+          var frRow = (pair[0].data || [])[0] || {};
+          var fr = freshTs(frRow.ts, 15 * 60000) != null
+            ? funding8h(apiNum(frRow.fundingRate), okxFundingIntervalHours(frRow)) : null;
+          /* 過期/異常/間隔不明費率不推播（4h幣先正規化再判異常區） */
           var tick = (pair[1].data || [])[0] || {};
-          var last = parseFloat(tick.last || ""), open = parseFloat(tick.open24h || "");
+          var tickOk = freshTs(tick.ts, 120000) != null;
+          var last = tickOk ? apiNum(tick.last) : null, open = tickOk ? apiNum(tick.open24h) : null;
           handleFunding(sym, fr, last > 0 && open > 0 ? (last / open - 1) * 100 : null);
         } catch (e) {}
       }));
@@ -337,6 +455,7 @@
     if (det) det.addEventListener("toggle", function () { if (det.open) { rebuildOptions(); refreshLiq(); } });
     refreshLiq();
     setTimeout(checkFunding, 3000);
-    setInterval(function () { refreshLiq(); checkFunding(); }, 5 * 60000);
+    setInterval(function () { if (!document.hidden) { refreshLiq(); checkFunding(); } }, 5 * 60000);
+    document.addEventListener("visibilitychange", function () { if (!document.hidden) { refreshLiq(); checkFunding(); } });
   });
 })();

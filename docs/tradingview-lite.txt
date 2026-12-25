@@ -3,11 +3,12 @@
 // 保留核心：分數門檻不放寬、假突破否決、ER/Chop盤整硬否決、costR上限、
 // 進場/止損/TP1/TP2線、集成預測、SMC結構、訂單流近似、紙上追蹤。
 // 砍掉：重統計(相關/偏度/百分位)、12個跨週期請求→2個、51行面板→簡潔6行。
+// v4 對齊後端(2026-12-25)：高波動ATR>=1.5%/costR<=0.10、逆BTC regime門檻+15、翻向需門檻+10且連2根、ER20、風險預設0.5%、價位15分鐘有效。
 // v3 強化（零新增跨週期請求、只用便宜運算）：相對BTC強弱、價值區VWMA、擺動錨定VWAP、
 // 量能高潮/吸收否決、針線拒絕/吞噬、擠壓釋放、等高低流動性、溢價折價/Fib口袋、
 // 集成一致度、預測前向校準(n<30不顯示%)、紙上到期以市價結算、移動止損參考。
 // 只做分析與紙上驗證，不保證獲利、n<30不顯示勝率。
-indicator("cheng 數據獵手 輕量版 v3", shorttitle="cheng 輕量版 v3", overlay=true, max_lines_count=20, max_labels_count=20, max_boxes_count=10)
+indicator("cheng 數據獵手 輕量版 v4", shorttitle="cheng 輕量版 v4", overlay=true, max_lines_count=20, max_labels_count=20, max_boxes_count=10)
 
 f_clamp(x, lo, hi) => math.max(lo, math.min(hi, x))
 f_price(x) => str.tostring(x, format.mintick)
@@ -23,7 +24,7 @@ costPct = input.float(0.3, "來回成本 %（下限 0.3）", minval=0.3, step=0.
 panelMode = input.string("簡潔", "判斷面板（手機建議簡潔）", options=["簡潔", "完整", "關閉"])
 showPredLines = input.bool(true, "顯示預測目標/失效線")
 equityUsd = input.float(1000.0, "紙上本金 USDT", minval=10.0)
-riskPct = input.float(1.0, "單筆風險 %（上限1）", minval=0.1, maxval=1.0, step=0.1)
+riskPct = input.float(0.5, "單筆風險 %（上限1）", minval=0.1, maxval=1.0, step=0.1)
 
 // ── 基礎指標 ──
 emaFast = ta.ema(close, 12)
@@ -70,8 +71,8 @@ marketText = bullVotes >= 6 ? "市場偏多 " + str.tostring(bullVotes) + "/9" :
      bullVotes <= 3 ? "市場偏空 " + str.tostring(bullVotes) + "/9" : "市場中性 " + str.tostring(bullVotes) + "/9"
 
 // ER / Choppiness 盤整硬否決
-erDen = math.sum(math.abs(ta.change(close)), 14)
-er = erDen == 0 ? na : math.abs(close - close[14]) / erDen
+erDen = math.sum(math.abs(ta.change(close)), 20)
+er = erDen == 0 ? na : math.abs(close - close[20]) / erDen
 trueRange = ta.tr(true)
 chopHi = ta.highest(high, 14)
 chopLo = ta.lowest(low, 14)
@@ -215,9 +216,15 @@ predAgainstShort = ensembleScore >= 40
 
 // 合格判定 fail-closed
 dataOk = not na(atr) and not na(adx) and not na(rsi) and not na(volRatio) and not na(er) and not na(chop) and not na(emaSlow) and not na(costR) and not na(rangePos)
-threshold = not na(atrPct) and atrPct >= 3.0 ? scoreVol : scoreMin
-qualLong = dataOk and score >= threshold and adx >= adxMin and volRatio >= volMin and costR <= costRMax and not chopVeto and not ut and not unconfUp and not chaseLong and not climaxUp and not pinRejectUp and not predAgainstLong and not zChaseLong and barsSinceChochDn > 3 and not bearDiv and not flowAgainstLong and not htfAgainstLong and not tooCloseResist and not overheatLong and not stFlipRecent and stDir == -1 and close > emaSlow
-qualShort = dataOk and score <= -threshold and adx >= adxMin and volRatio >= volMin and costR <= costRMax and not chopVeto and not spring and not unconfDn and not chaseShort and not climaxDn and not pinRejectDn and not predAgainstShort and not zChaseShort and barsSinceChochUp > 3 and not bullDiv and not flowAgainstShort and not htfAgainstShort and not tooCloseSupport and not overheatShort and not stFlipRecent and stDir == 1 and close < emaSlow
+isVolatile = not na(atrPct) and atrPct >= 1.5
+threshold = isVolatile ? scoreVol : scoreMin
+effCostRMax = isVolatile ? math.min(costRMax, 0.10) : costRMax
+counterLong = not na(btcClose) and not na(btcEma) and not btcBull
+counterShort = not na(btcClose) and not na(btcEma) and btcBull
+thrLong = threshold + (counterLong ? 15 : 0)
+thrShort = threshold + (counterShort ? 15 : 0)
+qualLong = dataOk and score >= thrLong and adx >= adxMin and volRatio >= volMin and costR <= effCostRMax and not chopVeto and not ut and not unconfUp and not chaseLong and not climaxUp and not pinRejectUp and not predAgainstLong and not zChaseLong and barsSinceChochDn > 3 and not bearDiv and not flowAgainstLong and not tooCloseResist and not overheatLong and not stFlipRecent and stDir == -1 and close > emaSlow
+qualShort = dataOk and score <= -thrShort and adx >= adxMin and volRatio >= volMin and costR <= effCostRMax and not chopVeto and not spring and not unconfDn and not chaseShort and not climaxDn and not pinRejectDn and not predAgainstShort and not zChaseShort and barsSinceChochUp > 3 and not bullDiv and not flowAgainstShort and not tooCloseSupport and not overheatShort and not stFlipRecent and stDir == 1 and close < emaSlow
 candidateDir = qualLong ? 1 : qualShort ? -1 : 0
 gradeText = candidateDir == 0 ? "觀察" : math.abs(score) >= 85 ? "S++" : math.abs(score) >= 75 ? "S+" : math.abs(score) >= 65 ? "S" : math.abs(score) >= 50 ? "A" : "B"
 
@@ -268,6 +275,9 @@ if barstate.isconfirmed
         pendingDir := 0
         pendingCnt := 0
     else if candidateDir == lockedDir
+        pendingDir := 0
+        pendingCnt := 0
+    else if math.abs(score) < (candidateDir == 1 ? thrLong : thrShort) + 10
         pendingDir := 0
         pendingCnt := 0
     else
@@ -366,13 +376,13 @@ if showPredLines and predDir != 0 and barstate.islast
     lnPredT := f_line(predTarget, color.purple)
     lnPredI := f_line(predInvalid, color.orange)
 if signalEvent
-    txt = (dir == 1 ? "做多合格" : "做空合格") + " " + str.tostring(score, "#") + "分\n進場 " + f_price(entryLow) + "–" + f_price(entryHigh) + "\n止損 " + f_price(stopLoss) + "\nTP1 " + f_price(tp1) + " / TP2 " + f_price(tp2)
+    txt = (dir == 1 ? "做多合格" : "做空合格") + " " + str.tostring(score, "#") + "分\n進場 " + f_price(entryLow) + "–" + f_price(entryHigh) + "\n止損 " + f_price(stopLoss) + "\nTP1 " + f_price(tp1) + " / TP2 " + f_price(tp2) + "\n價位15分鐘內有效，逾時重算"
     label.new(bar_index, dir == 1 ? low : high, txt, style=dir == 1 ? label.style_label_up : label.style_label_down, color=dir == 1 ? color.new(color.green, 10) : color.new(color.red, 10), textcolor=color.white, size=size.small)
-    alert("cheng 輕量版 v3 " + syminfo.ticker + " " + txt + "（紙上驗證）", alert.freq_once_per_bar_close)
-alertcondition(signalEvent and dir == 1, "cheng 輕量版 v3 做多合格", "{{ticker}} 做多合格，看圖上進場/止損/TP（紙上驗證）")
-alertcondition(signalEvent and dir == -1, "cheng 輕量版 v3 做空合格", "{{ticker}} 做空合格，看圖上進場/止損/TP（紙上驗證）")
-alertcondition((ut or spring) and barstate.isconfirmed, "cheng 輕量版 v3 假突破", "假突破/掃單，降觀察")
-alertcondition(barstate.isconfirmed and predDir != 0 and predDir != predDir[1], "cheng 輕量版 v3 預測翻向", "集成預測方向改變（未合格不進場）")
+    alert("cheng 輕量版 v4 " + syminfo.ticker + " " + txt + "（紙上驗證）", alert.freq_once_per_bar_close)
+alertcondition(signalEvent and dir == 1, "cheng 輕量版 v4 做多合格", "{{ticker}} 做多合格，看圖上進場/止損/TP（紙上驗證）")
+alertcondition(signalEvent and dir == -1, "cheng 輕量版 v4 做空合格", "{{ticker}} 做空合格，看圖上進場/止損/TP（紙上驗證）")
+alertcondition((ut or spring) and barstate.isconfirmed, "cheng 輕量版 v4 假突破", "假突破/掃單，降觀察")
+alertcondition(barstate.isconfirmed and predDir != 0 and predDir != predDir[1], "cheng 輕量版 v4 預測翻向", "集成預測方向改變（未合格不進場）")
 
 plot(emaFast, "EMA12", color.blue, 1)
 plot(emaSlow, "EMA50", color.orange, 2)
@@ -385,14 +395,14 @@ plotshape(spring and barstate.isconfirmed, "假跌破", shape.triangleup, locati
 plotshape(chochUp and barstate.isconfirmed, "CHoCH上", shape.labelup, location.belowbar, color.teal, size=size.small, text="CHoCH")
 plotshape(chochDn and barstate.isconfirmed, "CHoCH下", shape.labeldown, location.abovebar, color.orange, size=size.small, text="CHoCH")
 
-vetoText = not dataOk ? "缺資料 fail-closed" : chopVeto ? "盤整否決" : ut ? "假突破否決" : spring ? "假跌破否決" : unconfUp or unconfDn ? "突破未放量" : chaseLong or chaseShort ? "追價末端" : climaxUp or climaxDn ? "量能高潮追價" : pinRejectUp or pinRejectDn ? "針線拒絕" : predAgainstLong or predAgainstShort ? "集成強反向" : zChaseLong or zChaseShort ? "價格Z極端" : flowAgainstLong or flowAgainstShort ? "訂單流反向" : htfAgainstLong or htfAgainstShort ? "4H+BTC反向" : tooCloseResist or tooCloseSupport ? "貼近支撐/壓力" : bearDiv or bullDiv ? "RSI背離" : overheatLong or overheatShort ? "RSI過熱" : stFlipRecent ? "Supertrend剛翻轉" : not na(costR) and costR > costRMax ? "costR過高" : not na(adx) and adx < adxMin ? "ADX不足" : not na(volRatio) and volRatio < volMin ? "量比不足" : math.abs(score) < threshold ? "分數未達門檻" : "—"
+vetoText = not dataOk ? "缺資料 fail-closed" : chopVeto ? "盤整否決" : ut ? "假突破否決" : spring ? "假跌破否決" : unconfUp or unconfDn ? "突破未放量" : chaseLong or chaseShort ? "追價末端" : climaxUp or climaxDn ? "量能高潮追價" : pinRejectUp or pinRejectDn ? "針線拒絕" : predAgainstLong or predAgainstShort ? "集成強反向" : zChaseLong or zChaseShort ? "價格Z極端" : flowAgainstLong or flowAgainstShort ? "訂單流反向" : htfAgainstLong or htfAgainstShort ? "4H+BTC反向" : tooCloseResist or tooCloseSupport ? "貼近支撐/壓力" : bearDiv or bullDiv ? "RSI背離" : overheatLong or overheatShort ? "RSI過熱" : stFlipRecent ? "Supertrend剛翻轉" : not na(costR) and costR > effCostRMax ? "costR過高" : not na(adx) and adx < adxMin ? "ADX不足" : not na(volRatio) and volRatio < volMin ? "量比不足" : math.abs(score) < (score >= 0 ? thrLong : thrShort) ? "分數未達門檻(逆BTC+15)" : "—"
 statusText = candidateDir == 1 ? "做多合格" : candidateDir == -1 ? "做空合格" : "觀察"
 lockedText = lockedDir == 1 ? "鎖定做多" : lockedDir == -1 ? "鎖定做空" : "未鎖定"
 var table panel = na
 if panelMode != "關閉" and barstate.islast
     rows = array.from(
          "狀態", statusText + " " + gradeText,
-         "分數/門檻", str.tostring(score, "#") + " / ±" + str.tostring(threshold, "#"),
+         "分數/門檻", str.tostring(score, "#") + " / 多+" + str.tostring(thrLong, "#") + " 空-" + str.tostring(thrShort, "#") + (isVolatile ? " 高波動" : ""),
          "集成預測", ensembleText + " " + str.tostring(ensembleScore, "#") + " 一致" + str.tostring(ensembleAgree) + "/8",
          "預測", predText,
          "5根區間", dataOk ? f_price(predLow) + "–" + f_price(predHigh) : "缺資料",

@@ -1,9 +1,9 @@
 {
  "version": 1,
  "shadow_only": true,
- "refreshed_at_ms": 1798129491423,
- "generated_at_ms": 1798118324701,
- "generated_at_taipei": "2026-12-24T21:18:44+08:00",
+ "refreshed_at_ms": 1798146788524,
+ "generated_at_ms": 1798132828408,
+ "generated_at_taipei": "2026-12-25T01:20:28+08:00",
  "note": "全部 AI agent 統一登錄：方向/信心/時間戳/是否影子。信心是證據強度不是勝率；衝突只降觀察永不升級、不加分不放寬門檻。",
  "registry": [
   {
@@ -65,7 +65,7 @@
    "label": "技術 agent",
    "kind": "rule",
    "license": "自建規則",
-   "source": "quant/agents.py",
+   "source": "自建規則模組",
    "shadow": false,
    "status": "live_vote"
   },
@@ -74,7 +74,7 @@
    "label": "莊家 agent",
    "kind": "rule",
    "license": "自建規則",
-   "source": "quant/agents.py",
+   "source": "自建規則模組",
    "shadow": false,
    "status": "live_vote"
   },
@@ -83,7 +83,7 @@
    "label": "新聞 agent",
    "kind": "rule",
    "license": "自建規則",
-   "source": "quant/agents.py",
+   "source": "自建規則模組",
    "shadow": false,
    "status": "live_vote"
   },
@@ -92,7 +92,7 @@
    "label": "量化 agent",
    "kind": "rule",
    "license": "自建規則",
-   "source": "quant/agents.py",
+   "source": "自建規則模組",
    "shadow": false,
    "status": "live_vote"
   },
@@ -101,7 +101,7 @@
    "label": "風險 agent",
    "kind": "rule",
    "license": "自建規則",
-   "source": "quant/agents.py",
+   "source": "自建規則模組",
    "shadow": false,
    "status": "live_vote"
   },
@@ -110,7 +110,7 @@
    "label": "宏觀 agent",
    "kind": "rule",
    "license": "自建規則",
-   "source": "quant/agents.py",
+   "source": "自建規則模組",
    "shadow": false,
    "status": "live_vote"
   },
@@ -119,7 +119,7 @@
    "label": "SMC 判讀 agent",
    "kind": "diagnostic",
    "license": "自建規則",
-   "source": "quant/trader_logic.py",
+   "source": "自建規則模組",
    "shadow": true,
    "status": "live_diagnostic"
   },
@@ -128,7 +128,7 @@
    "label": "三角收斂 agent",
    "kind": "diagnostic",
    "license": "自建規則",
-   "source": "quant/trader_logic.py",
+   "source": "自建規則模組",
    "shadow": true,
    "status": "live_diagnostic"
   },
@@ -137,7 +137,7 @@
    "label": "爆拉篩選 agent",
    "kind": "diagnostic",
    "license": "自建規則",
-   "source": "quant/pump_screen.py",
+   "source": "自建規則模組",
    "shadow": true,
    "status": "live_diagnostic"
   },
@@ -146,7 +146,7 @@
    "label": "HAR-RV 波動 agent",
    "kind": "diagnostic",
    "license": "自建規則（Corsi 2009 公開模型）",
-   "source": "quant/har_rv.py",
+   "source": "自建規則模組",
    "shadow": true,
    "status": "live_diagnostic"
   },
@@ -155,7 +155,7 @@
    "label": "IV期限/DVOL agent",
    "kind": "diagnostic",
    "license": "自建規則（Deribit 公開 API 免費資料）",
-   "source": "quant/iv_term.py",
+   "source": "自建規則模組",
    "shadow": true,
    "status": "live_diagnostic"
   },
@@ -164,7 +164,7 @@
    "label": "25Δ skew agent",
    "kind": "diagnostic",
    "license": "自建規則（Deribit 公開 API 免費資料）",
-   "source": "quant/skew25.py",
+   "source": "自建規則模組",
    "shadow": true,
    "status": "live_diagnostic"
   },
@@ -173,7 +173,7 @@
    "label": "HMM regime agent",
    "kind": "diagnostic",
    "license": "自建規則（Hamilton 1989 公開模型）",
-   "source": "quant/hmm_regime.py",
+   "source": "自建規則模組",
    "shadow": true,
    "status": "live_diagnostic"
   },
@@ -182,7 +182,7 @@
    "label": "OFI 訂單流 agent",
    "kind": "diagnostic",
    "license": "自建規則（Cont et al. 2014 公開模型）",
-   "source": "quant/ofi.py",
+   "source": "自建規則模組",
    "shadow": true,
    "status": "live_diagnostic"
   }
@@ -196,7 +196,7 @@
      "kind": "ml_model",
      "direction": 1,
      "confidence": 1.0,
-     "timestamp_ms": 1798118324701,
+     "timestamp_ms": 1798132828408,
      "shadow": true,
      "status": "shadow",
      "reason": "24h 預測 +2.55%（影子，不是勝率）"
@@ -206,44 +206,44 @@
      "label": "Toto 2.0-22m",
      "kind": "ml_model",
      "direction": -1,
-     "confidence": 0.2005,
-     "timestamp_ms": 1798118324701,
+     "confidence": 0.3255,
+     "timestamp_ms": 1798132828408,
      "shadow": true,
      "status": "shadow",
-     "reason": "24h 預測 -0.40%（影子，不是勝率）"
+     "reason": "24h 預測 -0.65%（影子，不是勝率）"
     },
     {
      "agent_id": "tirex",
      "label": "TiRex-2",
      "kind": "ml_model",
      "direction": -1,
-     "confidence": 0.128,
-     "timestamp_ms": 1798118324701,
+     "confidence": 0.254,
+     "timestamp_ms": 1798132828408,
      "shadow": true,
      "status": "shadow",
-     "reason": "24h 預測 -0.26%（影子，不是勝率）"
+     "reason": "24h 預測 -0.51%（影子，不是勝率）"
     },
     {
      "agent_id": "chronos",
      "label": "Chronos-2",
      "kind": "ml_model",
      "direction": 1,
-     "confidence": 0.1635,
-     "timestamp_ms": 1798118324701,
+     "confidence": 0.4125,
+     "timestamp_ms": 1798132828408,
      "shadow": true,
      "status": "shadow",
-     "reason": "24h 預測 +0.33%（影子，不是勝率）"
+     "reason": "24h 預測 +0.82%（影子，不是勝率）"
     },
     {
      "agent_id": "timesfm",
      "label": "TimesFM 2.5",
      "kind": "ml_model",
      "direction": -1,
-     "confidence": 0.0665,
-     "timestamp_ms": 1798118324701,
+     "confidence": 0.1235,
+     "timestamp_ms": 1798132828408,
      "shadow": true,
      "status": "shadow",
-     "reason": "24h 預測 -0.13%（影子，不是勝率）"
+     "reason": "24h 預測 -0.25%（影子，不是勝率）"
     }
    ],
    "aggregate": {
@@ -264,7 +264,7 @@
      "kind": "ml_model",
      "direction": 1,
      "confidence": 0.965,
-     "timestamp_ms": 1798118324701,
+     "timestamp_ms": 1798132828408,
      "shadow": true,
      "status": "shadow",
      "reason": "24h 預測 +1.93%（影子，不是勝率）"
@@ -274,44 +274,44 @@
      "label": "Toto 2.0-22m",
      "kind": "ml_model",
      "direction": -1,
-     "confidence": 0.3605,
-     "timestamp_ms": 1798118324701,
+     "confidence": 0.216,
+     "timestamp_ms": 1798132828408,
      "shadow": true,
      "status": "shadow",
-     "reason": "24h 預測 -0.72%（影子，不是勝率）"
+     "reason": "24h 預測 -0.43%（影子，不是勝率）"
     },
     {
      "agent_id": "tirex",
      "label": "TiRex-2",
      "kind": "ml_model",
      "direction": -1,
-     "confidence": 0.614,
-     "timestamp_ms": 1798118324701,
+     "confidence": 0.767,
+     "timestamp_ms": 1798132828408,
      "shadow": true,
      "status": "shadow",
-     "reason": "24h 預測 -1.23%（影子，不是勝率）"
+     "reason": "24h 預測 -1.53%（影子，不是勝率）"
     },
     {
      "agent_id": "chronos",
      "label": "Chronos-2",
      "kind": "ml_model",
      "direction": -1,
-     "confidence": 0.1815,
-     "timestamp_ms": 1798118324701,
+     "confidence": 0.032,
+     "timestamp_ms": 1798132828408,
      "shadow": true,
      "status": "shadow",
-     "reason": "24h 預測 -0.36%（影子，不是勝率）"
+     "reason": "24h 預測 -0.06%（影子，不是勝率）"
     },
     {
      "agent_id": "timesfm",
      "label": "TimesFM 2.5",
      "kind": "ml_model",
      "direction": -1,
-     "confidence": 0.334,
-     "timestamp_ms": 1798118324701,
+     "confidence": 0.2435,
+     "timestamp_ms": 1798132828408,
      "shadow": true,
      "status": "shadow",
-     "reason": "24h 預測 -0.67%（影子，不是勝率）"
+     "reason": "24h 預測 -0.49%（影子，不是勝率）"
     }
    ],
    "aggregate": {
@@ -331,11 +331,11 @@
    "label": "FinBERT 情緒",
    "kind": "sentiment",
    "direction": 1,
-   "confidence": 0.21679999999999994,
-   "timestamp_ms": 1798118324701,
+   "confidence": 0.22040000000000004,
+   "timestamp_ms": 1798132828408,
    "shadow": true,
    "status": "shadow",
-   "reason": "新聞情緒正 29%／負 18%，只作背景"
+   "reason": "新聞情緒正 31%／負 20%，只作背景"
   }
  ]
 }
