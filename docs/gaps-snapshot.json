@@ -1,7 +1,7 @@
 {
  "version": 1,
- "generatedAt": "2026-12-25T09:14:08.773Z",
- "generatedAtMs": 1798190048773,
+ "generatedAt": "2026-12-25T10:03:11.756Z",
+ "generatedAtMs": 1798192991756,
  "disclaimer": "研究/紙上驗證用途，非投資建議、不下真單、不保證獲利或勝率；資料可能延遲或缺失（缺口見 status/errors），決策前看即時資料。",
  "freshness": {
   "staleAfterMs": 21600000
@@ -419,8 +419,8 @@
    {
     "symbol": "USDC",
     "address": "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48",
-    "top10Pct": 25.519667,
-    "top50Pct": 44.874129,
+    "top10Pct": 25.511876,
+    "top50Pct": 44.860428,
     "holdersSampled": 50,
     "verdict": "前10持幣 <50%：分布相對分散，中性觀察"
    }
@@ -465,14 +465,14 @@
     "label": "OKX Hot Wallet 5",
     "address": "0x559432E18b281731c054cD703D4B49872BE4ed53",
     "source": "Etherscan 標籤 OKX: Hot Wallet 5",
-    "inUsd4h": 65403483.61797485,
-    "outUsd4h": 70224197.50846918,
-    "netUsd4h": -4820713.890494332,
-    "txCount": 6661,
+    "inUsd4h": 64961005.002736755,
+    "outUsd4h": 68323183.04586218,
+    "netUsd4h": -3362178.0431254283,
+    "txCount": 7072,
     "scanOk": true
    }
   ],
-  "totalNetUsd4h": -4820713.890494332,
+  "totalNetUsd4h": -3362178.0431254283,
   "verdict": "標籤錢包淨流入出未達 $50M 警示門檻（僅4個公開標籤錢包、非全市場），中性觀察",
   "note": "僅 Ethereum 主網 4 個公開標籤交易所錢包穩定幣淨額，非全市場交易所淨流入（CryptoQuant/Glassnode 為付費）"
  },

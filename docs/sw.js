@@ -3,7 +3,7 @@
    只快取同站靜態殼層（html/js/svg/manifest）stale-while-revalidate：
    進站先開舊殼、背景抓新版；行情 API 與 scan-snapshot.json 永不快取，
    訊號價位只來自即時掃描或標時間的快照，不拿舊頁面價位開單。 */
-var SHELL_CACHE = "dh-shell-v1225-2200";
+var SHELL_CACHE = "dh-shell-v1225-2300";
 var SHELL = ["./", "index.html", "push.js", "push-config.js", "liq.js", "us-cfd.js", "news.js", "altcoin.js", "quant.js", "traders.js", "calibration.js", "knowledge.js", "agents.js", "congress.js", "context.js", "research.js", "forums.js", "models.js", "risk.js", "selfheal.js", "insights.js", "futures.js", "gaps.js", "tw-layer.js", "pump.js", "alert-history.js", "refresh10s.js", "terminal.css", "icon.svg", "logo.svg", "manifest.webmanifest"];
 self.addEventListener("install", function (e) {
   e.waitUntil(caches.open(SHELL_CACHE).then(function (c) {
