@@ -1,13 +1,9 @@
 "use strict";
-/* 山寨脈絡（後台 altcoin_context.mjs 每小時產生、隨約 4 小時排程發布）
-   現貨/合約背離、族群輪動、深度+假牆、市值結構、鏈上、事件日曆。
-   只警告/降級，不加分、不放寬門檻；缺資料標示 fail-closed。 */
+/* 山寨脈絡：只警告降級不加分，缺資料 fail-closed。 */
 (function () {
   function esc(s) { return (typeof s === "string" ? s : typeof s === "number" && Number.isFinite(s) ? String(s) : "").replace(/[&<>"']/g, function (c) {
     return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
-  /* 可觀測性：重抓失敗時舊面板不得看起來健康——摘要加警示＋面板內橫幅，
-     明說顯示的是上一份快照；下次重抓成功整面板取代即清除。 */
-  function markRefreshFail(el) {
+    function markRefreshFail(el) {
     if (!el || (el.getAttribute && el.getAttribute("data-dh-refresh-fail") === "1")) return;
     try { el.setAttribute("data-dh-refresh-fail", "1"); } catch (e) {}
     var sum = el.querySelector ? el.querySelector(".liq-sum, .reco-badge") : null;
@@ -17,8 +13,7 @@
       '<p class="pool-info" role="status">⚠ 本輪更新失敗（抓取失敗或格式異常）：以上是上一份快照，'
       + '年齡以摘要時間為準，只作背景、不作現況依據；背景自動重試。</p>');
   }
-  /* 無障礙二審：整面板取代保留焦點（共用 helper 在 push.js） */
-  var swapPanel=(window.__dhA11y&&window.__dhA11y.swap)||function(e,h,f){
+    var swapPanel=(window.__dhA11y&&window.__dhA11y.swap)||function(e,h,f){
     var w=document.createElement("div");w.innerHTML=h;
     if(e&&e.replaceWith&&w.firstChild){var o=e.open,n=w.firstChild;e.replaceWith(n);
       if("open"in n)n.open=o;}
@@ -40,8 +35,7 @@
     var anchor = document.getElementById("newsDetails");
     if (!anchor) return;
     var existing = document.getElementById("altcoinDetails");
-    var wasOpen = !!(existing && existing.open); /* 重抓成功整面板取代，年齡/結論才會更新 */
-    if (!d || typeof d !== "object" || Array.isArray(d)) { renderFail(); return; }
+    var wasOpen = !!(existing && existing.open);     if (!d || typeof d !== "object" || Array.isArray(d)) { renderFail(); return; }
     var coins = d.coins && typeof d.coins === "object" && !Array.isArray(d.coins) ? d.coins : {};
     var bad = Object.keys(coins).filter(function (s) { return coins[s] && typeof coins[s] === "object"
         && (coins[s].level === "downgrade" || coins[s].level === "warning"); })
@@ -50,10 +44,7 @@
     var downN = bad.filter(function (s) { return coins[s].level === "downgrade"; }).length;
     var genOk = typeof d.generatedAt==="number"&&Number.isFinite(d.generatedAt)&&d.generatedAt>0&&d.generatedAt<=Date.now()+60000;
     var ageMs = genOk ? Math.max(0, Date.now() - d.generatedAt) : null;
-    var ageMin = ageMs == null ? null : Math.floor(ageMs / 60000); /* 顯示取整，判定用精確 ageMs 與 index 守衛同窗 */
-    /* 與守衛同窗：<=180新鮮；181-300偏舊仍否決；>300過期停用。
-       4 小時發布+產生/Pages延遲正常最舊約5小時，3小時窗會系統性失效。 */
-    var stale = ageMs == null || ageMs > 300 * 60000, aging = !stale && ageMs > 180 * 60000;
+    var ageMin = ageMs == null ? null : Math.floor(ageMs / 60000);         var stale = ageMs == null || ageMs > 300 * 60000, aging = !stale && ageMs > 180 * 60000;
     var snapTime = genOk ? new Date(d.generatedAt).toLocaleString("zh-TW",{timeZone:"Asia/Taipei",month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit",hour12:false, hourCycle: "h23"}) : "時間不明";
     var html = '<details class="panel liq-panel count" id="altcoinDetails">'
       + '<summary>山寨脈絡 · 背離/族群/深度/事件 <span class="liq-sum">'
@@ -61,6 +52,7 @@
       + (stale ? '<p class="pool-info">⚠ 山寨脈絡快照已逾 5 小時過期：以下結論降級為背景參考，不用舊脈絡否決或背書訊號，等下次約 4 小時排程發布。</p>' : '')
       + (aging ? '<p class="pool-info">快照 ' + snapTime + ' 已 ' + ageMin + ' 分鐘（偏舊）：後台每小時產生但約 4 小時才發布，5 小時窗內降級仍否決做多（假否決只漏訊號、不用舊脈絡背書）；逾 5 小時停用。警告（warning）只提醒不否決，降級（downgrade）才否決。</p>' : '<p class="pool-info">快照 ' + snapTime + '（' + (ageMin==null?'時間異常':ageMin + ' 分鐘前') + '，5 小時窗內）：降級才否決做多，警告只提醒。</p>')
       + ((d.market && d.market.sectorConclusion) ? '<p class="pool-info">' + esc(d.market && d.market.sectorConclusion) + '</p>' : '')
+      + (d.market?.altcoinStrength?.conclusion ? '<p class="pool-info">' + esc(d.market.altcoinStrength.conclusion) + '</p>' : '')
       + ((d.market && d.market.onchain && d.market.onchain.conclusion) ? '<p class="pool-info">' + esc(d.market && d.market.onchain && d.market.onchain.conclusion) + '</p>' : '')
       + ((d.market && d.market.eventConclusion) ? '<p class="pool-info">' + esc(d.market && d.market.eventConclusion) + '</p>' : '')
       + ((d.unlockNote) ? '<p class="pool-info">' + esc(d.unlockNote) + '</p>' : '')
@@ -71,7 +63,11 @@
       var c = coins[s];
       html += '<p class="pool-info"><b>' + esc(s) + '</b> '
         + (stale ? "（過期背景）" : "") + (c.level === "downgrade" ? "⚠降級" : "⚠警告") + '：' + esc(c.conclusion || "結論缺失，fail-closed 不追單")
-        + '<br>' + esc((Array.isArray(c.reasons) ? c.reasons.filter(function (r) { return typeof r === "string" && r; }) : []).join("；") || "原因缺失，fail-closed 不追單") + '</p>';
+        + '<br>' + esc((Array.isArray(c.reasons) ? c.reasons.filter(function (r) { return typeof r === "string" && r; }) : []).join("；") || "原因缺失，fail-closed 不追單")
+        + (c.oiQuadrant?.label ? '<br>OI 象限：' + esc(c.oiQuadrant.label) + '，' + esc(c.oiQuadrant.action) : '')
+        + (c.emaStructure?.label ? '<br>均線結構：' + esc(c.emaStructure.label) + '，' + esc(c.emaStructure.action) : '')
+        + (c.leverage?.fundingDispersion?.conclusion ? '<br>' + esc(c.leverage.fundingDispersion.conclusion) : '')
+        + '</p>';
     });
     if (bad.length > 20) html += '<p class="pool-info">降級＋警告共 ' + bad.length + ' 幣，僅列前 20 幣（降級優先）。</p>';
     if (!bad.length) html += '<p class="pool-info">' + (stale || !Object.keys(coins).length
@@ -82,9 +78,7 @@
     var el = document.getElementById("altcoinDetails"); if (el) el.open = wasOpen;
     supplement(d, bad.slice(0, 5), ageMs);
   }
-  /* 後端缺失/過期 -> 手機直連補抓：Bybit/Binance 批量費率+OI（官方公開端點），
-     OKX/Bitget 僅在後端來源失敗或快照偏舊（>180分）時補。只顯示、不改守衛判定。 */
-  function fetchFirst(hosts, path) {
+    function fetchFirst(hosts, path) {
     var i = 0;
     function go() {
       if (i >= hosts.length) return Promise.reject(new Error("unreachable"));
@@ -101,12 +95,7 @@
     if (typeof v !== "string" || !/^[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?$/.test(v.trim())) return null;
     var n = Number(v); return Number.isFinite(n) ? n : null;
   }
-  /* 費率顯示 %/8h 前先正規化：間隔因幣而異（OKX WIF/PENGU 4h、Bitget
-     370/927幣4h·6幣1h，2026-12-25實測），批量 ticker 本身無間隔欄位，
-     另抓間隔表（Bybit instruments-info fundingInterval分鐘／Binance
-     fundingInfo 只列調整幣·不在表=預設8h／Bitget contracts fundInterval），
-     每家批量1次、只在補抓時打。間隔不明顯示缺失 fail-closed，不假設8h。 */
-  function funding8h(f, intervalHours) {
+    function funding8h(f, intervalHours) {
     if (f == null || !Number.isFinite(f) || !(Math.abs(f) <= 0.1)) return null;
     if (intervalHours == null || !Number.isFinite(intervalHours)
         || intervalHours < 1 || intervalHours > 24) return null;
@@ -124,9 +113,7 @@
     var n = apiNum(v), now = Date.now();
     return n != null && n > 0 && n <= now + 60000 && now - n <= maxAge;
   }
-  /* 直連錯誤訊息消毒：損壞回應（null/HTML/型別全錯）會讓 Error 訊息變成
-     "retCode undefined"/"Cannot read properties..."，只透傳可辨識的短錯誤碼。 */
-  function errText(e) {
+    function errText(e) {
     var m = String(e || "");
     if (/\b(undefined|null|NaN)\b/.test(m)) return "回應格式異常";
     return /^(HTTP \d{3}|Bybit retCode -?\d+|Bitget code [\w-]{1,16}|OKX code [\w-]{1,16}|Bybit 資料過期|Binance fundingInfo not array|Bybit instruments empty|Bitget contracts empty|unreachable|Failed to fetch|Load failed|NetworkError.*|The operation was aborted.*|AbortError.*)$/.test(m)
@@ -228,8 +215,7 @@
   window.DHAltcoin = { _render: render, _funding8h: funding8h, _okxFundingIntervalHours: okxFundingIntervalHours };
   var tries = 0, lastLoadAt = 0, loading = false;
   function load() {
-    if (loading) return; /* 回前景/定期/重試併發不重疊抓，防舊回應蓋新快照 */
-    loading = true; lastLoadAt = Date.now();
+    if (loading) return;     loading = true; lastLoadAt = Date.now();
     fetch("altcoin-context.json?t=" + Date.now(), { cache: "no-store" })
       .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
       .then(function (d) { if (!d || d.version !== 1 || (d.status !== "ok" && d.status !== "partial")) throw new Error("altcoin contract"); tries = 0; render(d); })
@@ -237,9 +223,7 @@
       .finally(function () { loading = false; });
   }
   load();
-  /* 成功後也要更新：PWA 隔天回前景/長開時舊快照年齡標籤與結論會冒充現況。
-     回前景逾15分鐘或失敗面板即重抓；前景每15分鐘檢查一次（重試上限用完也能恢復）。 */
-  document.addEventListener("visibilitychange", function () {
+    document.addEventListener("visibilitychange", function () {
     var el = document.getElementById("altcoinDetails");
     if (!document.hidden && ((el && el.getAttribute && el.getAttribute("data-dh-fail") === "1")
         || Date.now() - lastLoadAt > 15 * 60000)) load();
