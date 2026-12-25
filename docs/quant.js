@@ -260,18 +260,22 @@ function cardHtml(o,at){
       +'<div class="reason"><ul>'+(Array.isArray(m.notes)?m.notes:[]).map(function(n){return "<li>"+esc2(n)+"</li>";}).join("")+"</ul></div>";
   }).join("");
   var ens=(typeof o.ensemble==="number"&&Number.isFinite(o.ensemble)&&o.ensemble>=-100&&o.ensemble<=100)?o.ensemble:null;
-  return '<article class="card '+dirCls+'">'
-    +'<div class="card-head"><h3 class="sym">'+esc2(o.name)+'<small>'+esc2(o.zh)+" · "+esc2(o.cls)+'</small></h3>'
-    +'<span class="badge '+(effDir==="long"?"long":effDir==="short"?"short":"watch")+'">'+badge+(effDir!=="watch"&&!stale&&o.grade!=="—"&&["S++","S+","S","A","B"].indexOf(o.grade)>=0?" "+o.grade:"")+'</span>'
-    +'<div class="pricebox"><div class="price mono">'+fmtP(num(o.close))+'</div>'
-    +'<div class="chg mono '+cls+'">'+fmtPct(chg)+'</div></div></div>'
+  var showLv=!stale&&conflict!=="conflict"&&effDir!=="watch";
+  var sub=showLv?"進場區 "+fmtP(o.entryLo)+"–"+fmtP(o.entryHi)+" · 止損 "+fmtP(o.sl)+" · TP1 "+fmtP(o.tp1)+" · 集成 "+(ens==null?"—":ens)
+    :"集成 "+(ens==null?"—":ens)+" · "+(stale?"資料過舊，只觀察":conflict==="conflict"?"與主訊號不一致，不給價位":"未達嚴格共識，只觀察");
+  return '<details class="card sig-row '+dirCls+'"><summary class="sig-head">'
+    +'<span class="sig-l1"><h3 class="sym">'+esc2(o.name)+'</h3>'
+    +'<span class="sig-status badge '+(effDir==="long"?"long up":effDir==="short"?"short down":"watch muted-txt")+'">'+badge+(effDir!=="watch"&&!stale&&o.grade!=="—"&&["S++","S+","S","A","B"].indexOf(o.grade)>=0?" "+o.grade:"")+'</span>'
+    +'<span class="price mono">'+fmtP(num(o.close))+'</span>'
+    +'<span class="chg mono '+cls+'">'+fmtPct(chg)+'</span></span>'
+    +'<span class="sig-l2 mono">'+esc2(sub)+'</span></summary><div class="sig-detail"><div class="sig-src">'+esc2(o.zh)+" · "+esc2(o.cls)+'</div>'
     +'<div class="score-row mono"><span>集成 '+(ens==null?"—":ens)+'</span>'
     +'<div class="score-bar" aria-hidden="true"><i style="left:'+(ens==null?50:(ens>=0?50:50+ens/2))+'%;width:'+(ens==null?0:Math.abs(ens)/2)+'%;background:var(--'+(ens>=0?"long":"short")+')"></i><span class="zero"></span></div>'
     +'<span>'+(stale?"觀察（舊資料）":effDir==="watch"?"觀察":effDir==="long"?"偏多":"偏空")+'</span></div>'
     +'<div class="observe-note">'+esc2(stale?"資料過舊：原量化結論已降為觀察，不作方向依據，切回量化分頁重掃後再判斷。":effDir==="watch"&&o.dir!=="watch"?"方向與集成/價位不一致，fail-closed 降觀察，不給價位。":(o.conclusion||""))+(conflict==="unverified"&&o.m==="crypto"&&effDir!=="watch"?" 主訊號尚未掃完核對，價位僅量化預測、非主訊號合格。":"")+"</div>"
     +lv+range
     +'<details class="analysis-fold"><summary>四模型投票明細<span class="sr-only">（'+esc2(o.name)+'）</span></summary>'+modelRows+"</details>"
-    +"</article>";
+    +"</div></details>";
 }
 function render(){
   var box=el("quantCards"),meta=el("quantMeta");

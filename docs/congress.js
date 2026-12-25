@@ -32,10 +32,13 @@
   }
   function cardHtml(r) {
     var buy = isBuy(r.type), sell = isSell(r.type);
-    return '<article class="card count">'
-      + '<div class="card-head"><h3 class="sym">' + esc(r.ticker)
-      + '<small>' + esc(r.asset) + (r.ticker === "ANT" ? "（美股代號）" : "") + '</small></h3>'
-      + '<span class="badge ' + (buy ? "long" : sell ? "short" : "watch") + '">' + esc(typeZh(r.type)) + '</span></div>'
+    return '<details class="card sig-row count"><summary class="sig-head">'
+      + '<span class="sig-l1"><h3 class="sym">' + esc(r.ticker) + '</h3>'
+      + '<span class="sig-status badge ' + (buy ? "long up" : sell ? "short down" : "watch muted-txt") + '">' + esc(typeZh(r.type)) + '</span>'
+      + '<span class="price mono">' + esc(r.amountRange || "未揭露") + '</span>'
+      + '<span class="chg mono">' + (Number.isInteger(r.lagDays) && r.lagDays >= 0 ? r.lagDays + " 天" : "—") + '</span></span>'
+      + '<span class="sig-l2">' + esc(r.member) + ' · 交易日 ' + esc(r.tradeDate) + ' · ' + esc(conclusion(r)) + '</span></summary>'
+      + '<div class="sig-detail"><div class="sig-src">' + esc(r.asset) + (r.ticker === "ANT" ? "（美股代號）" : "") + '</div>'
       + '<p class="pool-info"><b>' + esc(r.member) + '</b> ' + esc(chamberZh(r.chamber))
       + (r.state ? " · " + esc(r.state) : "") + (r.party ? " · " + esc(r.party) : "")
       + (r.owner ? " · 帳戶 " + esc(r.owner) : "") + '</p>'
@@ -45,7 +48,7 @@
       + (r.late === true ? ' · <b>逾期申報</b>' : "") + '</p>'
       + '<div class="observe-note">' + esc(conclusion(r)) + '</div>'
       + (officialDoc(r.docUrl) ? '<p class="pool-info"><a href="' + esc(r.docUrl) + '" target="_blank" rel="noopener noreferrer" aria-label="官方申報文件：' + esc(r.ticker) + '（' + esc(r.member) + '，回查來源，新視窗開啟）">官方申報文件（回查來源）<span aria-hidden="true">（新視窗）</span></a></p>' : "")
-      + '</article>';
+      + '</div></details>';
   }
   var countTimer = null;
   function announceCount(n) {

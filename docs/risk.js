@@ -216,7 +216,15 @@
         + "<br>餘額為 RPC 快照＋近約 4 小時大額穩定幣轉帳掃描，非即時轉帳監控。</p>";
       if (!whales.length) whtml += '<p class="pool-info">觀測清單缺失，不造假。</p>';
       whales.forEach(function (w) {
-        whtml += '<p class="pool-info">' + (w.anomaly ? "⚠ 異常 " : "") + "<b>"
+        var netOk = typeof w.bigInUsd4h === "number" && Number.isFinite(w.bigInUsd4h) && w.bigInUsd4h >= 0
+          && typeof w.bigOutUsd4h === "number" && Number.isFinite(w.bigOutUsd4h) && w.bigOutUsd4h >= 0;
+        whtml += '<details class="card sig-row"><summary class="sig-head">'
+          + '<span class="sig-l1"><h3 class="sym">' + esc(w.label) + '</h3>'
+          + '<span class="sig-status ' + (w.anomaly ? "watch-txt" : "muted-txt") + '">' + (w.anomaly ? "⚠ 異常" : "平靜") + '</span>'
+          + '<span class="price mono">' + usd(w.stableUsd) + '</span>'
+          + '<span class="chg mono">' + (w.stableChgPctVsPrev != null ? pctVal(w.stableChgPctVsPrev) : "—") + '</span></span>'
+          + '<span class="sig-l2 mono">近 4h 大額淨流 ' + (netOk ? usd(w.bigInUsd4h - w.bigOutUsd4h) : "缺失（掃描未完成）") + ' · ' + esc(w.conclusion) + '</span></summary>'
+          + '<div class="sig-detail"><p class="pool-info">' + (w.anomaly ? "⚠ 異常 " : "") + "<b>"
           + esc(w.label) + "</b> " + (typeof w.address === "string" && w.address.length >= 12
               ? esc(w.address.slice(0, 8)) + "…" + esc(w.address.slice(-4)) : "地址缺失")
           + " · 穩定幣 " + usd(w.stableUsd)
@@ -224,12 +232,8 @@
               && w.ethBalance >= 0 ? w.ethBalance.toFixed(2) : "缺失")
           + (w.stableChgPctVsPrev != null
               ? " · 較上輪 " + pctVal(w.stableChgPctVsPrev) : "")
-          + " · 近 4h 大額淨流 " + (typeof w.bigInUsd4h !== "number"
-              || !Number.isFinite(w.bigInUsd4h) || w.bigInUsd4h < 0
-              || typeof w.bigOutUsd4h !== "number"
-              || !Number.isFinite(w.bigOutUsd4h) || w.bigOutUsd4h < 0
-              ? "缺失（掃描未完成）" : usd(w.bigInUsd4h - w.bigOutUsd4h))
-          + "<br>來源：" + esc(w.source) + "；" + esc(w.conclusion) + "</p>";
+          + " · 近 4h 大額淨流 " + (netOk ? usd(w.bigInUsd4h - w.bigOutUsd4h) : "缺失（掃描未完成）")
+          + "<br>來源：" + esc(w.source) + "；" + esc(w.conclusion) + "</p></div></details>";
       });
       whtml += '<p class="pool-info">大戶觀測只警告：標籤為公開資料推估、可能誤判僅供參考，不作方向依據、不保證獲利。</p></div></details>';
       var riskEl = document.getElementById("riskDetails");

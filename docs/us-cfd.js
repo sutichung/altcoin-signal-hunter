@@ -150,11 +150,14 @@ function cardHtml(o,kind,at){
     meta.push("距 52 週高 <b>"+fmtPct((num(o.close)/pos(o.price_52_week_high)-1)*100)+"</b>");
   var rs=(Array.isArray(o.reasons)?o.reasons:[]).map(function(r){return "<li>"+esc2(r)+"</li>";}).join("");
   var cs=(Array.isArray(o.counter)&&o.counter.length)?'<ul class="counter">'+o.counter.map(function(r){return "<li>反方："+esc2(r)+"</li>";}).join("")+"</ul>":"";
-  return '<article class="card '+dirCls+'">'
-    +'<div class="card-head"><h3 class="sym">'+esc2(o.name)+'<small>'+esc2(o.zh)+'</small></h3>'
-    +'<span class="badge '+(effDir==="long"?"long":effDir==="short"?"short":"watch")+'">'+badge+(effDir!=="watch"&&!stale&&o.grade!=="—"&&["S++","S+","S","A","B"].indexOf(o.grade)>=0?" "+o.grade:"")+'</span>'
-    +'<div class="pricebox"><div class="price mono">'+fmtP(num(o.close))+'</div>'
-    +'<div class="chg mono '+cls+'">'+fmtPct(chg)+'</div></div></div>'
+  var sub=(!stale&&effDir!=="watch")?"進場區 "+fmtP(o.entryLo)+"–"+fmtP(o.entryHi)+" · 止損 "+fmtP(o.sl)+" · TP1 "+fmtP(o.tp1)+" · 分數 "+(sc==null?"—":sc)
+    :"分數 "+(sc==null?"—":sc)+" · "+(stale?"資料過舊，只觀察":(Array.isArray(o.counter)&&o.counter.length?o.counter[0]:"未達合格門檻，只觀察"));
+  return '<details class="card sig-row '+dirCls+'"><summary class="sig-head">'
+    +'<span class="sig-l1"><h3 class="sym">'+esc2(o.name)+'</h3>'
+    +'<span class="sig-status badge '+(effDir==="long"?"long up":effDir==="short"?"short down":"watch muted-txt")+'">'+badge+(effDir!=="watch"&&!stale&&o.grade!=="—"&&["S++","S+","S","A","B"].indexOf(o.grade)>=0?" "+o.grade:"")+'</span>'
+    +'<span class="price mono">'+fmtP(num(o.close))+'</span>'
+    +'<span class="chg mono '+cls+'">'+fmtPct(chg)+'</span></span>'
+    +'<span class="sig-l2 mono">'+esc2(sub)+'</span></summary><div class="sig-detail"><div class="sig-src">'+esc2(o.zh)+'</div>'
     +'<div class="score-row mono"><span>分數 '+(sc==null?"—":sc)+'</span>'
     +'<div class="score-bar" aria-hidden="true"><i style="left:'+(sc==null?50:(sc>=0?50:50+sc/2))+'%;width:'+(sc==null?0:Math.abs(sc)/2)+'%;background:var(--'+(sc>=0?"long":"short")+')"></i><span class="zero"></span></div>'
     +'<span>'+(stale?"觀察（舊資料）":effDir==="watch"?"觀察":effDir==="long"?"偏多":"偏空")+'</span></div>'
@@ -163,7 +166,7 @@ function cardHtml(o,kind,at){
     +'<details class="analysis-fold"><summary>分析理由 · 新聞查證<span class="sr-only">（'+esc2(o.name)+'）</span></summary><div class="reason"><ul>'+rs+"</ul>"+cs
     +(window.DHNews?'<p class="pool-info">新聞查證與論壇：'+esc2(DHNews.forMarket(kind==="us"?"stocks":"forex",o.dir==="long"?1:o.dir==="short"?-1:0,o.name))+"</p>":"")
     +"</div></details>"
-    +"</article>";
+    +"</div></details>";
 }
 
 function freshnessText(at,now){

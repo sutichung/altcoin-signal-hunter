@@ -91,9 +91,14 @@
     var priceOk = fin(x.price) != null && x.price > 0 && x.price <= 1e9;
     var chgOk = fin(x.changePct) != null && x.changePct >= -100 && x.changePct <= 100;
     var rsiOk = fin(x.rsi) != null && x.rsi >= 0 && x.rsi <= 100;
-    return '<article class="signal-card fut-card"><div class="sig-left">' +
-      '<h3 class="sig-symbol" style="margin:0">' + esc(x.name) + ' <span class="tag ' + vCls + '">' + esc(verdict) +
-      (verdict === "可做單機會" ? '·' + esc(x.side) : '') + '</span></h3>' +
+    var sub = shareOk ? '多 ' + x.longSharePct.toFixed(1) + '% / 空 ' + x.shortSharePct.toFixed(1) + '% · ' + esc(x.direction) + (scoreOk ? ' · 分數 ' + (Math.trunc(x.score * 10) / 10) : '')
+      : esc((Array.isArray(x.reasons) ? x.reasons.filter(function (r) { return typeof r === "string"; }) : []).join("；") || "資料不足，只觀察");
+    return '<details class="card sig-row signal-card fut-card"><summary class="sig-head">' +
+      '<span class="sig-l1"><h3 class="sym sig-symbol" style="margin:0">' + esc(x.name) + '</h3>' +
+      '<span class="sig-status tag ' + vCls + '">' + esc(verdict) + (verdict === "可做單機會" ? '·' + esc(x.side) : '') + '</span>' +
+      '<span class="price mono">' + (priceOk ? fmt(x.price) : "缺失") + '</span>' +
+      '<span class="chg mono ' + (chgOk ? (x.changePct >= 0 ? "up" : "down") : "") + '">' + (chgOk ? (Number(x.changePct.toFixed(2)) === 0 ? "0.00" : (x.changePct >= 0 ? "+" : "") + x.changePct.toFixed(2)) + '%' : '—') + '</span></span>' +
+      '<span class="sig-l2 mono">' + sub + '</span></summary><div class="sig-detail"><div class="sig-left">' +
       '<div class="sig-meta mono">' + (stale ? '快照價 ' : '現價 ') + (priceOk ? fmt(x.price) : "缺失") + (chgOk ? '（' + (Number(x.changePct.toFixed(2)) === 0 ? "0.00" : (x.changePct >= 0 ? "+" : "") + x.changePct.toFixed(2)) + '%）' : '') +
       (rsiOk ? ' · RSI ' + fmt(x.rsi) : '') + '</div>' + bar + extra +
       '<div class="sig-meta">' + esc((Array.isArray(x.reasons) ? x.reasons.filter(function (r) { return typeof r === "string"; }) : []).join("；")) + '</div>' +
@@ -101,7 +106,7 @@
         : verdict === "不做" ? '<div class="sig-meta">結論不做：不顯示進場計畫價位，等觸發條件成立再評估。</div>'
         : planHtml("做多計畫", x.longPlan, "fut-plan-long", verdict === "可做單機會" && x.side === "做多") +
           planHtml("做空計畫", x.shortPlan, "fut-plan-short", verdict === "可做單機會" && x.side === "做空")) +
-      '</div></article>';
+      '</div></div></details>';
   }
   function render(d) {
     var box = el("futMeta"); if (!box) return;
@@ -141,18 +146,23 @@
         && (fin(t.putCallOiRatio) == null || (t.callOi > 0
           && Math.abs(t.putCallOiRatio - t.putOi / t.callOi) <= 0.02 + 0.02 * (t.putOi / t.callOi)));
       if (!txoOk) {
-        html += '<article class="signal-card fut-card"><div class="sig-left">'
-          + '<h3 class="sig-symbol" style="margin:0">台指選擇權 TXO</h3>'
-          + '<div class="sig-meta">TXO 資料異常（OI/Max Pain/P-C 不一致），fail-closed 不給判讀。</div></div></article>';
+        html += '<details class="card sig-row signal-card fut-card"><summary class="sig-head">'
+          + '<span class="sig-l1"><h3 class="sym sig-symbol" style="margin:0">台指選擇權 TXO</h3>'
+          + '<span class="sig-status muted-txt">不做</span><span class="price mono">—</span><span class="chg mono">—</span></span>'
+          + '<span class="sig-l2">TXO 資料異常，fail-closed 不給判讀</span></summary>'
+          + '<div class="sig-detail"><div class="sig-meta">TXO 資料異常（OI/Max Pain/P-C 不一致），fail-closed 不給判讀。</div></div></details>';
       } else
-      html += '<article class="signal-card fut-card"><div class="sig-left">' +
-        '<h3 class="sig-symbol" style="margin:0">台指選擇權 TXO ' + esc(t.month) + ' <span class="tag tag-neutral">' + esc(stale ? "等觸發現在不做（快照偏舊）" : (["等觸發現在不做", "不做"].indexOf(t.verdict) >= 0 ? t.verdict : "等觸發現在不做（TXO日資料封頂）")) + '</span></h3>' +
+      html += '<details class="card sig-row signal-card fut-card"><summary class="sig-head">' +
+        '<span class="sig-l1"><h3 class="sym sig-symbol" style="margin:0">台指選擇權 TXO ' + esc(t.month) + '</h3>' +
+        '<span class="sig-status tag tag-neutral">' + esc(stale ? "等觸發現在不做（快照偏舊）" : (["等觸發現在不做", "不做"].indexOf(t.verdict) >= 0 ? t.verdict : "等觸發現在不做（TXO日資料封頂）")) + '</span>' +
+        '<span class="price mono">' + fmt(t.maxPain) + '</span><span class="chg mono">' + fmt(t.putCallOiRatio) + '</span></span>' +
+        '<span class="sig-l2 mono">Call OI ' + fmt(t.callOi) + ' · Put OI ' + fmt(t.putOi) + ' · ' + esc(t.callPutBias) + '</span></summary><div class="sig-detail"><div class="sig-left">' +
         '<div class="sig-meta mono">Call OI ' + fmt(t.callOi) + ' 口 · Put OI ' + fmt(t.putOi) + ' 口' +
         ' · P/C OI ' + fmt(t.putCallOiRatio) + '</div>' +
         '<div class="sig-meta mono">Max Pain ' + fmt(t.maxPain) + '（距' + (stale ? '快照價' : '現價') + ' ' + (fin(t.maxPainDistPct) == null ? "—" : fmt(t.maxPainDistPct) + "%") + '）' +
         (t.callWall ? ' · Call 牆 ' + fmt(t.callWall.strike) : '') + (t.putWall ? ' · Put 牆 ' + fmt(t.putWall.strike) : '') + '</div>' +
         '<div class="sig-meta">' + esc(t.callPutBias) + '</div>' +
-        '<div class="sig-meta">' + esc(t.note) + '</div></div></article>';
+        '<div class="sig-meta">' + esc(t.note) + '</div></div></div></details>';
     }
     if (d.putCallRatio && fin(d.putCallRatio.putCallVolumeRatioPct) != null
         && d.putCallRatio.putCallVolumeRatioPct >= 0)
@@ -161,10 +171,12 @@
         '（' + esc(d.putCallRatio.date || "") + '）</div>';
     if (d.usOptionsBias && typeof d.usOptionsBias === "object"
         && (fin(d.usOptionsBias.vix) == null || d.usOptionsBias.vix >= 0))
-      html += '<article class="signal-card fut-card"><div class="sig-left">' +
-        '<h3 class="sig-symbol" style="margin:0">美股選擇權 Call/Put 偏向</h3>' +
+      html += '<details class="card sig-row signal-card fut-card"><summary class="sig-head">' +
+        '<span class="sig-l1"><h3 class="sym sig-symbol" style="margin:0">美股選擇權 Call/Put 偏向</h3>' +
+        '<span class="sig-status muted-txt">等觸發</span><span class="price mono">' + fmt(d.usOptionsBias.vix) + '</span><span class="chg mono">VIX</span></span>' +
+        '<span class="sig-l2">' + esc(d.usOptionsBias.bias) + '</span></summary><div class="sig-detail">' +
         '<div class="sig-meta mono">VIX ' + fmt(d.usOptionsBias.vix) + ' · ' + esc(d.usOptionsBias.bias) + '</div>' +
-        '<div class="sig-meta">' + esc(d.usOptionsBias.gap) + '</div></div></article>';
+        '<div class="sig-meta">' + esc(d.usOptionsBias.gap) + '</div></div></details>';
     html += '<div class="sig-meta">來源：' + esc(d.source || "") + '。診斷分析非投資建議、不保證獲利；期貨槓桿可能損失全部本金甚至追繳，選擇權買方到期可歸零、賣方損失可能遠超權利金。</div>';
     box.innerHTML = html;
   }

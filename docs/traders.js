@@ -225,10 +225,14 @@ function coinCard(c,stale){
   (k.diverge?"。⚠ 頂尖與散戶背離：頂尖站反邊，散戶擁擠邊容易被掃。":
    k.dir==="long"?"。頂尖站在多方，跟隨也要等訊號閘門確認，不追價。":
    k.dir==="short"?"。頂尖站在空方，多單逆風。":"。頂尖沒共識，不跟單。"));
- return '<article class="card tr-card"><div class="card-head"><h3>'+esc(c.sym)+
-  ' <span class="badge '+cls+'">'+esc(stale?k.label+"（舊資料，只作背景）":k.label)+"</span></h3></div>"+
-  ["Binance","Gate","Bitget","OKX","Bybit"].map(function(name){return exRow(name,ex[name]);}).join("")+
-  '<p class="tr-concl">'+esc(concl)+"</p></article>";
+ return '<details class="card sig-row tr-card"><summary class="sig-head">'
+  +'<span class="sig-l1"><h3 class="sym">'+esc(c.sym)+'</h3>'
+  +'<span class="sig-status badge '+cls+'">'+esc(stale?k.label+"（舊資料，只作背景）":k.label)+"</span>"
+  +'<span class="price mono">'+(k.topAvg==null?"—":pct(k.topAvg))+'</span>'
+  +'<span class="chg mono">'+(k.diverge?"背離":k.n+" 家")+"</span></span>"
+  +'<span class="sig-l2">'+esc(concl)+'</span></summary><div class="sig-detail">'
+  +["Binance","Gate","Bitget","OKX","Bybit"].map(function(name){return exRow(name,ex[name]);}).join("")
+  +'<p class="tr-concl">'+esc(concl)+"</p></div></details>";
 }
 function render(){
  var meta=el("tradersMeta"),cards=el("tradersCards"),lead=el("tradersLead");
