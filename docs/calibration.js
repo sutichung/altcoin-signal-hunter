@@ -116,6 +116,19 @@
       (r.label ? r.label + " " + fmtGroup(r.bucketG) : "分數區間層不套用（網站即時分數與後台封存分數定義不同，只查該幣層）") +
       "。任一層未滿 30 筆不給勝率%，分數不是勝率。";
   }
+  /* combined 前向揭露：欄位齊全且自洽才結構化顯示，舊快照不造假 */
+  function forwardText(c) {
+    if (!c) return "";
+    var ints = [c.forward_n, c.paper_n, c.shadow_forward_n, c.backtest_n];
+    if (!ints.every(function (v) { return Number.isInteger(v) && v >= 0; })) return "";
+    if (c.paper_n + c.shadow_forward_n !== c.forward_n) return "";
+    if (Number.isInteger(c.actual_n) && c.forward_n + c.backtest_n !== c.actual_n) return "";
+    var share = typeof c.backtest_share === "number" && Number.isFinite(c.backtest_share)
+      && c.backtest_share >= 0 && c.backtest_share <= 1 ? "（回測占 " + pct(c.backtest_share) + "）" : "";
+    return "前向 n=" + c.forward_n + "（紙上 " + c.paper_n + "＋影子 " + c.shadow_forward_n
+      + "）、回測 n=" + c.backtest_n + share
+      + (c.forward_n < 30 ? "，前向 n<30 估計主要來自回測、非前向驗證" : "") + "；";
+  }
   function esc(s) {
     return (typeof s === "string" ? s : typeof s === "number" && Number.isFinite(s) ? String(s) : "").replace(/[&<>"']/g, function (c) {
       return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
@@ -190,7 +203,8 @@
             ? "勝率約 " + pct(snap.combined.win_rate_estimate) +
               "，平均淨 " + fmtR(snap.combined.avg_net_r_estimate) +
               "（實際 n=" + snap.combined.actual_n + " · 加權 n=" + (Number.isInteger(snap.combined.weighted_n) ? snap.combined.weighted_n : snap.combined.weighted_n.toFixed(1)) + "，多來源綜合估計非實盤）"
-            : "樣本不足/欄位異常") + "；" + esc(snap.combined.note || "") + "</div>" : "") +
+            : "樣本不足/欄位異常") + "；" + esc(forwardText(snap.combined))
+              + esc(snap.combined.note || "") + "</div>" : "") +
         "</div>" : "") +
       '<div class="pool-info count"><b>分數區間</b>' + rows + "</div>" +
       '<div class="pool-info count"><b>每幣</b>' + symRows + "</div>";

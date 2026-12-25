@@ -96,12 +96,18 @@
     };
     var soon = unlocks.filter(function (e) { var dd = unlockDays(e); return dd != null && dd >= 0 && dd <= 7; });
     var big = soon.filter(function (e) { return fin(e.pctCirc) != null && e.pctCirc >= 1 && e.pctCirc <= 100; });
+    /* 量未明（pctCirc 缺失/異常）的近期解鎖可能是大額，結論不得宣稱無大額 */
+    var unknownUnlock = soon.filter(function (e) {
+      return fin(e.pctCirc) == null || e.pctCirc < 0 || e.pctCirc > 100; });
     var holders = arr(d.holders && d.holders.tokens);
     var conc = holders.filter(function (t) { return fin(t.top10Pct) != null && t.top10Pct >= 50 && t.top10Pct <= 100; });
     var nf = d.netflow || {};
     var us = arr(d.usOptions && d.usOptions.symbols);
     var verdict = (stale ? "結論（⚠快照偏舊，以下只作背景、非現況）：" : "結論：")
-      + (big.length ? "7天內大額解鎖 " + big.length + " 起（賣壓風險，不追多）" : unlocks.length ? "7天內無大額解鎖" : "解鎖資料缺失，不能宣稱無解鎖")
+      + (big.length ? "7天內大額解鎖 " + big.length + " 起（賣壓風險，不追多）"
+          + (unknownUnlock.length ? "，另量未明 " + unknownUnlock.length + " 起" : "")
+        : unknownUnlock.length ? "7天內解鎖量未明 " + unknownUnlock.length + " 起，不能宣稱無大額解鎖（賣壓未明，不追多）"
+        : unlocks.length ? "7天內無大額解鎖" : "解鎖資料缺失，不能宣稱無解鎖")
       + " · 持幣集中 " + (holders.length ? conc.length + "/" + holders.length + " 檔" : "缺失")
       + " · 淨流入代理（非全市場）" + usd(nf.totalNetUsd4h) + "/" + (fin(Number(nf.windowHours)) > 0 ? Number(nf.windowHours) : 4) + "h"
       + (us.length ? " · 美股 IV（EOD 日資料）" + us.map(function (s) { return esc(s.symbol) + " " + (fin(s.ivCurrent) == null || s.ivCurrent < 0 || s.ivCurrent > 5 ? "缺失" : num(s.ivCurrent * 100) + "%"); }).join(" ") : "")
