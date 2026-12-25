@@ -737,10 +737,10 @@ addEventListener("pageshow",apply);addEventListener("focus",apply)})();
 })();
 </script>
 
-<link rel="stylesheet" href="terminal.css?v=12252300"></head>
+<link rel="stylesheet" href="terminal.css?v=12252400"></head>
 <body>
 <a class="skip-link" href="#mainContent">跳到主要內容</a>
-<header class="topbar"><div class="wrap"><img class="logo" src="logo.svg" alt="" aria-hidden="true" width="24" height="24" decoding="async" fetchpriority="high"><h1>數據獵手</h1><span class="clock mono" id="twClock" title="台灣時間 UTC+8">UTC+8 --:--:--</span><span class="ver mono">v1225-2300</span><span class="top-actions"><button type="button" class="icon-btn" id="diagBtn" aria-label="系統診斷" aria-haspopup="dialog" aria-expanded="false"><span aria-hidden="true">?</span></button><button type="button" class="icon-btn" id="settingsBtn" aria-label="設定與推播" aria-haspopup="dialog" aria-expanded="false"><span aria-hidden="true">⚙️</span></button></span></div></header>
+<header class="topbar"><div class="wrap"><img class="logo" src="logo.svg" alt="" aria-hidden="true" width="24" height="24" decoding="async" fetchpriority="high"><h1>數據獵手</h1><span class="clock mono" id="twClock" title="台灣時間 UTC+8">UTC+8 --:--:--</span><span class="ver mono">v1225-2400</span><span class="top-actions"><button type="button" class="icon-btn" id="diagBtn" aria-label="系統診斷" aria-haspopup="dialog" aria-expanded="false"><span aria-hidden="true">?</span></button><button type="button" class="icon-btn" id="settingsBtn" aria-label="設定與推播" aria-haspopup="dialog" aria-expanded="false"><span aria-hidden="true">⚙️</span></button></span></div></header>
 
 <div class="statusbar">
 <div class="wrap status-row">
@@ -3891,9 +3891,7 @@ async function restoreBoards(){
       return true;
     }catch(e){ if(attempt<2)await delay(1200*(attempt+1)); }
   }
-  /* 降級鏈 3：快照拿不到→本機快照已顯示則標偏舊；都沒有→骨架+看門狗空狀態，
-     手機直連掃描（cryptoLoop）本來就在背景跑，成功即無聲取代。 */
-  dhDataState.snapshotOk=false;updateLiveLine();
+    dhDataState.snapshotOk=false;updateLiveLine();
   return dhDataState.localOk;
 }
 /* 快照守衛新鮮窗：發布間隔最舊約5h，窗須覆蓋（300分），過期停用否決不冒充 */
@@ -4554,7 +4552,7 @@ function updateLiveLine(){
         +"（最後更新 "+taipeiTime(state.priceAt)+"），背景重連中，價位等重掃確認";
       return;
     }
-    ll.textContent="更新 "+taipeiTime(state.priceAt);return;
+    ll.textContent="即時報價 OKX 更新 "+taipeiTime(state.priceAt);return;
   }
   if(restoredCacheAt){var ageMs=Date.now()-restoredCacheAt,ageMin=Math.max(0,Math.floor(ageMs/60000));
     ll.textContent="快照 "+taipeiTime(restoredCacheAt)+(ageMs>15*60000?"（偏舊 "+ageMin+" 分鐘，背景直連重掃中）":"（背景直連重掃中）");return;}
@@ -4609,6 +4607,7 @@ function revalidateLive(){
   if(changed)renderCrypto();
   return changed;
 }
+async function cryptoLoop(){var i=0;while(true){if(state.paused||document.hidden){await delay(3000);continue;}try{await scanMarketBatch(i++%2?"spot":"perp");}catch(e){await delay(15000);continue;}await delay(1000);}}
 async function priceLoop(){
   var tick=0;
   while(true){
@@ -4647,7 +4646,7 @@ async function priceLoop(){
       }
       state.priceAt=Math.max(state.priceFreshAt.spot||0,state.priceFreshAt.perp||0)||null;
       revalidateLive();
-      if(changed)applyLivePrices();
+      applyLivePrices();
       updateLiveLine();
     }catch(e){/* 下一秒再試 */}
   }
@@ -5759,9 +5758,7 @@ setInterval(function(){if(!document.hidden)refreshBackendGuard();},5*60*1000);
 setInterval(function(){if(!document.hidden)refreshAltcoinGuard();},5*60*1000); /* 山寨脈絡重抓，跨面板防線保持新鮮 */
 document.addEventListener("visibilitychange",function(){if(!document.hidden){refreshBackendGuard();refreshAltcoinGuard();}});
 document.addEventListener("dh-snapshot-changed",function(e){var f=e.detail.file;if(f==="scan-snapshot.json"){refreshBackendGuard();restoreBoards();}else if(f==="altcoin-context.json")refreshAltcoinGuard();}); 
-/* 全自動無感：即時掃描（含手機直連 fallback）背景靜默運行，使用者不用按任何東西 */
-cryptoLoop();
-priceLoop();
+priceLoop().catch(function(){});cryptoLoop().catch(function(){});
 /* 進站資料保證看門狗：12 秒仍無任何 board（快照缺失/損壞/離線且無本機快取、
    直連也未回）→ 骨架換空狀態+重試鈕，不讓使用者看永遠轉圈；資料一到 renderCrypto 自然取代。 */
 (function(){
@@ -5784,30 +5781,30 @@ priceLoop();
 setTimeout(function(){buildTwUniverse(false).catch(function(){});},9000);
 
 </script>
-<script src="push-config.js?v=12252300" defer></script>
-<script src="push.js?v=12252300" defer></script>
-<script src="liq.js?v=12252300" defer></script>
-<script src="us-cfd.js?v=12252300" defer></script>
-<script src="news.js?v=12252300" defer></script>
-<script src="altcoin.js?v=12252300" defer></script>
-<script src="quant.js?v=12252300" defer></script>
-<script src="traders.js?v=12252300" defer></script>
-<script src="calibration.js?v=12252300" defer></script>
-<script src="knowledge.js?v=12252300" defer></script>
-<script src="agents.js?v=12252300" defer></script>
-<script src="congress.js?v=12252300" defer></script>
-<script src="context.js?v=12252300" defer></script>
-<script src="research.js?v=12252300" defer></script>
-<script src="forums.js?v=12252300" defer></script>
-<script src="models.js?v=12252300" defer></script>
-<script src="risk.js?v=12252300" defer></script>
-<script src="pump.js?v=12252300" defer></script>
-<script src="selfheal.js?v=12252300" defer></script>
-<script src="insights.js?v=12252300" defer></script>
-<script src="futures.js?v=12252300" defer></script>
-<script src="gaps.js?v=12252300" defer></script><script src="tw-layer.js?v=12252300" defer></script>
-<script src="alert-history.js?v=12252300" defer></script>
-<script src="refresh10s.js?v=12252300" defer></script>
+<script src="push-config.js?v=12252400" defer></script>
+<script src="push.js?v=12252400" defer></script>
+<script src="liq.js?v=12252400" defer></script>
+<script src="us-cfd.js?v=12252400" defer></script>
+<script src="news.js?v=12252400" defer></script>
+<script src="altcoin.js?v=12252400" defer></script>
+<script src="quant.js?v=12252400" defer></script>
+<script src="traders.js?v=12252400" defer></script>
+<script src="calibration.js?v=12252400" defer></script>
+<script src="knowledge.js?v=12252400" defer></script>
+<script src="agents.js?v=12252400" defer></script>
+<script src="congress.js?v=12252400" defer></script>
+<script src="context.js?v=12252400" defer></script>
+<script src="research.js?v=12252400" defer></script>
+<script src="forums.js?v=12252400" defer></script>
+<script src="models.js?v=12252400" defer></script>
+<script src="risk.js?v=12252400" defer></script>
+<script src="pump.js?v=12252400" defer></script>
+<script src="selfheal.js?v=12252400" defer></script>
+<script src="insights.js?v=12252400" defer></script>
+<script src="futures.js?v=12252400" defer></script>
+<script src="gaps.js?v=12252400" defer></script><script src="tw-layer.js?v=12252400" defer></script>
+<script src="alert-history.js?v=12252400" defer></script>
+<script src="refresh10s.js?v=12252400" defer></script>
 <script>
 (function(){
  function detect(){
@@ -5824,7 +5821,7 @@ setTimeout(function(){buildTwUniverse(false).catch(function(){});},9000);
 </script>
 <script>
 (function(){
- var APP_VERSION="v1225-2300";
+ var APP_VERSION="v1225-2400";
  function verMin(v){var m=/^v(\d{2})(\d{2})-(\d{2})(\d{2})$/.exec(v);if(!m)return -1;var mo=+m[1],d=+m[2],h=+m[3],mi=+m[4];if(mo<1||mo>12||d<1||d>31||h>23||mi>59)return -1;var md=[31,29,31,30,31,30,31,31,30,31,30,31],days=d-1;for(var i=0;i<mo-1;i++)days+=md[i];return days*1440+h*60+mi;}
  function isNewer(v){var a=verMin(APP_VERSION),b=verMin(v);if(a<0||b<0||a===b)return false;var fwd=(b-a+527040)%527040;return fwd>0&&fwd<180*1440;}
  function tryUpdate(newV){
