@@ -1311,9 +1311,7 @@ function analyze(sym, candlesIn, ticker, cat, tf, feePct, ctx = {}) {
 }
 function buildPool(){}
 const TRADE_EXCHANGES=["OKX","Binance","Bitget","Bybit"];
-/* 全部公開報價所（手機直連官方網域）：四家可交易 + 其他發現/交叉驗證。
-   2026-12-25 修復：EXCHANGES/TRADE_METHOD 先前未定義，getMarket 直接拋錯，
-   手機直連掃描與跨所報價其實跑不起來（測試注入假值遮住）。 */
+/* 全部報價所手機直連；修復未定義 EXCHANGES/TRADE_METHOD */
 const EXCHANGES=["OKX","Binance","Bitget","Bybit","Gate","MEXC","KuCoin","HTX","Kraken","CryptoCom"];
 const TRADE_METHOD={OKX:"www/openapi.okx.com",Binance:"data-api/fapi.binance.com",Bitget:"api.bitget.com",Bybit:"api.bybit.com/bytick.com"};
 function tradeVenuesFor(market, sym) {
@@ -1361,11 +1359,7 @@ async function fetchRaw(url, timeoutMs = 8000) {
     clearTimeout(timer);
   }
 }
-/* 官方多網域 fallback（手機直連優先，不用代理、不繞地區限制）：
-   OKX 全球站 www/openapi 雙網域；Binance 現貨 data-api/api-gcp/api1、
-   合約 fapi 官方端點（舊 www.binance.com/fapi 易被 CORS/WAF 擋，僅作最後備援）；
-   Bybit api.bybit.com + 官方備用 api.bytick.com（後端地區封鎖，手機台灣 IP 直連）。
-   任一網域成功即用，全失敗才 fail-closed 略過該所，來源主機記錄供標示。 */
+/*註*/
 const hostUsed = {};
 async function fetchFirst(label, hosts, path, timeoutMs) {
   let lastErr;
@@ -1832,11 +1826,7 @@ function okxFundingIntervalHours(okxRow) {
   const h = (next - prev) / 3600000;
   return Number.isInteger(h) && h >= 1 && h <= 24 ? h : NaN;
 }
-/* Bybit/Binance 間隔表：只在 OKX/Bitget 都失敗、真的走到該所時才抓，
-   單飛+快取（成功6h、失敗5min 不重打），手機請求量=每6h最多各1~2次批量請求，
-   不是每幣一次。Bybit instruments-info fundingInterval=分鐘，幣不在表內回 NaN
-   不假設；Binance fundingInfo 只列調整過的幣，抓取成功且不在表內=官方預設8h，
-   抓取失敗回 NaN fail-closed。 */
+/*註*/
 const fundingIntervalCache = {};
 function fundingIntervalMap(ex, loader) {
   const hit = fundingIntervalCache[ex];
@@ -3263,12 +3253,7 @@ async function restoreBoards(){
 }
 /* 快照守衛新鮮窗：發布間隔最舊約5h，窗須覆蓋（300分），過期停用否決不冒充 */
 var SNAPSHOT_GUARD_MAX_MIN=300, SNAPSHOT_AGING_MIN=180;
-/* ---------- 網站/後台不一致防線（假合格根源缺口） ----------
-   同一合約幣網站判合格（long/short）、後台快照判 watch 或反向時，
-   自動降觀察並清掉進場/止損/止盈價位，永不升級、永不放寬門檻。
-   後台快照超過 300 分鐘不用（覆蓋約4小時掃描節奏＋部署延遲；舊判定不擋新掃描）；後台沒掃到的幣
-   維持原判定（網站幣池比後台大）。快照每 5 分鐘重抓，後台一發布
-   新快照，防線在 300 分鐘新鮮窗內自動生效。 */
+/*註*/
 var backendGuard={items:null,scannedAt:0,fetchedAt:0};
 function setBackendGuardSnapshot(payload){
   var board=payload&&payload.boards&&payload.boards.perp;
@@ -3449,11 +3434,7 @@ function livePrice(i){
   return typeof i.price==="number"&&Number.isFinite(i.price)&&i.price>0?i.price:null;
 }
 
-/* ---------- 方向鎖：方向不要飄忽不定（與整合掃描器同一套參數） ----------
-   合格方向鎖 240 分鐘；鎖定期間反向合格降觀察；鎖到期翻向需
-   有效門檻（i.threshold，已含逆勢+15/高波動）再 +10 分遲滯。
-   只加閘門：永不把觀察升級、永不放寬門檻。現貨/合約共用同一把鎖，
-   避免現貨喊買、合約喊空。鎖只存本頁記憶體，重開頁面重新起算。 */
+/* 方向鎖240分鐘，翻向需+10分遲滯，只加閘門不放寬 */
 var DIR_LOCK_MS=240*60000, DIR_FLIP_BONUS=10, DIR_FLIP_CONFIRM_SCANS=2, DIR_FLIP_PENDING_MS=720*60000;
 function dirName(d){return d>0?"做多":"做空";}
 function applyDirectionLock(i){
@@ -3997,9 +3978,7 @@ async function priceLoop(){
             if(state.prices[m][sym]!==t.last){state.prices[m][sym]=t.last;changed=true;}}
         });
       });
-      /* 全部交易所報價整合：OKX 每輪主價；其餘 9 所輪替抓（每輪 1 所現貨+合約，
-         約 18 秒一圈，省流量），存跨所報價算價差；OKX 沒有的幣用其他所補價，
-         優先四家可交易。失敗誠實記 quoteOk=false，不補假價。判定門檻不變。 */
+      /* 全部交易所報價整合：OKX主價，其餘9所輪替，跨所價差，失敗誠實標 */
       state.quoteOk.OKX=!!(res[0]||res[1]); if(state.quoteOk.OKX)state.quoteAt.OKX=Date.now();
       ["spot","perp"].forEach(function(m,idx){var map=res[idx];if(!map)return;
         map.forEach(function(t,sym){if(t.last>0){(state.xQuotes[m][sym]=state.xQuotes[m][sym]||{}).OKX={last:t.last,at:map.fetchedAt||Date.now()};}});});
@@ -4536,14 +4515,15 @@ function sigSub(i,qualified){
   return i.trendStart?"等觸發："+r:"不做："+r;
 }
 function xQuoteText(i){
-  var q=(state.xQuotes[i.market]||{})[i.sym]||{},now=Date.now(),parts=[],vals=[];
-  EXCHANGES.forEach(function(ex){var v=q[ex];
-    if(v&&v.last>0&&now-v.at<60000){parts.push(ex+" "+fmt(v.last));vals.push(v.last);}});
-  if(!parts.length)return "跨所報價：整合抓取中（"+EXCHANGES.join("/")+" 手機直連）";
+  var EX=typeof EXCHANGES!=="undefined"?EXCHANGES:["OKX","Binance","Bitget","Bybit","Gate","MEXC","KuCoin","HTX","Kraken","CryptoCom"];
+  var q=((state.xQuotes||{})[i.market]||{})[i.sym]||{},now=Date.now(),parts=[],vals=[];
+  EX.forEach(function(ex){var v=q[ex];
+    if(v&&Number.isFinite(v.last)&&v.last>0&&now-v.at<60000){parts.push(ex+" "+fmt(v.last));vals.push(v.last);}});
+  if(!parts.length)return "跨所報價：整合抓取中（"+EX.join("/")+" 手機直連）";
   var spread="";
   if(vals.length>=2){var mn=Math.min.apply(null,vals),mx=Math.max.apply(null,vals);
     spread=" · 價差 "+((mx-mn)/mn*100).toFixed(3)+"%（"+vals.length+"所）";}
-  var down=EXCHANGES.filter(function(ex){return state.quoteOk[ex]===false;});
+  var down=EX.filter(function(ex){return (state.quoteOk||{})[ex]===false;});
   return "跨所報價 "+parts.join(" · ")+spread+(down.length?" · 抓不到："+down.join("/"):"");
 }
 function xQuoteHTML(i){
@@ -4563,7 +4543,7 @@ function cardHTML(i){
     +(qualified?'<div class="sig-detail">'+sparkSVG(i)+levelsHTML(i)
       +(qualified&&i.invalidation?'<div class="invalidate"><b>失效條件：</b>'+esc(i.invalidation)+'</div>':"")+xQuoteHTML(i)+'</div>'
       :'<div class="sig-detail">'+sparkSVG(i)+'<div class="observe-note"><b>總結：</b>'+esc(sigSub(i,false))
-      +'<br><span class="mono">分數 '+(i.score==null?"—":i.score)+' · RSI '+(i.rsi==null?"—":Math.round(i.rsi))+' · ADX '+(i.adx==null?"—":Math.round(i.adx))+' · 量比 '+(i.volRatio==null?"—":i.volRatio.toFixed(2)+"x")+' · 24h量 '+(i.vol24==null?"缺失":fmt(i.vol24))+' · 費率 '+(i.fundingRate==null?"缺失":(i.fundingRate*100).toFixed(4)+"%/8h")+' · OI '+(i.oiChangePct==null?"缺失":fmtPct(i.oiChangePct))+'</span></div>'
+      +'<br><span class="mono">分數 '+(Number.isFinite(i.score)?i.score:"—")+' · RSI '+(Number.isFinite(i.rsi)?Math.round(i.rsi):"—")+' · ADX '+(Number.isFinite(i.adx)?Math.round(i.adx):"—")+' · 量比 '+(Number.isFinite(i.volRatio)?i.volRatio.toFixed(2)+"x":"—")+' · 24h量 '+(Number.isFinite(i.vol24)?fmt(i.vol24):"缺失")+' · 費率 '+(Number.isFinite(i.fundingRate)&&Math.abs(i.fundingRate)<=1?(i.fundingRate*100).toFixed(4)+"%/8h":"缺失")+' · OI '+(Number.isFinite(i.oiChangePct)?fmtPct(i.oiChangePct):"缺失")+'</span></div>'
       +reasoningHTML(i,true)+xQuoteHTML(i)+'</div>')
     +'</details>';
 }
