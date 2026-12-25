@@ -739,7 +739,7 @@ document.addEventListener("visibilitychange",function(){if(!document.hidden)appl
 </head>
 <body>
 <a class="skip-link" href="#mainContent">跳到主要內容</a>
-<header class="topbar"><div class="wrap"><img class="logo" src="logo.svg" alt="" aria-hidden="true" width="24" height="24" decoding="async" fetchpriority="high"><h1>數據獵手</h1><span class="clock mono" id="twClock" title="台灣時間 UTC+8">UTC+8 --:--:--</span><span class="ver mono">v1225-1400</span><span class="top-actions"><button type="button" class="icon-btn" id="diagBtn" aria-label="系統診斷" aria-haspopup="dialog" aria-expanded="false"><span aria-hidden="true">?</span></button><button type="button" class="icon-btn" id="settingsBtn" aria-label="設定與推播" aria-haspopup="dialog" aria-expanded="false"><span aria-hidden="true">⚙️</span></button></span></div></header>
+<header class="topbar"><div class="wrap"><img class="logo" src="logo.svg" alt="" aria-hidden="true" width="24" height="24" decoding="async" fetchpriority="high"><h1>數據獵手</h1><span class="clock mono" id="twClock" title="台灣時間 UTC+8">UTC+8 --:--:--</span><span class="ver mono">v1225-1500</span><span class="top-actions"><button type="button" class="icon-btn" id="diagBtn" aria-label="系統診斷" aria-haspopup="dialog" aria-expanded="false"><span aria-hidden="true">?</span></button><button type="button" class="icon-btn" id="settingsBtn" aria-label="設定與推播" aria-haspopup="dialog" aria-expanded="false"><span aria-hidden="true">⚙️</span></button></span></div></header>
 
 <div class="statusbar">
 <div class="wrap status-row">
@@ -5783,29 +5783,29 @@ priceLoop();
 setTimeout(function(){buildTwUniverse(false).catch(function(){});},9000);
 
 </script>
-<script src="push-config.js?v=12251400" defer></script>
-<script src="push.js?v=12251400" defer></script>
-<script src="liq.js?v=12251400" defer></script>
-<script src="us-cfd.js?v=12251400" defer></script>
-<script src="news.js?v=12251400" defer></script>
-<script src="altcoin.js?v=12251400" defer></script>
-<script src="quant.js?v=12251400" defer></script>
-<script src="traders.js?v=12251400" defer></script>
-<script src="calibration.js?v=12251400" defer></script>
-<script src="knowledge.js?v=12251400" defer></script>
-<script src="agents.js?v=12251400" defer></script>
-<script src="congress.js?v=12251400" defer></script>
-<script src="context.js?v=12251400" defer></script>
-<script src="research.js?v=12251400" defer></script>
-<script src="forums.js?v=12251400" defer></script>
-<script src="models.js?v=12251400" defer></script>
-<script src="risk.js?v=12251400" defer></script>
-<script src="pump.js?v=12251400" defer></script>
-<script src="selfheal.js?v=12251400" defer></script>
-<script src="insights.js?v=12251400" defer></script>
-<script src="futures.js?v=12251400" defer></script>
-<script src="gaps.js?v=12251400" defer></script>
-<script src="alert-history.js?v=12251400" defer></script>
+<script src="push-config.js?v=12251500" defer></script>
+<script src="push.js?v=12251500" defer></script>
+<script src="liq.js?v=12251500" defer></script>
+<script src="us-cfd.js?v=12251500" defer></script>
+<script src="news.js?v=12251500" defer></script>
+<script src="altcoin.js?v=12251500" defer></script>
+<script src="quant.js?v=12251500" defer></script>
+<script src="traders.js?v=12251500" defer></script>
+<script src="calibration.js?v=12251500" defer></script>
+<script src="knowledge.js?v=12251500" defer></script>
+<script src="agents.js?v=12251500" defer></script>
+<script src="congress.js?v=12251500" defer></script>
+<script src="context.js?v=12251500" defer></script>
+<script src="research.js?v=12251500" defer></script>
+<script src="forums.js?v=12251500" defer></script>
+<script src="models.js?v=12251500" defer></script>
+<script src="risk.js?v=12251500" defer></script>
+<script src="pump.js?v=12251500" defer></script>
+<script src="selfheal.js?v=12251500" defer></script>
+<script src="insights.js?v=12251500" defer></script>
+<script src="futures.js?v=12251500" defer></script>
+<script src="gaps.js?v=12251500" defer></script>
+<script src="alert-history.js?v=12251500" defer></script>
 <script>
 /* device-responsive-v1：自動偵測裝置類型，旋轉/視窗縮放即時更新 */
 (function(){
@@ -5824,7 +5824,7 @@ setTimeout(function(){buildTwUniverse(false).catch(function(){});},9000);
 <script>
 /* auto-update v1224-2345：書籤/主畫面不用刪，偵測新版自動更新 */
 (function(){
- var APP_VERSION="v1225-1400";
+ var APP_VERSION="v1225-1500";
  function verMin(v){var m=/^v(\d{2})(\d{2})-(\d{2})(\d{2})$/.exec(v);if(!m)return -1;var mo=+m[1],d=+m[2],h=+m[3],mi=+m[4];if(mo<1||mo>12||d<1||d>31||h>23||mi>59)return -1;var md=[31,29,31,30,31,30,31,31,30,31,30,31],days=d-1;for(var i=0;i<mo-1;i++)days+=md[i];return days*1440+h*60+mi;}
  function isNewer(v){var a=verMin(APP_VERSION),b=verMin(v);if(a<0||b<0||a===b)return false;var fwd=(b-a+527040)%527040;return fwd>0&&fwd<180*1440;}
  function tryUpdate(newV){

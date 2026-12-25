@@ -175,10 +175,12 @@
       html += '<p class="pool-info">⚠ 新聞快照已過期，以下列表只作背景、不是即時新聞，不可當進場理由。</p>';
     html += list.length ? '<ul class="news-list">' + list.map(function (c) {
       var sc = Number.isInteger(c.sourceCount) && c.sourceCount >= 0 ? c.sourceCount : "缺失";
-      var badge = c.verified === "multi" ? '<span class="news-badge single">多方查證 ' + sc + "源·" + esc(Array.isArray(c.groups) ? c.groups.filter(function (g) { return typeof g === "string"; }).join("+") : "") + "</span>"
-        : c.verified === "samecamp" ? '<span class="news-badge single">單面多源 ' + sc + "源（同陣營，未算查證）</span>"
-        : c.verified === "dual" ? '<span class="news-badge single">雙源（未達多方查證）</span>'
-        : '<span class="news-badge single">單源未查證</span>';
+      var numNote = c.numbersCorroborated === false
+        ? "；數字衝突·不可引用數字，只講方向" : "";
+      var badge = (c.verified === "multi" ? '<span class="news-badge single">多方查證 ' + sc + "源·" + esc(Array.isArray(c.groups) ? c.groups.filter(function (g) { return typeof g === "string"; }).join("+") : "")
+        : c.verified === "samecamp" ? '<span class="news-badge single">單面多源 ' + sc + "源（同陣營，未算查證）"
+        : c.verified === "dual" ? '<span class="news-badge single">雙源（未達多方查證）'
+        : '<span class="news-badge single">單源未查證') + numNote + "</span>";
       var scls = fin(c.sent) != null && c.sent > 0.3 ? "up" : fin(c.sent) != null && c.sent < -0.3 ? "down" : "";
       return "<li>" + badge + ' <span class="pool-info">' + MARKETS[c.market] + " · " + esc(Array.isArray(c.sources) ? (c.sources.filter(function (s) { return typeof s === "string" && s; }).join("/") || "來源缺失") : "來源缺失") +
         " · " + ageText(c.ts) + '</span> <span class="' + scls + '">' +
