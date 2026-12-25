@@ -737,10 +737,10 @@ addEventListener("pageshow",apply);addEventListener("focus",apply)})();
 })();
 </script>
 
-<link rel="stylesheet" href="terminal.css?v=12252400"></head>
+<link rel="stylesheet" href="terminal.css?v=12252500"></head>
 <body>
 <a class="skip-link" href="#mainContent">跳到主要內容</a>
-<header class="topbar"><div class="wrap"><img class="logo" src="logo.svg" alt="" aria-hidden="true" width="24" height="24" decoding="async" fetchpriority="high"><h1>數據獵手</h1><span class="clock mono" id="twClock" title="台灣時間 UTC+8">UTC+8 --:--:--</span><span class="ver mono">v1225-2400</span><span class="top-actions"><button type="button" class="icon-btn" id="diagBtn" aria-label="系統診斷" aria-haspopup="dialog" aria-expanded="false"><span aria-hidden="true">?</span></button><button type="button" class="icon-btn" id="settingsBtn" aria-label="設定與推播" aria-haspopup="dialog" aria-expanded="false"><span aria-hidden="true">⚙️</span></button></span></div></header>
+<header class="topbar"><div class="wrap"><img class="logo" src="logo.svg" alt="" aria-hidden="true" width="24" height="24" decoding="async" fetchpriority="high"><h1>數據獵手</h1><span class="clock mono" id="twClock" title="台灣時間 UTC+8">UTC+8 --:--:--</span><span class="ver mono">v1225-2500</span><span class="top-actions"><button type="button" class="icon-btn" id="diagBtn" aria-label="系統診斷" aria-haspopup="dialog" aria-expanded="false"><span aria-hidden="true">?</span></button><button type="button" class="icon-btn" id="settingsBtn" aria-label="設定與推播" aria-haspopup="dialog" aria-expanded="false"><span aria-hidden="true">⚙️</span></button></span></div></header>
 
 <div class="statusbar">
 <div class="wrap status-row">
@@ -5155,11 +5155,9 @@ function sigStatus(i,qualified){
   return "不做";
 }
 function sigSub(i,qualified){
-  if(qualified)return (i.market==="spot"?"買入區間 ":"進場區間 ")+fmt(i.entryLow)+"–"+fmt(i.entryHigh)+" · 止損 "+fmt(i.sl)+" · TP1 "+fmt(i.tp1)+" · RR 2.75R · 分數 "+(typeof i.score==="number"&&isFinite(i.score)?i.score:"—");
-  var v=opportunityVerdict(i);
-  if(i.trendStart){var t=(i.missing&&i.missing.length?i.missing.slice(0,2).map(humanMissing).join("；"):"等證據達門檻");return "觸發："+t;}
+  if(qualified)return (i.market==="spot"?"買入區間 ":"進場區間 ")+fmt(i.entryLow)+"–"+fmt(i.entryHigh)+" · 止損 "+fmt(i.sl)+" · TP1 "+fmt(i.tp1)+" · TP2 "+fmt(i.tp2);
   var r=(i.missing&&i.missing.length?humanMissing(i.missing[0]):"證據不足");
-  return r;
+  return i.trendStart?"等觸發："+r:"不做："+r;
 }
 function cardHTML(i){
   var qualified=isCryptoQualified(i);
@@ -5172,11 +5170,10 @@ function cardHTML(i){
     +'<span class="price mono" data-price-key="'+esc(i.market+":"+i.sym)+'" data-price-val="'+price+'">'+fmt(price)+'</span>'
     +'<span class="chg mono '+(i.chg24==null||!isFinite(i.chg24)?"":i.chg24>=0?"up":"down")+'" data-chg-key="'+esc(i.market+":"+i.sym)+'">'+fmtPct(i.chg24)+'</span></span>'
     +'<span class="sig-l2 mono">'+esc(sigSub(i,qualified))+'</span></summary>'
-    +'<div class="sig-detail"><div class="sig-src">'+(i.market==="perp"?"合約永續":"現貨")+' · '+esc(i.source)+' · '+(i.cat==="major"?"主流幣":"山寨幣")+'</div>'
-    +sparkSVG(i)+levelsHTML(i)+smcLineHTML(i)
-    +judgmentFoldHTML(i.market+":"+i.sym,i)
-    +(qualified&&i.invalidation?'<div class="invalidate"><b>失效條件：</b>'+esc(i.invalidation)+'</div>':"")
-    +'</div></details>';
+    +(qualified?'<div class="sig-detail">'+sparkSVG(i)+levelsHTML(i)
+      +(qualified&&i.invalidation?'<div class="invalidate"><b>失效條件：</b>'+esc(i.invalidation)+'</div>':"")+'</div>'
+      :'<div class="sig-detail"><div class="observe-note"><b>總結：</b>'+esc(sigSub(i,false))+'</div></div>')
+    +'</details>';
 }
 function featuredHTML(i){
   if(!isCryptoQualified(i))return "";
@@ -5188,11 +5185,8 @@ function featuredHTML(i){
     +'<div class="card-head"><div><h3 class="sym">'+esc(i.sym)+'<small>'+(i.market==="perp"?"合約 USDT 永續":"現貨")+' · '+esc(i.source)+' K線 · '+state.tf+'</small></h3></div></div>'
     +'<div class="pricebox"><div class="price mono" data-price-key="'+esc(i.market+":"+i.sym)+'" data-price-val="'+price+'">'+fmt(price)+'</div>'
     +'<div class="chg mono '+(i.chg24>=0?"up":"down")+'" data-chg-key="'+esc(i.market+":"+i.sym)+'">'+fmtPct(i.chg24)+'（24h）</div></div></div>'
-    +'<div class="meta" style="margin:10px 0"><span class="mkt '+(i.market==="perp"?"perp":"")+'">'+(i.market==="perp"?"合約永續":"現貨")+'</span>'
-    +dirBadge(i)+gradeBadge(i)+regimeBadge(i)+lockBadge(i)+portfolioBadge(i)+whaleBadge(i)
-    +'<span class="entry-state '+(inZone?"in":"out")+'">'+(inZone?"即時價在進場區間":nearZone?"即時價接近進場區間":"即時價離開進場區間，不追價")+'</span>'
-    +'<span>評分 <b class="mono">'+(typeof i.score==="number"&&Number.isFinite(i.score)?i.score:"—")+'</b></span></div>'
-    +sparkSVG(i)+levelsHTML(i)+smcLineHTML(i)+judgmentFoldHTML("featured:"+i.market+":"+i.sym,i)
+    +'<div class="observe-note">'+(inZone?"總結：可做單，即時價在進場區間":nearZone?"總結：可做單，即時價接近進場區間":"總結：可做單但即時價離開進場區間，不追價")+'</div>'
+    +sparkSVG(i)+levelsHTML(i)
     +(i.invalidation?'<div class="invalidate"><b>失效條件：</b>'+esc(i.invalidation)+'</div>':"")
     +'</div>';
 }
@@ -5308,11 +5302,9 @@ function renderReco(items,qualified){
   }
   var trend=items.filter(function(i){return matchesSignalFilter(i,"trend");});
   var trendHTML=trend.length
-    ?'<div class="trend-panel"><h3>趨勢啟動（等觸發現在不做）</h3><p class="sub2">趨勢已同向形成但證據未達門檻，不給假價位；每檔附明確觸發條件，全滿足且重掃合格才做。</p>'
+    ?'<div class="trend-panel"><h3>趨勢啟動（等觸發現在不做）</h3>'
       +trend.map(function(i){
-        return '<div class="near-row"><div class="near-head"><span class="nsym">'+esc(i.sym)+'</span><span class="mkt '+(i.market==="perp"?"perp":"")+'">'+marketLabel(i.market)+'</span>'
-          +dirBadge(i)+'<span class="nscore mono">'+i.score+' 分</span></div><div class="trend-note"><b>'+esc(opportunityVerdict(i).label)+'</b> '+esc(opportunityVerdict(i).detail)+'</div>'
-          +judgmentFoldHTML("trend:"+i.market+":"+i.sym,i)+'</div>';
+        return '<div class="near-row"><span class="nsym">'+esc(i.sym)+'</span> <span>'+esc(sigSub(i,false))+'</span></div>';
       }).join("")+"</div>"
     :"";
   if(!qualified.length){
@@ -5336,7 +5328,7 @@ function renderReco(items,qualified){
       return '<button type="button" class="reco-row" data-reco="'+key+'" aria-pressed="'+(featured===i)+'">'
         +'<span><span class="rsym">'+esc(i.sym)+'</span> '+gradeBadge(i)+'<span class="rmeta" style="display:block">'+marketLabel(i.market)+' · '+(i.status==="long"?(i.market==="spot"?"買點":"做多"):"做空")+(i.regimeAligned?" · 順勢":i.counterRegime?" · 逆勢已過雙確認":"")+(i.dirLock?" · 方向鎖定"+dirName(i.dir):"")+' · <span class="mono" data-price-key="'+esc(i.market+":"+i.sym)+'" data-price-val="'+livePrice(i)+'">'+fmt(livePrice(i))+'</span></span>'
         +'<span class="rlevels mono">進場 '+fmt(i.entryLow)+' – '+fmt(i.entryHigh)+' · 止損 '+fmt(i.sl)+' · TP1 '+fmt(i.tp1)+' · TP2 '+fmt(i.tp2)+'</span></span>'
-        +'<span class="rscore mono">'+i.score+'<small>評分</small></span></button>';
+        +'</button>';
     }).join("")+"</div>";
   panel.innerHTML=summary+'<div class="reco-grid">'+featuredHTML(featured)+list+"</div>"+trendHTML;
   panel.querySelectorAll("[data-reco]").forEach(function(btn){
@@ -5456,17 +5448,16 @@ function twCardHTML(i){
     reason+=inner;
   }
   var stTxt=qualified?"買點·合格":i.status==="excluded"?"排除":i.trendStart?"等觸發":"不做";
-  var sub=qualified?"買入區間 "+fmtTw(i.entryLow)+"–"+fmtTw(i.entryHigh)+" · 止損 "+fmtTw(i.sl)+" · TP1 "+fmtTw(i.tp1)+" · 分數 "+(typeof i.score==="number"&&isFinite(i.score)?i.score:"—")
-    :(i.missing&&i.missing.length?"觸發："+i.missing.slice(0,2).map(humanMissing).join("；"):(i.watchReason||"證據不足"));
+  var sub=qualified?"買入區間 "+fmtTw(i.entryLow)+"–"+fmtTw(i.entryHigh)+" · 止損 "+fmtTw(i.sl)+" · TP1 "+fmtTw(i.tp1)+" · TP2 "+fmtTw(i.tp2)
+    :(i.trendStart?"等觸發：":"不做：")+(i.missing&&i.missing.length?humanMissing(i.missing[0]):"證據不足");
   return '<details class="'+cls+' sig-row"><summary class="sig-head">'
     +'<span class="sig-l1"><h3 class="sym">'+esc(i.code)+' '+esc(i.name)+'</h3><span class="sig-status '+(qualified?"up":i.trendStart?"watch-txt":"muted-txt")+'">'+stTxt+(qualified&&i.grade?" "+esc(i.grade):"")+'</span>'
     +'<span class="price mono">'+fmtTw(i.price)+'</span>'
     +'<span class="chg mono '+(typeof i.chgPct!=="number"||!isFinite(i.chgPct)?"":i.chgPct>=0?"up":"down")+'">'+fmtPct(i.chgPct)+'</span></span>'
     +'<span class="sig-l2 mono">'+esc(sub)+'</span></summary>'
-    +'<div class="sig-detail"><div class="sig-src">上市 · '+esc(i.sector)+(i.deepChecked?" · 已深檢":" · 快篩")+'</div>'
-    +'<div class="meta">'+badge+gradeBadge(i)+flags+'</div>'
-    +levels+(qualified?'<div class="invalidate"><b>失效條件：</b>收盤跌破止損 '+fmtTw(i.sl)+' 即失效，離開買入區間不追；紙上驗證、非下單建議。</div>':"")+'<div class="meta">'+meta.join("")+"</div>"+analysisFoldHTML("tw:"+i.code,thinkingHTML(i)+reason)
-    +'</div></details>';
+    +(qualified?'<div class="sig-detail">'+levels+'<div class="invalidate"><b>失效條件：</b>收盤跌破止損 '+fmtTw(i.sl)+' 即失效，離開買入區間不追；紙上驗證、非下單建議。</div></div>'
+      :'<div class="sig-detail"><div class="observe-note"><b>總結：</b>'+esc(sub)+'</div></div>')
+    +'</details>';
 }
 function renderTw(){
   if(!state.twBoard)return;
@@ -5480,8 +5471,7 @@ function renderTw(){
       +buy.map(function(i){
         return '<button type="button" class="reco-row" data-twreco="'+i.code+'" aria-pressed="'+(featured===i)+'">'
           +'<span><span class="rsym">'+esc(i.code)+' '+esc(i.name)+'</span> '+gradeBadge(i)
-          +'<span class="rmeta" style="display:block">買入 '+fmtTw(i.entryLow)+' – '+fmtTw(i.entryHigh)+' · 法人 '+lotsText(i.instNet)+'</span></span>'
-          +'<span class="rscore mono">'+i.score+'<small>評分</small></span></button>';
+          +'<span class="rmeta" style="display:block">買入 '+fmtTw(i.entryLow)+' – '+fmtTw(i.entryHigh)+' · 止損 '+fmtTw(i.sl)+' · TP1 '+fmtTw(i.tp1)+' · TP2 '+fmtTw(i.tp2)+'</span></span></button>';
       }).join("")+"</div></div>"
     :'<div class="reco-empty" style="margin-top:12px"><div class="big">本輪台股無合格買點</div>'
       +items.length+' 檔上市股票全部未通過門檻（法人／趨勢／量價／籌碼任一不過就觀察）。證據不夠就不硬湊，下一輪自動重掃。</div>';
@@ -5781,30 +5771,30 @@ priceLoop().catch(function(){});cryptoLoop().catch(function(){});
 setTimeout(function(){buildTwUniverse(false).catch(function(){});},9000);
 
 </script>
-<script src="push-config.js?v=12252400" defer></script>
-<script src="push.js?v=12252400" defer></script>
-<script src="liq.js?v=12252400" defer></script>
-<script src="us-cfd.js?v=12252400" defer></script>
-<script src="news.js?v=12252400" defer></script>
-<script src="altcoin.js?v=12252400" defer></script>
-<script src="quant.js?v=12252400" defer></script>
-<script src="traders.js?v=12252400" defer></script>
-<script src="calibration.js?v=12252400" defer></script>
-<script src="knowledge.js?v=12252400" defer></script>
-<script src="agents.js?v=12252400" defer></script>
-<script src="congress.js?v=12252400" defer></script>
-<script src="context.js?v=12252400" defer></script>
-<script src="research.js?v=12252400" defer></script>
-<script src="forums.js?v=12252400" defer></script>
-<script src="models.js?v=12252400" defer></script>
-<script src="risk.js?v=12252400" defer></script>
-<script src="pump.js?v=12252400" defer></script>
-<script src="selfheal.js?v=12252400" defer></script>
-<script src="insights.js?v=12252400" defer></script>
-<script src="futures.js?v=12252400" defer></script>
-<script src="gaps.js?v=12252400" defer></script><script src="tw-layer.js?v=12252400" defer></script>
-<script src="alert-history.js?v=12252400" defer></script>
-<script src="refresh10s.js?v=12252400" defer></script>
+<script src="push-config.js?v=12252500" defer></script>
+<script src="push.js?v=12252500" defer></script>
+<script src="liq.js?v=12252500" defer></script>
+<script src="us-cfd.js?v=12252500" defer></script>
+<script src="news.js?v=12252500" defer></script>
+<script src="altcoin.js?v=12252500" defer></script>
+<script src="quant.js?v=12252500" defer></script>
+<script src="traders.js?v=12252500" defer></script>
+<script src="calibration.js?v=12252500" defer></script>
+<script src="knowledge.js?v=12252500" defer></script>
+<script src="agents.js?v=12252500" defer></script>
+<script src="congress.js?v=12252500" defer></script>
+<script src="context.js?v=12252500" defer></script>
+<script src="research.js?v=12252500" defer></script>
+<script src="forums.js?v=12252500" defer></script>
+<script src="models.js?v=12252500" defer></script>
+<script src="risk.js?v=12252500" defer></script>
+<script src="pump.js?v=12252500" defer></script>
+<script src="selfheal.js?v=12252500" defer></script>
+<script src="insights.js?v=12252500" defer></script>
+<script src="futures.js?v=12252500" defer></script>
+<script src="gaps.js?v=12252500" defer></script><script src="tw-layer.js?v=12252500" defer></script>
+<script src="alert-history.js?v=12252500" defer></script>
+<script src="refresh10s.js?v=12252500" defer></script>
 <script>
 (function(){
  function detect(){
@@ -5821,7 +5811,7 @@ setTimeout(function(){buildTwUniverse(false).catch(function(){});},9000);
 </script>
 <script>
 (function(){
- var APP_VERSION="v1225-2400";
+ var APP_VERSION="v1225-2500";
  function verMin(v){var m=/^v(\d{2})(\d{2})-(\d{2})(\d{2})$/.exec(v);if(!m)return -1;var mo=+m[1],d=+m[2],h=+m[3],mi=+m[4];if(mo<1||mo>12||d<1||d>31||h>23||mi>59)return -1;var md=[31,29,31,30,31,30,31,31,30,31,30,31],days=d-1;for(var i=0;i<mo-1;i++)days+=md[i];return days*1440+h*60+mi;}
  function isNewer(v){var a=verMin(APP_VERSION),b=verMin(v);if(a<0||b<0||a===b)return false;var fwd=(b-a+527040)%527040;return fwd>0&&fwd<180*1440;}
  function tryUpdate(newV){
