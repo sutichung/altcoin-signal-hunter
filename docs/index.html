@@ -54,7 +54,7 @@
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <title>cheng 數據獵手</title>
 <meta name="description" content="cheng 數據獵手：即時掃描訊號面板。非投資建議，不保證獲利。">
-<link rel="stylesheet" href="app.css?v=12252600">
+<link rel="stylesheet" href="app.css?v=12252800">
 <script>
 /* 跟隨 iPhone 系統外觀（Safari＋主畫面）：matchMedia 即時監聽，
    舊 iOS 用 addListener；回前景/pageshow 再核對，無手動模式。 */
@@ -99,10 +99,10 @@ addEventListener("pageshow",apply);addEventListener("focus",apply)})();
 })();
 </script>
 
-<link rel="stylesheet" href="terminal.css?v=12252600"></head>
+<link rel="stylesheet" href="terminal.css?v=12252800"></head>
 <body>
 <a class="skip-link" href="#mainContent">跳到主要內容</a>
-<header class="topbar"><div class="wrap"><img class="logo" src="logo.svg" alt="" aria-hidden="true" width="24" height="24" decoding="async" fetchpriority="high"><h1>數據獵手</h1><span class="clock mono" id="twClock" title="台灣時間 UTC+8">UTC+8 --:--:--</span><span class="ver mono">v1225-2600</span><span class="top-actions"><button type="button" class="icon-btn" id="diagBtn" aria-label="系統診斷" aria-haspopup="dialog" aria-expanded="false"><span aria-hidden="true">?</span></button><button type="button" class="icon-btn" id="settingsBtn" aria-label="設定與推播" aria-haspopup="dialog" aria-expanded="false"><span aria-hidden="true">⚙️</span></button></span></div></header>
+<header class="topbar"><div class="wrap"><img class="logo" src="logo.svg" alt="" aria-hidden="true" width="24" height="24" decoding="async" fetchpriority="high"><h1>數據獵手</h1><span class="clock mono" id="twClock" title="台灣時間 UTC+8">UTC+8 --:--:--</span><span class="ver mono">v1225-2800</span><span class="top-actions"><button type="button" class="icon-btn" id="diagBtn" aria-label="系統診斷" aria-haspopup="dialog" aria-expanded="false"><span aria-hidden="true">?</span></button><button type="button" class="icon-btn" id="settingsBtn" aria-label="設定與推播" aria-haspopup="dialog" aria-expanded="false"><span aria-hidden="true">⚙️</span></button></span></div></header>
 
 <div class="statusbar">
 <div class="wrap status-row">
@@ -1311,6 +1311,11 @@ function analyze(sym, candlesIn, ticker, cat, tf, feePct, ctx = {}) {
 }
 function buildPool(){}
 const TRADE_EXCHANGES=["OKX","Binance","Bitget","Bybit"];
+/* 全部公開報價所（手機直連官方網域）：四家可交易 + 其他發現/交叉驗證。
+   2026-12-25 修復：EXCHANGES/TRADE_METHOD 先前未定義，getMarket 直接拋錯，
+   手機直連掃描與跨所報價其實跑不起來（測試注入假值遮住）。 */
+const EXCHANGES=["OKX","Binance","Bitget","Bybit","Gate","MEXC","KuCoin","HTX","Kraken","CryptoCom"];
+const TRADE_METHOD={OKX:"www/openapi.okx.com",Binance:"data-api/fapi.binance.com",Bitget:"api.bitget.com",Bybit:"api.bybit.com/bytick.com"};
 function tradeVenuesFor(market, sym) {
   const venues = [], down = [];
   for (const ex of TRADE_EXCHANGES) {
@@ -3061,7 +3066,7 @@ var state={
   scan:{spot:null,perp:null},
   progress:{spot:null,perp:null},
   prices:{spot:{},perp:{}}, priceAt:null, priceFreshAt:{spot:0,perp:0},
-  okxSyms:{spot:null,perp:null}, lastMergeRender:0,
+  okxSyms:{spot:null,perp:null}, lastMergeRender:0, xQuotes:{spot:{},perp:{}}, quoteOk:{}, quoteAt:{},
   prevQualifiedByMarket:{}, gen:0, priceSymAt:{spot:{},perp:{}},
   dirLocks:(function(){try{var v=JSON.parse(localStorage.getItem("dh_dirlocks")||"{}");
     return v&&typeof v==="object"&&!Array.isArray(v)?v:{};}catch(e){return {};}})(),
@@ -3914,7 +3919,10 @@ function updateLiveLine(){
         +"（最後更新 "+taipeiTime(state.priceAt)+"），背景重連中，價位等重掃確認";
       return;
     }
-    ll.textContent="即時報價 OKX 更新 "+taipeiTime(state.priceAt);return;
+    var okEx=EXCHANGES.filter(function(ex){return state.quoteOk[ex];});
+    var downEx=EXCHANGES.filter(function(ex){return state.quoteOk[ex]===false;});
+    ll.textContent="即時報價 "+(okEx.length?okEx.join("/"):"整合中")+" 更新 "+taipeiTime(state.priceAt)
+      +(downEx.length?"（抓不到："+downEx.join("/")+"）":"");return;
   }
   if(restoredCacheAt){var ageMs=Date.now()-restoredCacheAt,ageMin=Math.max(0,Math.floor(ageMs/60000));
     ll.textContent="快照 "+taipeiTime(restoredCacheAt)+(ageMs>15*60000?"（偏舊 "+ageMin+" 分鐘，背景直連重掃中）":"（背景直連重掃中）");return;}
@@ -3989,23 +3997,26 @@ async function priceLoop(){
             if(state.prices[m][sym]!==t.last){state.prices[m][sym]=t.last;changed=true;}}
         });
       });
-      /* OKX 沒有的幣（Binance/Gate/MEXC 來源）每 5 秒用原交易所即時價補齊，一樣逐秒檢查 */
-      if(tick%(isPhone?8:5)===0){
-        var others=await Promise.all(["Binance","Gate","MEXC"].map(function(ex){
-          return Promise.all([getExchangeTickers(ex,"spot",false,5000),getExchangeTickers(ex,"perp",false,5000)]);
-        }));
-        others.forEach(function(pair){
-          ["spot","perp"].forEach(function(m,idx){
-            var map=pair[idx];if(!map)return;
-            map.forEach(function(t,sym){
-              if(t.last>0&&!(state.okxSyms[m]&&state.okxSyms[m].has(sym))){
-                state.priceSymAt[m][sym]=map.fetchedAt||Date.now();
-                if(state.prices[m][sym]!==t.last){state.prices[m][sym]=t.last;changed=true;}
-              }
-            });
-          });
-        });
-      }
+      /* 全部交易所報價整合：OKX 每輪主價；其餘 9 所輪替抓（每輪 1 所現貨+合約，
+         約 18 秒一圈，省流量），存跨所報價算價差；OKX 沒有的幣用其他所補價，
+         優先四家可交易。失敗誠實記 quoteOk=false，不補假價。判定門檻不變。 */
+      state.quoteOk.OKX=!!(res[0]||res[1]); if(state.quoteOk.OKX)state.quoteAt.OKX=Date.now();
+      ["spot","perp"].forEach(function(m,idx){var map=res[idx];if(!map)return;
+        map.forEach(function(t,sym){if(t.last>0){(state.xQuotes[m][sym]=state.xQuotes[m][sym]||{}).OKX={last:t.last,at:map.fetchedAt||Date.now()};}});});
+      var otherEx=EXCHANGES.filter(function(ex){return ex!=="OKX";});
+      var exNow=otherEx[(tick-1)%otherEx.length];
+      var pair=await Promise.all([getExchangeTickers(exNow,"spot",false,15000),getExchangeTickers(exNow,"perp",false,15000)]);
+      state.quoteOk[exNow]=!!(pair[0]||pair[1]); if(state.quoteOk[exNow])state.quoteAt[exNow]=Date.now();
+      pair.forEach(function(map,idx){var m=idx?"perp":"spot";if(!map)return;
+        map.forEach(function(t,sym){if(!(t.last>0))return;
+          (state.xQuotes[m][sym]=state.xQuotes[m][sym]||{})[exNow]={last:t.last,at:map.fetchedAt||Date.now()};
+          if(!(state.okxSyms[m]&&state.okxSyms[m].has(sym))){
+            var cur=state.xQuotes[m][sym],pick=null;
+            for(var k=0;k<EXCHANGES.length;k++){var q=cur[EXCHANGES[k]];
+              if(q&&Date.now()-q.at<30000){pick=q;break;}}
+            if(pick){state.priceSymAt[m][sym]=pick.at;
+              if(state.prices[m][sym]!==pick.last){state.prices[m][sym]=pick.last;changed=true;}}
+          }});});
       state.priceAt=Math.max(state.priceFreshAt.spot||0,state.priceFreshAt.perp||0)||null;
       revalidateLive();
       applyLivePrices();
@@ -4023,6 +4034,9 @@ function applyLivePrices(){
     if(el.textContent!==ct)el.textContent=ct;
     if(el.className!==cc)el.className=cc;
   });
+  document.querySelectorAll("[data-xquote-key]").forEach(function(el){
+    var it=byKey[el.getAttribute("data-xquote-key")];if(!it)return;
+    var tx=xQuoteText(it);if(el.textContent!==tx)el.textContent=tx;});
   var els=document.querySelectorAll("[data-price-key]");
   els.forEach(function(el){
     var key=el.getAttribute("data-price-key"),parts=key.split(":");
@@ -4521,6 +4535,20 @@ function sigSub(i,qualified){
   var r=(i.missing&&i.missing.length?humanMissing(i.missing[0]):"證據不足");
   return i.trendStart?"等觸發："+r:"不做："+r;
 }
+function xQuoteText(i){
+  var q=(state.xQuotes[i.market]||{})[i.sym]||{},now=Date.now(),parts=[],vals=[];
+  EXCHANGES.forEach(function(ex){var v=q[ex];
+    if(v&&v.last>0&&now-v.at<60000){parts.push(ex+" "+fmt(v.last));vals.push(v.last);}});
+  if(!parts.length)return "跨所報價：整合抓取中（"+EXCHANGES.join("/")+" 手機直連）";
+  var spread="";
+  if(vals.length>=2){var mn=Math.min.apply(null,vals),mx=Math.max.apply(null,vals);
+    spread=" · 價差 "+((mx-mn)/mn*100).toFixed(3)+"%（"+vals.length+"所）";}
+  var down=EXCHANGES.filter(function(ex){return state.quoteOk[ex]===false;});
+  return "跨所報價 "+parts.join(" · ")+spread+(down.length?" · 抓不到："+down.join("/"):"");
+}
+function xQuoteHTML(i){
+  return '<div class="observe-note mono" data-xquote-key="'+esc(i.market+":"+i.sym)+'">'+esc(xQuoteText(i))+'</div>';
+}
 function cardHTML(i){
   var qualified=isCryptoQualified(i);
   var cls="card sig-row "+(qualified?(i.status==="long"?"qualified-long":"qualified-short"):i.trendStart?"trend-start":"observe");
@@ -4533,8 +4561,10 @@ function cardHTML(i){
     +'<span class="chg mono '+(i.chg24==null||!isFinite(i.chg24)?"":i.chg24>=0?"up":"down")+'" data-chg-key="'+esc(i.market+":"+i.sym)+'">'+fmtPct(i.chg24)+'</span></span>'
     +'<span class="sig-l2 mono">'+esc(sigSub(i,qualified))+'</span></summary>'
     +(qualified?'<div class="sig-detail">'+sparkSVG(i)+levelsHTML(i)
-      +(qualified&&i.invalidation?'<div class="invalidate"><b>失效條件：</b>'+esc(i.invalidation)+'</div>':"")+'</div>'
-      :'<div class="sig-detail"><div class="observe-note"><b>總結：</b>'+esc(sigSub(i,false))+'</div></div>')
+      +(qualified&&i.invalidation?'<div class="invalidate"><b>失效條件：</b>'+esc(i.invalidation)+'</div>':"")+xQuoteHTML(i)+'</div>'
+      :'<div class="sig-detail">'+sparkSVG(i)+'<div class="observe-note"><b>總結：</b>'+esc(sigSub(i,false))
+      +'<br><span class="mono">分數 '+(i.score==null?"—":i.score)+' · RSI '+(i.rsi==null?"—":Math.round(i.rsi))+' · ADX '+(i.adx==null?"—":Math.round(i.adx))+' · 量比 '+(i.volRatio==null?"—":i.volRatio.toFixed(2)+"x")+' · 24h量 '+(i.vol24==null?"缺失":fmt(i.vol24))+' · 費率 '+(i.fundingRate==null?"缺失":(i.fundingRate*100).toFixed(4)+"%/8h")+' · OI '+(i.oiChangePct==null?"缺失":fmtPct(i.oiChangePct))+'</span></div>'
+      +reasoningHTML(i,true)+xQuoteHTML(i)+'</div>')
     +'</details>';
 }
 function featuredHTML(i){
@@ -5133,30 +5163,30 @@ priceLoop().catch(function(){});cryptoLoop().catch(function(){});
 setTimeout(function(){buildTwUniverse(false).catch(function(){});},9000);
 
 </script>
-<script src="push-config.js?v=12252600" defer></script>
-<script src="push.js?v=12252600" defer></script>
-<script src="liq.js?v=12252600" defer></script>
-<script src="us-cfd.js?v=12252600" defer></script>
-<script src="news.js?v=12252600" defer></script>
-<script src="altcoin.js?v=12252600" defer></script>
-<script src="quant.js?v=12252600" defer></script>
-<script src="traders.js?v=12252600" defer></script>
-<script src="calibration.js?v=12252600" defer></script>
-<script src="knowledge.js?v=12252600" defer></script>
-<script src="agents.js?v=12252600" defer></script>
-<script src="congress.js?v=12252600" defer></script>
-<script src="context.js?v=12252600" defer></script>
-<script src="research.js?v=12252600" defer></script>
-<script src="forums.js?v=12252600" defer></script>
-<script src="models.js?v=12252600" defer></script>
-<script src="risk.js?v=12252600" defer></script>
-<script src="pump.js?v=12252600" defer></script>
-<script src="selfheal.js?v=12252600" defer></script>
-<script src="insights.js?v=12252600" defer></script>
-<script src="futures.js?v=12252600" defer></script>
-<script src="gaps.js?v=12252600" defer></script><script src="tw-layer.js?v=12252600" defer></script>
-<script src="alert-history.js?v=12252600" defer></script>
-<script src="refresh10s.js?v=12252600" defer></script>
+<script src="push-config.js?v=12252800" defer></script>
+<script src="push.js?v=12252800" defer></script>
+<script src="liq.js?v=12252800" defer></script>
+<script src="us-cfd.js?v=12252800" defer></script>
+<script src="news.js?v=12252800" defer></script>
+<script src="altcoin.js?v=12252800" defer></script>
+<script src="quant.js?v=12252800" defer></script>
+<script src="traders.js?v=12252800" defer></script>
+<script src="calibration.js?v=12252800" defer></script>
+<script src="knowledge.js?v=12252800" defer></script>
+<script src="agents.js?v=12252800" defer></script>
+<script src="congress.js?v=12252800" defer></script>
+<script src="context.js?v=12252800" defer></script>
+<script src="research.js?v=12252800" defer></script>
+<script src="forums.js?v=12252800" defer></script>
+<script src="models.js?v=12252800" defer></script>
+<script src="risk.js?v=12252800" defer></script>
+<script src="pump.js?v=12252800" defer></script>
+<script src="selfheal.js?v=12252800" defer></script>
+<script src="insights.js?v=12252800" defer></script>
+<script src="futures.js?v=12252800" defer></script>
+<script src="gaps.js?v=12252800" defer></script><script src="tw-layer.js?v=12252800" defer></script>
+<script src="alert-history.js?v=12252800" defer></script>
+<script src="refresh10s.js?v=12252800" defer></script>
 <script>
 (function(){
  function detect(){
@@ -5173,7 +5203,7 @@ setTimeout(function(){buildTwUniverse(false).catch(function(){});},9000);
 </script>
 <script>
 (function(){
- var APP_VERSION="v1225-2600";
+ var APP_VERSION="v1225-2800";
  function verMin(v){var m=/^v(\d{2})(\d{2})-(\d{2})(\d{2})$/.exec(v);if(!m)return -1;var mo=+m[1],d=+m[2],h=+m[3],mi=+m[4];if(mo<1||mo>12||d<1||d>31||h>23||mi>59)return -1;var md=[31,29,31,30,31,30,31,31,30,31,30,31],days=d-1;for(var i=0;i<mo-1;i++)days+=md[i];return days*1440+h*60+mi;}
  function isNewer(v){var a=verMin(APP_VERSION),b=verMin(v);if(a<0||b<0||a===b)return false;var fwd=(b-a+527040)%527040;return fwd>0&&fwd<180*1440;}
  function tryUpdate(newV){
