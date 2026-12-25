@@ -268,4 +268,5 @@
   });
   if (typeof setInterval === "function")
     setInterval(function () { if (!document.hidden && Date.now() - lastLoadAt >= 15 * 60000) load(); }, 15 * 60000);
+  document.addEventListener("dh-snapshot-changed",function(e){if(e.detail.file==="risk-snapshot.json"){load();}});
 })();

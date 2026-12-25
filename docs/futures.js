@@ -187,6 +187,7 @@
     if (!document.hidden && v && !v.hidden && window.scanFutures) window.scanFutures();
   }
   if(document.addEventListener)document.addEventListener("visibilitychange", refreshIfVisible);
+  document.addEventListener("dh-snapshot-changed",function(e){if(e.detail.file==="futures-snapshot.json"){loadedAt=0;if(window.scanFutures)window.scanFutures();}});
   if (typeof setInterval === "function") setInterval(refreshIfVisible, 15 * 60000);
   window.scanFutures = function () {
     if (loadedAt && loadedAt <= Date.now() + 60000 && Date.now() - loadedAt < 15 * 60e3) return;

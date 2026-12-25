@@ -233,6 +233,7 @@
   });
   if (typeof setInterval === "function")
     setInterval(function () { if (!document.hidden && Date.now() - lastLoadAt >= 15 * 60000) load(); }, 15 * 60000);
+  document.addEventListener("dh-snapshot-changed",function(e){if(e.detail.file==="calibration-snapshot.json"){load();}});
   window.DHCalib = { short: short, forItem: forItem, lookup: lookup,
                      bucketLabel: bucketLabel, _fmtGroup: fmtGroup,
                      _setSnap: function (j, failed) { snap = j;

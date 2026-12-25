@@ -20,6 +20,7 @@
     if (!document.hidden && Date.now() - lastLoadAt > 15 * 60000) load();
   }
   document.addEventListener("visibilitychange", refreshStale);
+  document.addEventListener("dh-snapshot-changed",function(e){if(e.detail.file==="knowledge-snapshot.json"){load();}});
   if (typeof window !== "undefined" && window.addEventListener)
     window.addEventListener("online", refreshStale);
 

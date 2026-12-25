@@ -228,5 +228,7 @@
     });
   }
   document.addEventListener("visibilitychange", refreshStale);
+  document.addEventListener("dh-snapshot-changed",function(e){if(e.detail.file==="options-snapshot.json"){loadOptions();}});
+  document.addEventListener("dh-snapshot-changed",function(e){if(e.detail.file==="flow-snapshot.json"){loadFlow();}});
   if (typeof setInterval === "function") setInterval(refreshStale, 15 * 60000);
 })();

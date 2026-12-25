@@ -186,6 +186,7 @@
   if(document.addEventListener)document.addEventListener("visibilitychange", function () {
     if (!document.hidden && state.fork === "congress") { loadSnap(); render(); }
   });
+  document.addEventListener("dh-snapshot-changed",function(e){if(e.detail.file==="congress-snapshot.json"){loadSnap();render();}});
   window.DHCongress = { _state: state, _conclusion: conclusion, _setFork: setFork, _render: render };
   function idle(fn){if(window.requestIdleCallback)requestIdleCallback(fn,{timeout:2500});else setTimeout(fn,600);}
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", function(){idle(init);});

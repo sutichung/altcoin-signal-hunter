@@ -240,6 +240,8 @@
     else if (regTries > 0) loadRegistry();
   }
   document.addEventListener("visibilitychange", refreshStale);
+  document.addEventListener("dh-snapshot-changed",function(e){if(e.detail.file==="ensemble-snapshot.json"){load();}});
+  document.addEventListener("dh-snapshot-changed",function(e){if(e.detail.file==="agents-snapshot.json"){loadRegistry();}});
   if (typeof setInterval === "function") setInterval(refreshStale, 15 * 60000);
   if (typeof window !== "undefined") {
     window.DHModels = { _conclusion: conclusion, _render: render, _renderRegistry: renderRegistry };

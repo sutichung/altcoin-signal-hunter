@@ -307,7 +307,8 @@
     if (!document.getElementById("newsBody")) return;
     render();
     setTimeout(load, 1200);                 /* 不擋首輪掃描 */
-    setInterval(function () { if (!document.hidden) load(); }, 5 * 60000); /* 背景分頁不抓，回前景由 visibilitychange 補 */           /* 每 5 分鐘即時更新 */
+    setInterval(function () { if (!document.hidden) load(); }, 5 * 60000);
+  document.addEventListener("dh-snapshot-changed",function(e){if(e.detail.file==="news-snapshot.json"||e.detail.file==="forums-snapshot.json"){load();}}); /* 背景分頁不抓，回前景由 visibilitychange 補 */           /* 每 5 分鐘即時更新 */
     document.addEventListener("visibilitychange", function () {
       if (!document.hidden && Date.now() - state.loadedAt > 5 * 60000) load();
     });

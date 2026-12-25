@@ -172,6 +172,7 @@
   });
   if (typeof setInterval === "function")
     setInterval(function () { if (!document.hidden && Date.now() - lastRun >= 15 * 60000) init(); }, 15 * 60000);
+  document.addEventListener("dh-snapshot-changed",function(e){if(e.detail.file==="risk-snapshot.json"||e.detail.file==="altcoin-context.json"||e.detail.file==="calibration-snapshot.json"||e.detail.file==="traders-snapshot.json"){init();}});
   if (document.readyState === "loading")
     document.addEventListener("DOMContentLoaded", init);
   else init();

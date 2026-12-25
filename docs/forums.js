@@ -146,7 +146,8 @@
       .finally(function () { fetching = false; });
   }
   idle(load);
-  setInterval(function () { if (!document.hidden) load(); }, 15 * 60000); /* 背景分頁不抓，回前景由 visibilitychange 補 */ /* 頁面開久了也要更新，不拿舊快照冒充現況 */
+  setInterval(function () { if (!document.hidden) load(); }, 15 * 60000);
+  document.addEventListener("dh-snapshot-changed",function(e){if(e.detail.file==="forums-snapshot.json"){load();}}); /* 背景分頁不抓，回前景由 visibilitychange 補 */ /* 頁面開久了也要更新，不拿舊快照冒充現況 */
   document.addEventListener("visibilitychange", function () {
     if (!document.hidden && Date.now() - lastFetch > 15 * 60000) load();
   });

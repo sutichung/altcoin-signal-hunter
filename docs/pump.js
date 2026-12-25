@@ -149,6 +149,7 @@
   });
   if (typeof setInterval === "function")
     setInterval(function () { if (!document.hidden && Date.now() - lastLoadAt >= 15 * 60000) load(); }, 15 * 60000);
+  document.addEventListener("dh-snapshot-changed",function(e){if(e.detail.file==="pump-snapshot.json"){load();}});
   window.DHPump = { _render: render };
   if (typeof window !== "undefined") {
     if (document.readyState === "loading")
