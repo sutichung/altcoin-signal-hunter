@@ -8,7 +8,7 @@
   var FILES = ["scan-snapshot.json","news-snapshot.json","forums-snapshot.json",
     "altcoin-context.json","calibration-snapshot.json","congress-snapshot.json",
     "options-snapshot.json","flow-snapshot.json","futures-snapshot.json",
-    "gaps-snapshot.json","knowledge-snapshot.json","agents-snapshot.json",
+    "gaps-snapshot.json","tw3-snapshot.json","knowledge-snapshot.json","agents-snapshot.json",
     "ensemble-snapshot.json","pump-snapshot.json","risk-snapshot.json","traders-snapshot.json"];
   var hashes = {}, checking = false, lastCheckAt = 0, nextAt = Date.now() + 3000, scanDataAt = 0;
   function hash(s) { var h = 0x811c9dc5;
