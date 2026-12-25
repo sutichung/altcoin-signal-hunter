@@ -1,6 +1,6 @@
 {
  "version": 1,
- "generatedAt": 1798129521541,
+ "generatedAt": 1798177063273,
  "freshness": {
   "staleAfterMs": 21600000,
   "note": "台指期/選擇權為期交所日資料、美股期貨 Yahoo 可能延遲；快照逾6小時未更新標偏舊（4小時排程漏跑）"
@@ -15,219 +15,224 @@
   {
    "id": "TX",
    "name": "台指期 TX 202701",
-   "price": 38592,
-   "changePct": -3.94,
-   "score": -50,
+   "price": 38306,
+   "changePct": 2.52,
+   "score": -55,
    "direction": "偏空",
-   "longSharePct": 25,
-   "shortSharePct": 75,
-   "ema20": 38854.16,
-   "ema50": 41841.1,
-   "rsi": 31.23,
-   "atr": 1351.23,
-   "verdict": "可做單機會",
+   "longSharePct": 22.5,
+   "shortSharePct": 77.5,
+   "ema20": 38776.624662058275,
+   "ema50": 41692.03364486956,
+   "rsi": 38.212661,
+   "atr": 1309.5005580357142,
+   "verdict": "等觸發現在不做",
    "side": "做空",
    "reasons": [
     "價在 EMA20 下",
-    "EMA20<EMA50 趨勢偏空",
-    "RSI 31.23 空方動能",
-    "5日動能 +1.1%",
-    "當日 -3.94% 大幅波動"
+    "EMA20 低於 EMA50，趨勢偏空",
+    "RSI 38.2127 空方動能",
+    "當日 +2.52% 大幅波動",
+    "期交所日資料（20261224）延遲非即時，不給可做單機會"
    ],
    "longPlan": {
-    "trigger": "回踩 EMA20 38854.16 守住，或收盤站上 39267.62",
+    "trigger": "拉回 EMA20 39,042.61 守住，或收盤站上 38,960.75",
     "entryZone": [
-     38448.79,
-     39259.53
+     38649.75,
+     39435.46
     ],
-    "stop": 37232.68,
-    "target": 42097.12,
-    "invalid": "收盤跌破 37232.68 做多失效"
+    "stop": 37471.2,
+    "target": 42185.41,
+    "invalid": "收盤跌破 37,471.2 做多失效"
    },
    "shortPlan": {
-    "trigger": "反彈 EMA20 38854.16 受阻，或收盤跌破 37916.38",
+    "trigger": "反彈 EMA20 39,042.61 受阻，或收盤跌破 37,651.25",
     "entryZone": [
-     38448.79,
-     39259.53
+     38649.75,
+     39435.46
     ],
-    "stop": 40475.64,
-    "target": 35611.21,
-    "invalid": "收盤站上 40475.64 做空失效"
+    "stop": 40614.01,
+    "target": 35899.8,
+    "invalid": "收盤站上 40,614.01 做空失效"
    },
    "extra": {
-    "basisVsTwii": 551.98,
-    "openInterest": 120181,
-    "volume": 70284,
-    "nightLast": 38592,
-    "date": "20261223",
+    "basisVsTwii": 265.98046875,
+    "openInterest": 119912,
+    "volume": 46609,
+    "nightLast": 38162,
+    "nightChangePct": 2.14,
+    "nightDate": "20261224",
+    "date": "20261224",
     "basisNote": "正基差偏多情緒"
    }
   },
   {
    "id": "ES",
    "name": "S&P500 期貨 ES",
-   "price": 7495.75,
-   "changePct": 0.73,
+   "price": 7494.25,
+   "changePct": 0.709,
    "score": 25,
    "direction": "多空分歧",
-   "longSharePct": 63,
-   "shortSharePct": 37,
-   "ema20": 7285.6,
-   "ema50": 7434.09,
-   "rsi": 58.2,
-   "atr": 141.34,
+   "longSharePct": 62.5,
+   "shortSharePct": 37.5,
+   "ema20": 7285.511527410462,
+   "ema50": 7435.464693460041,
+   "rsi": 58.148547,
+   "atr": 141.57142857142858,
    "verdict": "不做",
    "side": "無方向",
    "reasons": [
     "價在 EMA20 上",
-    "EMA20<EMA50 趨勢偏空",
-    "RSI 58.2 多方動能",
-    "5日動能 +4.16%"
+    "EMA20 低於 EMA50，趨勢偏空",
+    "RSI 58.1485 多方動能",
+    "5日動能 +4.14105%"
    ],
    "longPlan": {
-    "trigger": "回踩 EMA20 7285.6 守住，或收盤站上 7566.42",
+    "trigger": "拉回 EMA20 7,285.51 守住，或收盤站上 7,565.04",
     "entryZone": [
-     7243.19,
-     7328
+     7243.04,
+     7327.98
     ],
-    "stop": 7115.99,
-    "target": 7624.81,
-    "invalid": "收盤跌破 7115.99 做多失效"
+    "stop": 7115.63,
+    "target": 7625.28,
+    "invalid": "收盤跌破 7,115.63 做多失效"
    },
    "shortPlan": {
-    "trigger": "反彈 EMA20 7285.6 受阻，或收盤跌破 7425.08",
+    "trigger": "反彈 EMA20 7,285.51 受阻，或收盤跌破 7,423.46",
     "entryZone": [
-     7243.19,
-     7328
+     7243.04,
+     7327.98
     ],
-    "stop": 7455.2,
-    "target": 6946.38,
-    "invalid": "收盤站上 7455.2 做空失效"
+    "stop": 7455.4,
+    "target": 6945.74,
+    "invalid": "收盤站上 7,455.4 做空失效"
    },
    "extra": {
-    "marketTime": 1798128920
+    "marketTime": 1798136099
    }
   },
   {
    "id": "NQ",
    "name": "Nasdaq100 期貨 NQ",
-   "price": 28383.75,
-   "changePct": 0.86,
+   "price": 28272.5,
+   "changePct": 0.462,
    "score": 25,
    "direction": "多空分歧",
-   "longSharePct": 63,
-   "shortSharePct": 37,
-   "ema20": 27288.46,
-   "ema50": 28095.76,
-   "rsi": 62.08,
-   "atr": 734.61,
+   "longSharePct": 62.5,
+   "shortSharePct": 37.5,
+   "ema20": 27278.59799911503,
+   "ema50": 28092.311929480486,
+   "rsi": 61.366558,
+   "atr": 734.6121651785714,
    "verdict": "不做",
    "side": "無方向",
    "reasons": [
     "價在 EMA20 上",
-    "EMA20<EMA50 趨勢偏空",
-    "RSI 62.08 多方動能",
-    "5日動能 +3.64%"
+    "EMA20 低於 EMA50，趨勢偏空",
+    "RSI 61.3666 多方動能",
+    "5日動能 +3.238%"
    ],
    "longPlan": {
-    "trigger": "回踩 EMA20 27288.46 守住，或收盤站上 28751.06",
+    "trigger": "拉回 EMA20 27,278.6 守住，或收盤站上 28,639.81",
     "entryZone": [
-     27068.08,
-     27508.85
+     27058.21,
+     27498.98
     ],
-    "stop": 26406.93,
-    "target": 29051.53,
-    "invalid": "收盤跌破 26406.93 做多失效"
+    "stop": 26397.06,
+    "target": 29041.67,
+    "invalid": "收盤跌破 26,397.06 做多失效"
    },
    "shortPlan": {
-    "trigger": "反彈 EMA20 27288.46 受阻，或收盤跌破 28016.44",
+    "trigger": "反彈 EMA20 27,278.6 受阻，或收盤跌破 27,905.19",
     "entryZone": [
-     27068.08,
-     27508.85
+     27058.21,
+     27498.98
     ],
-    "stop": 28170,
-    "target": 25525.39,
-    "invalid": "收盤站上 28170 做空失效"
+    "stop": 28160.13,
+    "target": 25515.53,
+    "invalid": "收盤站上 28,160.13 做空失效"
    },
    "extra": {
-    "marketTime": 1798128917
+    "marketTime": 1798136099
    }
   },
   {
    "id": "YM",
    "name": "道瓊期貨 YM",
-   "price": 50862,
-   "changePct": 0.75,
+   "price": 50880,
+   "changePct": 0.784,
    "score": 10,
    "direction": "多空分歧",
    "longSharePct": 55,
    "shortSharePct": 45,
-   "ema20": 50025.33,
-   "ema50": 50787.09,
-   "rsi": 50.39,
-   "atr": 813.71,
+   "ema20": 50026.51724590066,
+   "ema50": 50796.91119583498,
+   "rsi": 50.517116,
+   "atr": 815.7857142857143,
    "verdict": "不做",
    "side": "無方向",
    "reasons": [
     "價在 EMA20 上",
-    "EMA20<EMA50 趨勢偏空",
-    "5日動能 +3.86%"
+    "EMA20 低於 EMA50，趨勢偏空",
+    "5日動能 +3.90035%"
    ],
    "longPlan": {
-    "trigger": "回踩 EMA20 50025.33 守住，或收盤站上 51268.86",
+    "trigger": "拉回 EMA20 50,026.52 守住，或收盤站上 51,287.89",
     "entryZone": [
-     49781.21,
-     50269.44
+     49781.78,
+     50271.25
     ],
-    "stop": 49048.87,
-    "target": 51978.24,
-    "invalid": "收盤跌破 49048.87 做多失效"
+    "stop": 49047.57,
+    "target": 51984.4,
+    "invalid": "收盤跌破 49,047.57 做多失效"
    },
    "shortPlan": {
-    "trigger": "反彈 EMA20 50025.33 受阻，或收盤跌破 50455.14",
+    "trigger": "反彈 EMA20 50,026.52 受阻，或收盤跌破 50,472.11",
     "entryZone": [
-     49781.21,
-     50269.44
+     49781.78,
+     50271.25
     ],
-    "stop": 51001.78,
-    "target": 48072.41,
-    "invalid": "收盤站上 51001.78 做空失效"
+    "stop": 51005.46,
+    "target": 48068.63,
+    "invalid": "收盤站上 51,005.46 做空失效"
    },
    "extra": {
-    "marketTime": 1798128913
+    "marketTime": 1798136099
    }
   }
  ],
  "txo": {
   "contract": "TXO",
   "month": "202701",
-  "spot": 38040.02,
-  "callOi": 18438,
-  "putOi": 10734,
-  "putCallOiRatio": 0.58,
-  "maxPain": 38700,
-  "maxPainDistPct": 1.73,
+  "date": "20261224",
+  "spot": 38040.01953125,
+  "callOi": 19486,
+  "putOi": 11823,
+  "putCallOiRatio": 0.606743,
+  "maxPain": 38500,
+  "maxPainDistPct": 1.209201,
   "callWall": {
    "strike": 42000,
-   "oi": 1439
+   "oi": 1629
   },
   "putWall": {
    "strike": 30600,
-   "oi": 919
+   "oi": 1018
   },
   "callPutBias": "Call OI 偏重：偏多佈局但留意 Call 擁擠，Put 只作避險",
   "verdict": "等觸發現在不做",
-  "note": "選擇權 OI 為期交所日資料（盤後），MaxPain 非價格預測；買 Call/Put 前先看 TX 期貨方向與進場區，裸買選擇權有時間價值耗損。"
+  "note": "選擇權 OI 為期交所日資料（20261224）、月選合約（週選近到期另計），MaxPain 非價格預測；買 Call/Put 前先看 TX 期貨方向與進場區，裸買選擇權有時間價值耗損。"
  },
  "putCallRatio": {
-  "date": "20261223",
-  "putCallVolumeRatioPct": 75.65,
-  "putCallOiRatioPct": 45.46
+  "date": "20261224",
+  "putCallVolumeRatioPct": 125.24,
+  "putCallOiRatioPct": 59.95
  },
  "usOptionsBias": {
-  "vix": 15.01,
-  "bias": "VIX 中性：Call/Put 方向跟 ES/NQ 多空結論，不單獨下單",
+  "vix": 14.82,
+  "vixAt": 1798136100,
+  "bias": "VIX 低檔平靜：隱含波動低（無鏈報價不宣稱便宜），方向跟 ES/NQ 趨勢、留意突發波動",
   "gap": "美股選擇權鏈 OI/MaxPain 無免費源，未提供、不造假"
  },
- "verdict": "期貨多空：最強方向 台指期 TX 202701 偏空（多 25% / 空 75%），結論「可做單機會」；台指選擇權 Call OI 偏重：偏多佈局但留意 Call 擁擠，Put 只作避險。"
+ "disclaimer": "研究/紙上驗證用途，非投資建議、不下真單、不保證獲利或勝率；資料可能延遲或缺失（缺口見 status/errors），決策前看即時資料。",
+ "verdict": "期貨多空：最強方向 台指期 TX 202701 偏空（分數換算傾向 多 22.5% / 空 77.5%，非實際持倉佔比），結論「等觸發現在不做」；台指選擇權 Call OI 偏重：偏多佈局但留意 Call 擁擠，Put 只作避險。"
 }

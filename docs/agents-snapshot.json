@@ -1,9 +1,9 @@
 {
  "version": 1,
  "shadow_only": true,
- "refreshed_at_ms": 1798175542243,
- "generated_at_ms": 1798163780386,
- "generated_at_taipei": "2026-12-25T09:56:20+08:00",
+ "refreshed_at_ms": 1798177205542,
+ "generated_at_ms": 1798175873037,
+ "generated_at_taipei": "2026-12-25T13:17:53+08:00",
  "note": "全部 AI agent 統一註冊：方向／信心／時間戳記／是否影子。信心是證據強度不是勝率；衝突只降觀察永不升級、不加分不放寬門檻。",
  "registry": [
   {
@@ -196,7 +196,7 @@
      "kind": "ml_model",
      "direction": 1,
      "confidence": 1.0,
-     "timestamp_ms": 1798163780386,
+     "timestamp_ms": 1798175873037,
      "shadow": true,
      "status": "shadow",
      "reason": "24h 預測 +2.55%（影子，不是勝率）"
@@ -206,44 +206,44 @@
      "label": "Toto 2.0-22m",
      "kind": "ml_model",
      "direction": -1,
-     "confidence": 0.488,
-     "timestamp_ms": 1798163780386,
+     "confidence": 0.5395,
+     "timestamp_ms": 1798175873037,
      "shadow": true,
      "status": "shadow",
-     "reason": "24h 預測 -0.98%（影子，不是勝率）"
+     "reason": "24h 預測 -1.08%（影子，不是勝率）"
     },
     {
      "agent_id": "tirex",
      "label": "TiRex-2",
      "kind": "ml_model",
      "direction": -1,
-     "confidence": 0.4145,
-     "timestamp_ms": 1798163780386,
+     "confidence": 0.367,
+     "timestamp_ms": 1798175873037,
      "shadow": true,
      "status": "shadow",
-     "reason": "24h 預測 -0.83%（影子，不是勝率）"
+     "reason": "24h 預測 -0.73%（影子，不是勝率）"
     },
     {
      "agent_id": "chronos",
      "label": "Chronos-2",
      "kind": "ml_model",
      "direction": -1,
-     "confidence": 0.251,
-     "timestamp_ms": 1798163780386,
+     "confidence": 0.1605,
+     "timestamp_ms": 1798175873037,
      "shadow": true,
      "status": "shadow",
-     "reason": "24h 預測 -0.50%（影子，不是勝率）"
+     "reason": "24h 預測 -0.32%（影子，不是勝率）"
     },
     {
      "agent_id": "timesfm",
      "label": "TimesFM 2.5",
      "kind": "ml_model",
      "direction": -1,
-     "confidence": 0.1285,
-     "timestamp_ms": 1798163780386,
+     "confidence": 0.126,
+     "timestamp_ms": 1798175873037,
      "shadow": true,
      "status": "shadow",
-     "reason": "24h 預測 -0.26%（影子，不是勝率）"
+     "reason": "24h 預測 -0.25%（影子，不是勝率）"
     }
    ],
    "aggregate": {
@@ -265,7 +265,7 @@
      "kind": "ml_model",
      "direction": 1,
      "confidence": 0.965,
-     "timestamp_ms": 1798163780386,
+     "timestamp_ms": 1798175873037,
      "shadow": true,
      "status": "shadow",
      "reason": "24h 預測 +1.93%（影子，不是勝率）"
@@ -275,44 +275,44 @@
      "label": "Toto 2.0-22m",
      "kind": "ml_model",
      "direction": -1,
-     "confidence": 0.278,
-     "timestamp_ms": 1798163780386,
+     "confidence": 0.2985,
+     "timestamp_ms": 1798175873037,
      "shadow": true,
      "status": "shadow",
-     "reason": "24h 預測 -0.56%（影子，不是勝率）"
+     "reason": "24h 預測 -0.60%（影子，不是勝率）"
     },
     {
      "agent_id": "tirex",
      "label": "TiRex-2",
      "kind": "ml_model",
      "direction": -1,
-     "confidence": 0.484,
-     "timestamp_ms": 1798163780386,
+     "confidence": 0.475,
+     "timestamp_ms": 1798175873037,
      "shadow": true,
      "status": "shadow",
-     "reason": "24h 預測 -0.97%（影子，不是勝率）"
+     "reason": "24h 預測 -0.95%（影子，不是勝率）"
     },
     {
      "agent_id": "chronos",
      "label": "Chronos-2",
      "kind": "ml_model",
      "direction": -1,
-     "confidence": 0.237,
-     "timestamp_ms": 1798163780386,
+     "confidence": 0.1545,
+     "timestamp_ms": 1798175873037,
      "shadow": true,
      "status": "shadow",
-     "reason": "24h 預測 -0.47%（影子，不是勝率）"
+     "reason": "24h 預測 -0.31%（影子，不是勝率）"
     },
     {
      "agent_id": "timesfm",
      "label": "TimesFM 2.5",
      "kind": "ml_model",
      "direction": -1,
-     "confidence": 0.472,
-     "timestamp_ms": 1798163780386,
+     "confidence": 0.331,
+     "timestamp_ms": 1798175873037,
      "shadow": true,
      "status": "shadow",
-     "reason": "24h 預測 -0.94%（影子，不是勝率）"
+     "reason": "24h 預測 -0.66%（影子，不是勝率）"
     }
    ],
    "aggregate": {
@@ -333,11 +333,11 @@
    "label": "FinBERT 情緒",
    "kind": "sentiment",
    "direction": 0,
-   "confidence": 0.18160000000000004,
-   "timestamp_ms": 1798163780386,
+   "confidence": 0.059,
+   "timestamp_ms": 1798175873037,
    "shadow": true,
    "status": "shadow",
-   "reason": "新聞情緒正 25%／負 16%，只作背景"
+   "reason": "新聞情緒正 18%／負 21%，只作背景"
   }
  ]
 }
