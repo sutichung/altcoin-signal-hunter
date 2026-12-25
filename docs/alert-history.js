@@ -1,7 +1,5 @@
 "use strict";
-/* 警示歷史排行榜（2026-12-25）：讀 alert-history-snapshot.json，
-   列式顯示各類警示事後 1h/4h/24h 結果與結論。僅供診斷，
-   不加分不放寬門檻；n<30 不給百分比。快照缺失/過期誠實標示。 */
+/* 警示歷史（2026-12-25）：診斷 only，n<30 不給%。面板已隱藏，後台記錄照跑。 */
 (function () {
   function idle(fn){if(window.requestIdleCallback)requestIdleCallback(fn,{timeout:2500});else setTimeout(fn,600);}
   function esc(s){return (typeof s==="string"?s:typeof s==="number"&&Number.isFinite(s)?String(s):"").replace(/[&<>"']/g,function(c){
@@ -64,6 +62,8 @@
       +(recRows?'<div style="padding:12px 12px 0"><strong>近期決策事件</strong></div>'+recRows:"");
   }
   function load(){
+    var box=document.getElementById("alertHistMeta");
+    if(!box||box.closest("[hidden]"))return; /* 面板隱藏：不抓快照，後台記錄照跑 */
     fetch("alert-history-snapshot.json",{cache:"no-store"})
       .then(function(r){if(!r.ok)throw new Error("http");return r.json();})
       .then(render)
