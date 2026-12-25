@@ -1,4 +1,4 @@
-/* 冷黑灰終端設計系統 v1225-2000（使用者提供規格，手機單欄適配） */
+/* 冷黑灰終端設計系統 v1225-2100（使用者提供規格，手機單欄適配） */
 :root{--bg-canvas:#f5f6f8;--bg-surface:#fff;--bg-elevated:#eef0f4;--bg-hover:#e6e9ef;--border-subtle:rgba(20,24,31,.09);--border-strong:rgba(20,24,31,.18);--text-primary:#14181f;--text-secondary:#5e6675;--text-muted:#8a93a3;--accent-primary:#2563eb;--color-up:#15803d;--color-down:#dc2626;--color-warn:#b45309;--font-sans:"Inter","Noto Sans TC",-apple-system,BlinkMacSystemFont,sans-serif;--font-mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;--radius-panel:4px;--radius-control:3px;--bg:var(--bg-canvas);--panel:var(--bg-surface);--panel2:var(--bg-elevated);--ink:var(--text-primary);--muted:var(--text-secondary);--line:var(--border-subtle);--accent:var(--accent-primary);--long:var(--color-up);--short:var(--color-down);--watch:var(--color-warn);--long-bg:rgba(21,128,61,.1);--short-bg:rgba(220,38,38,.08);--watch-bg:rgba(180,83,9,.12);--r:var(--radius-panel)}
 @media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg-canvas:#090a0c;--bg-surface:#0f1115;--bg-elevated:#15181e;--bg-hover:#1b1f27;--border-subtle:rgba(255,255,255,.07);--border-strong:rgba(255,255,255,.14);--text-primary:#eceef2;--text-secondary:#9aa2b1;--text-muted:#5e6675;--accent-primary:#4c8dff;--color-up:#16a34a;--color-down:#dc2626;--color-warn:#d97706;--long-bg:rgba(22,163,74,.14);--short-bg:rgba(220,38,38,.14);--watch-bg:rgba(217,119,6,.16)}}
 html[data-theme="dark"]{--bg-canvas:#090a0c;--bg-surface:#0f1115;--bg-elevated:#15181e;--bg-hover:#1b1f27;--border-subtle:rgba(255,255,255,.07);--border-strong:rgba(255,255,255,.14);--text-primary:#eceef2;--text-secondary:#9aa2b1;--text-muted:#5e6675;--accent-primary:#4c8dff;--color-up:#16a34a;--color-down:#dc2626;--color-warn:#d97706;--long-bg:rgba(22,163,74,.14);--short-bg:rgba(220,38,38,.14);--watch-bg:rgba(217,119,6,.16)}
@@ -27,3 +27,7 @@ input,select,textarea,.searchrow input{border:1px solid var(--border-subtle);bor
 .bottomnav button{color:var(--text-secondary)}
 .bottomnav button[aria-current="page"]{color:var(--accent-primary)}
 .is-up,.up{color:var(--color-up)}.is-down,.down{color:var(--color-down)}
+
+/* 跟隨系統：原生捲軸/表單控件同步，淺色明確覆蓋 */
+html{color-scheme:light}html[data-theme="dark"]{color-scheme:dark}
+html[data-theme="light"]{--bg-canvas:#f5f6f8;--bg-surface:#fff;--bg-elevated:#eef0f4;--bg-hover:#e6e9ef;--border-subtle:rgba(20,24,31,.09);--border-strong:rgba(20,24,31,.18);--text-primary:#14181f;--text-secondary:#5e6675;--text-muted:#8a93a3;--accent-primary:#2563eb;--color-up:#15803d;--color-down:#dc2626;--color-warn:#b45309;--long-bg:rgba(21,128,61,.1);--short-bg:rgba(220,38,38,.08);--watch-bg:rgba(180,83,9,.12)}
