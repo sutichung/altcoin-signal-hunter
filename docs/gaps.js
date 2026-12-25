@@ -85,7 +85,7 @@
     function arr(v) { return Array.isArray(v) ? v.filter(function (x) { return x && typeof x === "object"; }) : []; }
     var unlocks = arr(d.unlocks && d.unlocks.events);
     /* 解鎖倒數以台北日曆日重算，不信快照產生時的 e.days：跨台北午夜後
-       舊 days 會多算一天、已過期事件還掛在 7 天內。日期無效/已過 fail-closed 排除。
+       舊 days 會多算一天、已過期事件還掛在 7天內。日期無效/已過 fail-closed 排除。
        台北無 DST，UTC+8 平移取日曆日精確，不受裝置時區影響。 */
     var taipeiToday = new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 10);
     var unlockDays = function (e) {
@@ -110,16 +110,16 @@
       + '<div class="reco-head"><h2>解鎖 · 持幣 · 淨流入 · 美股 IV</h2>'
       + '<span class="reco-badge">免費源自建 · 僅供診斷</span></div>'
       + '<div class="observe-note">' + verdict
-      + (ageH == null ? "" : "（快照 " + ageH + " 小時前）") + "</div>";
+      + (ageH == null ? "" : "（快照 " + (ageH<1?"不到 1 小時前" : ageH + " 小時前") + "）") + "</div>";
     html += '<p class="pool-info"><b>解鎖日曆</b>（' + esc(d.unlocks && d.unlocks.source) + "）<br>"
       + (soon.length ? soon.slice(0, 8).map(function (e) {
           return esc(e.symbol) + " " + esc(e.date) + "（" + unlockDays(e) + "天"
             + (fin(e.pctCirc) == null || e.pctCirc < 0 || e.pctCirc > 100 ? "，量未明" : "，" + num(e.pctCirc) + "%流通") + "）";
-        }).join("、") : unlocks.length ? "7 天內無事件" : "解鎖事件資料缺失，不造假")
+        }).join("、") : unlocks.length ? "7天內無事件" : "解鎖事件資料缺失，不造假")
       + "<br>" + esc(d.unlocks && d.unlocks.note) + "</p>";
     html += '<p class="pool-info"><b>持幣集中</b>（' + esc(d.holders && d.holders.source) + "）<br>"
       + (holders.length ? holders.map(function (t) {
-          return esc(t.symbol) + " 前10 " + (fin(t.top10Pct) == null || t.top10Pct < 0 || t.top10Pct > 100 ? "缺失" : num(t.top10Pct) + "%");
+          return esc(t.symbol) + " 前 10 " + (fin(t.top10Pct) == null || t.top10Pct < 0 || t.top10Pct > 100 ? "缺失" : num(t.top10Pct) + "%");
         }).join("、") : "持幣資料缺失，不造假")
       + "<br>" + esc(d.holders && d.holders.note) + "</p>";
     html += '<p class="pool-info"><b>交易所淨流入代理</b>（' + esc(nf.source) + "）<br>"

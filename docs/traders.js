@@ -208,7 +208,7 @@ function exRow(name,d){
  if(inR(d.topLong,0,100)!=null&&inR(d.allLong,0,100)!=null)extra.push("全體 "+pct(d.allLong));
  if(inR(d.posLong,0,100)!=null&&inR(d.allLong,0,100)!=null)extra.push("帳戶 "+pct(d.allLong));
  if(inR(d.taker,0,1000)!=null)extra.push("主動買賣比 "+d.taker.toFixed(2));
- if(inR(d.chg6h,-100,100)!=null)extra.push("頂尖比6h "+signedPct(d.chg6h,1));
+ if(inR(d.chg6h,-100,100)!=null)extra.push("頂尖比 6h "+signedPct(d.chg6h,1));
  if(typeof d.note==="string"&&d.note)extra.push(d.note);
  return '<div class="tr-ex"><span class="tr-exname">'+name+'</span>'+bar+
   '<span class="tr-val mono">'+kind+" "+pct(main)+'</span>'+

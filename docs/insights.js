@@ -86,7 +86,7 @@
           parts.push("ETH/BTC 24h " + (Number(m.ethVsBtc24hPct.toFixed(2)) === 0 ? "0.00"
             : (m.ethVsBtc24hPct >= 0 ? "+" : "") + Number(m.ethVsBtc24hPct).toFixed(2)) + "%");
         el.textContent = parts.length ? parts.join(" · ") + "（快照值，非即時；時間見各面板）"
-          : "情緒與市佔資料暫缺，顯示骨架不造假";
+          : "情緒與市佔資料暫缺，不補假數字";
       });
   }
 
@@ -116,7 +116,7 @@
             : "；綜合樣本不足不給勝率%");
       el.innerHTML = txt;
     }).catch(function () {
-      el.textContent = "多來源校準快照暫缺，顯示骨架不造假";
+      el.textContent = "多來源校準快照暫缺，不補假數字";
     });
   }
 
@@ -128,7 +128,7 @@
       var elT = line("insightTraders", tv, tv.firstChild);
       get("traders-snapshot.json").then(function (t) {
         var rows = fresh(t,6*3600e3) && Array.isArray(t.traders) ? t.traders : [];
-        if (!rows.length) { elT.textContent = "頂尖交易員快照暫缺/過舊，顯示骨架不造假"; return; }
+        if (!rows.length) { elT.textContent = "頂尖交易員快照暫缺/過舊，不補假數字"; return; }
         var day = rows.filter(function (r) { return r && fin(r.dayPnl)!=null; });
         var month = rows.filter(function (r) { return r && fin(r.monthPnl)!=null; });
         var dayPos = day.filter(function (r) { return r.dayPnl > 0; }).length;
@@ -139,13 +139,13 @@
             : dayPos * 2 < day.length ? "，頂尖今日多數虧損，行情難做不跟單"
             : dayPos * 2 === day.length ? "，頂尖今日多空各半，分歧不跟單"
             : "，頂尖今日多數獲利，仍不單獨跟單");
-      }).catch(function () { elT.textContent = "頂尖交易員快照暫缺，顯示骨架不造假"; });
+      }).catch(function () { elT.textContent = "頂尖交易員快照暫缺，不補假數字"; });
     }
     if (wv) {
       var elW = line("insightWhales", wv, wv.firstChild);
       get("risk-snapshot.json").then(function (r) {
         var whales = fresh(r,12*3600e3) && Array.isArray(r.whales) ? r.whales : [];
-        if (!whales.length) { elW.textContent = "大戶錢包快照暫缺/過舊，顯示骨架不造假"; return; }
+        if (!whales.length) { elW.textContent = "大戶錢包快照暫缺/過舊，不補假數字"; return; }
         var anomaly = whales.filter(function (w) { return w && w.anomaly===true; }).length;
         var complete = whales.every(function(w){
           return w&&fin(w.bigInUsd4h)!=null&&w.bigInUsd4h>=0
@@ -160,7 +160,7 @@
           + (!complete ? "，不宣稱無異常"
             : bigIn > bigOut * 1.5 && bigIn > 1e7 ? "，交易所流入偏高留意賣壓不追多"
             : anomaly ? "，有異常異動只警告不做單" : "，無異常中性觀察");
-      }).catch(function () { elW.textContent = "大戶錢包快照暫缺，顯示骨架不造假"; });
+      }).catch(function () { elW.textContent = "大戶錢包快照暫缺，不補假數字"; });
     }
   }
 

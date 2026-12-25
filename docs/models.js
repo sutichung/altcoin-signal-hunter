@@ -85,7 +85,7 @@
     var html = '<details class="panel liq-panel count" id="modelsPanel">'
       + '<summary>開源模型投票（影子驗證中） <span class="liq-sum">'
       + esc(d.generated_at_taipei || "時間不明")
-      + (ageH == null ? "" : "（" + Math.floor(ageH) + " 小時前）")
+      + (ageH == null ? "" : "（" + (Math.floor(ageH)<1?"不到 1 小時前" : Math.floor(ageH) + " 小時前") + "）")
       + (stale ? " · ⚠偏舊，只作背景" : "") + "</span></summary><div>";
     var shownAssets = ["BTC-USDT", "ETH-USDT"].filter(function (sym) {
       return d.assets && d.assets[sym] && typeof d.assets[sym] === "object"; });
@@ -165,7 +165,7 @@
       + d.registry.length + " 個）</b>統一格式：方向／信心（證據強度，"
       + "不是勝率）／時間戳／是否影子；衝突只降觀察、永不升級。"
       + (regAgeMs == null ? " ⚠快照時間異常，以下投票只作背景。"
-        : " 快照 " + Math.floor(regAgeMs / 3600e3) + " 小時前"
+        : " 快照 " + (Math.floor(regAgeMs/3600e3)<1?"不到 1 小時前" : Math.floor(regAgeMs / 3600e3) + " 小時前")
           + (regStale ? " ⚠偏舊，以下投票只作背景、不當即時共識。" : "。"))
       + "</p>";
     ["BTC-USDT", "ETH-USDT"].forEach(function (sym) {

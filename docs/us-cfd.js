@@ -36,8 +36,7 @@ function fmtSig(n){if(typeof n!=="number"||!Number.isFinite(n))return "—";if(n
   if(s.indexOf(".")>=0)s=s.replace(/0+$/,"").replace(/\.$/,"");
   return s;}
 function fmtP(n){if(typeof n!=="number"||!Number.isFinite(n))return "—";var a=Math.abs(n);
-  if(a>=10000)return n.toLocaleString("zh-TW",{maximumFractionDigits:2});
-  if(a>=100)return n.toFixed(2); return fmtSig(n);}
+  if(a>=100)return n.toLocaleString("zh-TW",{minimumFractionDigits:2,maximumFractionDigits:2}); return fmtSig(n);}
 function fmtPct(n){if(typeof n!=="number"||!Number.isFinite(n))return "—";var s=n.toFixed(2);
   if(Number(s)===0)return "0.00%";return (n>=0?"+":"")+s+"%";}
 function esc2(s){return (typeof s==="string"?s:typeof s==="number"&&Number.isFinite(s)?String(s):"").replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
@@ -145,10 +144,10 @@ function cardHtml(o,kind,at){
   var meta=[];
   if(ranged(o.RSI,0,100)!=null)meta.push("RSI <b>"+num(o.RSI).toFixed(0)+"</b>");
   if(ranged(o.ADX,0,100)!=null)meta.push("ADX <b>"+num(o.ADX).toFixed(0)+"</b>");
-  if(num(o["Perf.1M"])!=null)meta.push("1月 <b>"+fmtPct(num(o["Perf.1M"]))+"</b>");
+  if(num(o["Perf.1M"])!=null)meta.push("近月 <b>"+fmtPct(num(o["Perf.1M"]))+"</b>");
   if(kind==="us"&&ranged(o.relative_volume_10d_calc,0,100)!=null)meta.push("相對量 <b>"+num(o.relative_volume_10d_calc).toFixed(1)+"x</b>");
   if(pos(o.price_52_week_high)!=null&&num(o.close)!=null)
-    meta.push("距52週高 <b>"+fmtPct((num(o.close)/pos(o.price_52_week_high)-1)*100)+"</b>");
+    meta.push("距 52 週高 <b>"+fmtPct((num(o.close)/pos(o.price_52_week_high)-1)*100)+"</b>");
   var rs=(Array.isArray(o.reasons)?o.reasons:[]).map(function(r){return "<li>"+esc2(r)+"</li>";}).join("");
   var cs=(Array.isArray(o.counter)&&o.counter.length)?'<ul class="counter">'+o.counter.map(function(r){return "<li>反方："+esc2(r)+"</li>";}).join("")+"</ul>":"";
   return '<article class="card '+dirCls+'">'
@@ -276,7 +275,7 @@ async function scanUs(force){
     st.items=items;st.at=Date.now();st.error=null;st.partial=null;
   }catch(e){
     var meta=el("usMeta");
-    if(meta)meta.innerHTML='<div class="reco-empty"><div class="big">美股資料暫時讀不到</div>'+esc2(e.message)+'。fail-closed 不給買點，稍後切回美股頁籤自動重試。</div>';
+    if(meta)meta.innerHTML='<div class="reco-empty"><div class="big">美股資料暫時讀不到</div>'+esc2(e.message)+'。fail-closed 不給買點，稍後切回美股分頁自動重試。</div>';
     if(!st.items||!st.items.length){st.items=[];st.at=0;}st.error=e.message;
   }
   st.loading=false;render("us");
@@ -309,7 +308,7 @@ async function scanCfd(force){
     st.partial=(failed.length||missingSyms.length)?failed.concat(missingSyms).join("、"):null;
   }catch(e){
     var meta=el("cfdMeta");
-    if(meta)meta.innerHTML='<div class="reco-empty"><div class="big">CFD 資料暫時讀不到</div>'+esc2(e.message)+'。fail-closed 不給方向，稍後切回 CFD 頁籤自動重試。</div>';
+    if(meta)meta.innerHTML='<div class="reco-empty"><div class="big">CFD 資料暫時讀不到</div>'+esc2(e.message)+'。fail-closed 不給方向，稍後切回 CFD 分頁自動重試。</div>';
     if(!st.items||!st.items.length){st.items=[];st.at=0;}st.error=e.message;
   }
   st.loading=false;render("cfd");

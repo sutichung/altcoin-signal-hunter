@@ -115,7 +115,7 @@
     var stale = !genOk || Date.now() - d.generatedAt > staleMs;
     var html = '<details class="panel liq-panel count" id="optionsDetails">'
       + '<summary>選擇權籌碼 · 到期 OI/Call-Put/Max Pain <span class="liq-sum">快照 ' + (genOk ? snapTime(d.generatedAt) : "時間不明")
-      + "（" + (ageH == null ? "時間不明" : ageH + " 小時前") + "）" + (stale ? " · ⚠偏舊只作背景" : "") + "</span></summary><div>"
+      + "（" + (ageH == null ? "時間不明" : (ageH<1?"不到 1 小時前" : ageH + " 小時前")) + "）" + (stale ? " · ⚠偏舊只作背景" : "") + "</span></summary><div>"
       + '<p class="pool-info">' + esc(d.source) + "。" + esc(d.note) + "</p>";
     var optAssets = (Array.isArray(d.assets) ? d.assets : []).filter(function (a) { return a && typeof a === "object"; });
     if (!optAssets.length) html += '<p class="pool-info">選擇權資產資料缺失，fail-closed 不給結論。</p>';
@@ -174,12 +174,12 @@
     var stale = !genOk || Date.now() - d.generatedAt > staleMs;
     var html = '<details class="panel liq-panel count" id="flowDetails">'
       + '<summary>主動買賣流量（OKX 代理，非全市場主力/散戶）· 現貨 vs 合約 <span class="liq-sum">快照 ' + (genOk ? snapTime(d.generatedAt) : "時間不明")
-      + "（" + (ageH == null ? "時間不明" : ageH + " 小時前") + "）" + (stale ? " · ⚠偏舊只作背景" : "") + "</span></summary><div>"
+      + "（" + (ageH == null ? "時間不明" : (ageH<1?"不到 1 小時前" : ageH + " 小時前")) + "）" + (stale ? " · ⚠偏舊只作背景" : "") + "</span></summary><div>"
       + '<p class="pool-info">' + esc(d.source) + "。" + esc(d.note) + "</p>";
     var flowAssets = (Array.isArray(d.assets) ? d.assets : []).filter(function (a) { return a && typeof a === "object"; });
     if (!flowAssets.length) html += '<p class="pool-info">流量資產資料缺失，fail-closed 不給結論。</p>';
     flowAssets.forEach(function (a) {
-      html += '<p class="pool-info"><b>' + esc(a.ccy) + "</b> 近24完整小時主動買賣比：現貨 <b>"
+      html += '<p class="pool-info"><b>' + esc(a.ccy) + "</b> 近 24 完整小時主動買賣比：現貨 <b>"
         + fmtNum(a.spotTaker24h && a.spotTaker24h.ratio, 2, 0, 1000) + "</b>（失衡 " + fmtNum(a.spotTaker24h && a.spotTaker24h.imbalancePct, 1, -100, 100) + "%）"
         + " · 合約 <b>" + fmtNum(a.swapTaker24h && a.swapTaker24h.ratio, 2, 0, 1000) + "</b>（失衡 "
         + fmtNum(a.swapTaker24h && a.swapTaker24h.imbalancePct, 1, -100, 100) + "%）</p>"

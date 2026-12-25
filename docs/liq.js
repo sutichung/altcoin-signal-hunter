@@ -346,7 +346,7 @@
     var upRows = r.up.slice().reverse().map(function (c) { return barRow(c, maxN); }).join("");
     var downRows = r.down.map(function (c) { return barRow(c, maxN); }).join("");
     var recent = (r.recentLongLiqUsd != null)
-      ? '<p class="pool-info mono">近期實際爆倉樣本（OKX 公開紀錄最近100筆內、近24h）：多頭爆 ' + fmtUsd(r.recentLongLiqUsd) + ' · 空頭爆 ' + fmtUsd(r.recentShortLiqUsd) + '</p>' : "";
+      ? '<p class="pool-info mono">近期實際爆倉樣本（OKX 公開紀錄最近 100 筆內、近 24h）：多頭爆 ' + fmtUsd(r.recentLongLiqUsd) + ' · 空頭爆 ' + fmtUsd(r.recentShortLiqUsd) + '</p>' : "";
     box.innerHTML =
       '<p class="liq-conclusion">' + esc(r.conclusion) + '</p>'
       + '<div class="liq-map" role="group" aria-label="爆倉地圖">'

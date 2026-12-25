@@ -86,7 +86,7 @@
     var html = '<details class="panel liq-panel count" id="forumsDetails">'
       + '<summary>論壇情緒 · 多論壇彙整 <span class="liq-sum">快照 '
       + snapTime(d.generated_at)
-      + (ageH == null ? "" : "（" + ageH + " 小時前）")
+      + (ageH == null ? "" : "（" + (ageH<1?"不到 1 小時前" : ageH + " 小時前") + "）")
       + (stale ? " · ⚠偏舊只作背景" : "") + "</span></summary><div>"
       + '<div class="observe-note">' + esc((stale ? "⚠偏舊只作背景：" : "") + topConclusion(d)) + "</div>"
       + '<p class="pool-info">' + esc(d.note || "") + "</p>";

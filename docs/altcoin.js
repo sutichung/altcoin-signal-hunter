@@ -1,6 +1,6 @@
 "use strict";
 /* 山寨脈絡（後台 altcoin_context.mjs 每小時產生、隨約 4 小時排程發布）
-   現貨/合約背離、板塊輪動、深度+假牆、市值結構、鏈上、事件日曆。
+   現貨/合約背離、族群輪動、深度+假牆、市值結構、鏈上、事件日曆。
    只警告/降級，不加分、不放寬門檻；缺資料標示 fail-closed。 */
 (function () {
   function esc(s) { return (typeof s === "string" ? s : typeof s === "number" && Number.isFinite(s) ? String(s) : "").replace(/[&<>"']/g, function (c) {
@@ -32,7 +32,7 @@
     if (!anchor || existing) return;
     anchor.insertAdjacentHTML("afterend",
       '<details class="panel liq-panel count" id="altcoinDetails" data-dh-fail="1">'
-      + '<summary>山寨脈絡 · 背離/板塊/深度/事件 <span class="liq-sum">⚠快照暫缺</span></summary><div>'
+      + '<summary>山寨脈絡 · 背離/族群/深度/事件 <span class="liq-sum">⚠快照暫缺</span></summary><div>'
       + '<p class="pool-info">山寨脈絡快照讀不到（抓取失敗或格式異常），fail-closed 不用舊脈絡否決或背書訊號、不作方向依據；背景自動重試，稍後切回或重開頁面也會重抓。山寨脈絡只警告降級，不保證獲利。</p>'
       + "</div></details>");
   }
@@ -56,10 +56,10 @@
     var stale = ageMs == null || ageMs > 300 * 60000, aging = !stale && ageMs > 180 * 60000;
     var snapTime = genOk ? new Date(d.generatedAt).toLocaleString("zh-TW",{timeZone:"Asia/Taipei",month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit",hour12:false, hourCycle: "h23"}) : "時間不明";
     var html = '<details class="panel liq-panel count" id="altcoinDetails">'
-      + '<summary>山寨脈絡 · 背離/板塊/深度/事件 <span class="liq-sum">'
+      + '<summary>山寨脈絡 · 背離/族群/深度/事件 <span class="liq-sum">'
       + (stale ? '（過期背景）' : '') + downN + ' 幣降級 · ' + (bad.length - downN) + ' 幣警告 · 快照 ' + snapTime + '（' + (ageMin==null?'時間異常':ageMin + ' 分鐘前') + '）' + (stale ? ' · ⚠已過期' : aging ? ' · 偏舊仍否決' : '') + '</span></summary><div>'
       + (stale ? '<p class="pool-info">⚠ 山寨脈絡快照已逾 5 小時過期：以下結論降級為背景參考，不用舊脈絡否決或背書訊號，等下次約 4 小時排程發布。</p>' : '')
-      + (aging ? '<p class="pool-info">快照 ' + snapTime + ' 已 ' + ageMin + ' 分鐘（偏舊）：後台每小時產生但約 4 小時才發布，5小時窗內降級仍否決做多（假否決只漏訊號、不用舊脈絡背書）；逾5小時停用。警告（warning）只提醒不否決，降級（downgrade）才否決。</p>' : '<p class="pool-info">快照 ' + snapTime + '（' + (ageMin==null?'時間異常':ageMin + ' 分鐘前') + '，5小時窗內）：降級才否決做多，警告只提醒。</p>')
+      + (aging ? '<p class="pool-info">快照 ' + snapTime + ' 已 ' + ageMin + ' 分鐘（偏舊）：後台每小時產生但約 4 小時才發布，5 小時窗內降級仍否決做多（假否決只漏訊號、不用舊脈絡背書）；逾 5 小時停用。警告（warning）只提醒不否決，降級（downgrade）才否決。</p>' : '<p class="pool-info">快照 ' + snapTime + '（' + (ageMin==null?'時間異常':ageMin + ' 分鐘前') + '，5 小時窗內）：降級才否決做多，警告只提醒。</p>')
       + ((d.market && d.market.sectorConclusion) ? '<p class="pool-info">' + esc(d.market && d.market.sectorConclusion) + '</p>' : '')
       + ((d.market && d.market.onchain && d.market.onchain.conclusion) ? '<p class="pool-info">' + esc(d.market && d.market.onchain && d.market.onchain.conclusion) + '</p>' : '')
       + ((d.market && d.market.eventConclusion) ? '<p class="pool-info">' + esc(d.market && d.market.eventConclusion) + '</p>' : '')

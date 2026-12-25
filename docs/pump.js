@@ -89,7 +89,7 @@
       + '<summary>爆拉幣候選（底部橫盤＋大綠吞） <span class="liq-sum">'
       + "完整符合 " + full.length + " · 接近 " + near.length
       + " · 橫盤觀察 " + base.length
-      + (ageH == null ? "" : " · 快照 " + ageH + " 小時前")
+      + (ageH == null ? "" : " · 快照 " + (ageH<1?"不到 1 小時前" : ageH + " 小時前"))
       + (stale ? " · ⚠偏舊，只作背景" : "") + "</span></summary><div>"
       + '<div class="observe-note">觀察名單、不是合格訊號：等回測守住'
       + "＋主引擎合格才做，現在不追價。</div>";

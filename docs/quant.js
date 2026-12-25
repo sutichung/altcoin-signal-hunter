@@ -1,8 +1,8 @@
 "use strict";
 /* 量化交易專區預測
-   跨資產（加密/指數/商品/外匯）四模型集成投票（3 個方向模型＋1 個波動制度模型）：
+   跨資產（加密/指數/商品/外匯）四模型集成投票（3 個方向模型＋1 個波動狀態模型）：
    1 趨勢動量（EMA 排列 + 月動量） 2 均值回歸（RSI + 布林位置 + 隨機指標）
-   3 波動率制度（ATR% + ADX + 布林寬度 → 趨勢/盤整分類與波動目標倉位係數）
+   3 波動率狀態（ATR% + ADX + 布林寬度 → 趨勢/盤整分類與波動目標倉位係數）
    4 多週期共振（日線/4H/週線綜合評級一致性）
    嚴格共識才給方向：|集成票|≥0.5（顯示 |集成|≥50）且至少 2 個方向模型同向、零模型反對，否則只觀察不給假價位。
    資料：TradingView 公開 scanner（瀏覽器直連），可能延遲、CFD/外匯為指示性報價。
@@ -43,8 +43,7 @@ function fmtSig(n){if(typeof n!=="number"||!Number.isFinite(n))return "—";if(n
   if(s.indexOf(".")>=0)s=s.replace(/0+$/,"").replace(/\.$/,"");
   return s;}
 function fmtP(n){if(typeof n!=="number"||!Number.isFinite(n))return "—";var a=Math.abs(n);
-  if(a>=10000)return n.toLocaleString("zh-TW",{maximumFractionDigits:2});
-  if(a>=100)return n.toFixed(2); return fmtSig(n);}
+  if(a>=100)return n.toLocaleString("zh-TW",{minimumFractionDigits:2,maximumFractionDigits:2}); return fmtSig(n);}
 function fmtPct(n){if(typeof n!=="number"||!Number.isFinite(n))return "—";var s=n.toFixed(2);
   if(Number(s)===0)return "0.00%";return (n>=0?"+":"")+s+"%";}
 function esc2(s){return (typeof s==="string"?s:typeof s==="number"&&Number.isFinite(s)?String(s):"").replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
@@ -105,8 +104,8 @@ function modelVolRegime(o){
   var sizeFactor=clamp(1.5/atrPct,0.25,1.5);
   notes.push(regime+"；波動目標倉位係數 ×"+sizeFactor.toFixed(2));
   o.atrPct=atrPct;o.regime=regime;o.sizeFactor=sizeFactor;
-  /* 波動制度本身不判方向，只調權重：趨勢市放大動量、盤整市放大回歸（在集成時用） */
-  return {name:"波動制度",vote:null,regime:regime,notes:notes};
+  /* 波動狀態本身不判方向，只調權重：趨勢市放大動量、盤整市放大回歸（在集成時用） */
+  return {name:"波動狀態",vote:null,regime:regime,notes:notes};
 }
 function modelMtf(o){
   var d=ranged(o["Recommend.All"],-1,1),h4=ranged(o["Recommend.All|240"],-1,1),w=ranged(o["Recommend.All|1W"],-1,1);
@@ -127,7 +126,7 @@ function analyze(o){
     o.conclusion="關鍵指標缺失，fail-closed 只觀察，不給預測方向與價位。";
     return o;
   }
-  /* 集成權重依波動制度調整：趨勢市動量權重高、盤整市回歸權重高 */
+  /* 集成權重依波動狀態調整：趨勢市動量權重高、盤整市回歸權重高 */
   var weights={"趨勢動量":0.4,"均值回歸":0.25,"多週期共振":0.35};
   if(o.regime==="趨勢市"){weights={"趨勢動量":0.5,"均值回歸":0.15,"多週期共振":0.35};}
   else if(o.regime==="盤整市"){weights={"趨勢動量":0.25,"均值回歸":0.45,"多週期共振":0.3};}
@@ -172,7 +171,7 @@ function analyze(o){
 }
 function voteBadge(m){
   if(!m)return '<span class="meta"><span>資料缺失</span></span>';
-  if(m.vote==null)return "<b>"+esc2(m.regime||"制度")+"</b>";
+  if(m.vote==null)return "<b>"+esc2(m.regime||"狀態")+"</b>";
   var v=m.vote,txt=v>0.1?"偏多":v<-0.1?"偏空":"中性";
   var col=v>0.1?"var(--long)":v<-0.1?"var(--short)":"var(--muted)";
   return '<b style="color:'+col+'">'+txt+" "+(Number(v.toFixed(2))===0?"0.00":(v>=0?"+":"")+v.toFixed(2))+"</b>";
@@ -239,7 +238,7 @@ function cardHtml(o,at){
   var dirCls=effDir==="long"?"qualified-long":effDir==="short"?"qualified-short":"";
   var lv="";
   if(stale){
-    lv='<div class="observe-note">資料過舊或時間異常：原量化方向與價位已降為觀察，不顯示舊價位，切回量化頁籤重掃後再判斷。</div>';
+    lv='<div class="observe-note">資料過舊或時間異常：原量化方向與價位已降為觀察，不顯示舊價位，切回量化分頁重掃後再判斷。</div>';
   }else if(conflict==="conflict"){
     lv='<div class="observe-note">⚠ 與主訊號不一致：主面板（現貨/合約，含山寨/莊家/後台否決）未給同向合格，依較嚴者準則本面板不給進場/止損/止盈價位，只當背景預測。</div>';
   }else if(effDir!=="watch"&&o.sl!=null){
@@ -253,7 +252,7 @@ function cardHtml(o,at){
   }
   var range=(!stale&&(o.rangeLo!=null||o.rangeHi!=null))
     ?'<div class="meta mono"><span>預估波動區間（±1 ATR）<b>'+fmtP(o.rangeLo)+' – '+fmtP(o.rangeHi)+'</b></span>'
-      +(o.regime?'<span>制度 <b>'+esc2(o.regime)+'</b></span>':"")
+      +(o.regime?'<span>狀態 <b>'+esc2(o.regime)+'</b></span>':"")
       +(typeof o.sizeFactor==="number"&&Number.isFinite(o.sizeFactor)?'<span>倉位係數 <b>×'+o.sizeFactor.toFixed(2)+'</b></span>':"")+"</div>":"";
   var modelRows=(Array.isArray(o.models)?o.models:[]).map(function(m){
     if(!m||typeof m!=="object")return "";
@@ -269,7 +268,7 @@ function cardHtml(o,at){
     +'<div class="score-row mono"><span>集成 '+(ens==null?"—":ens)+'</span>'
     +'<div class="score-bar" aria-hidden="true"><i style="left:'+(ens==null?50:(ens>=0?50:50+ens/2))+'%;width:'+(ens==null?0:Math.abs(ens)/2)+'%;background:var(--'+(ens>=0?"long":"short")+')"></i><span class="zero"></span></div>'
     +'<span>'+(stale?"觀察（舊資料）":effDir==="watch"?"觀察":effDir==="long"?"偏多":"偏空")+'</span></div>'
-    +'<div class="observe-note">'+esc2(stale?"資料過舊：原量化結論已降為觀察，不作方向依據，切回量化頁籤重掃後再判斷。":effDir==="watch"&&o.dir!=="watch"?"方向與集成/價位不一致，fail-closed 降觀察，不給價位。":(o.conclusion||""))+(conflict==="unverified"&&o.m==="crypto"&&effDir!=="watch"?" 主訊號尚未掃完核對，價位僅量化預測、非主訊號合格。":"")+"</div>"
+    +'<div class="observe-note">'+esc2(stale?"資料過舊：原量化結論已降為觀察，不作方向依據，切回量化分頁重掃後再判斷。":effDir==="watch"&&o.dir!=="watch"?"方向與集成/價位不一致，fail-closed 降觀察，不給價位。":(o.conclusion||""))+(conflict==="unverified"&&o.m==="crypto"&&effDir!=="watch"?" 主訊號尚未掃完核對，價位僅量化預測、非主訊號合格。":"")+"</div>"
     +lv+range
     +'<details class="analysis-fold"><summary>四模型投票明細<span class="sr-only">（'+esc2(o.name)+'）</span></summary>'+modelRows+"</details>"
     +"</article>";
@@ -312,8 +311,8 @@ function render(){
   if(meta&&store.error&&!store.items.length){meta.innerHTML='<div class="reco-empty"><div class="big">量化資料暫時讀不到</div>'+esc2(store.error)+'fail-closed 不給預測。</div>';}
   else if(meta)meta.innerHTML=(store.error?'<div class="observe-note">⚠ 部分資料缺失：'+esc2(store.error)+'其餘標的照常判讀，缺失者不補假。</div>':"")+'<div class="reco-empty" style="text-align:left">'
     +"量化集成掃描 "+store.items.length+" 檔跨資產標的：做多預測 <b>"+longs+"</b>、做空預測 <b>"+shorts+"</b>，其餘觀察。"
-    +"市場制度：趨勢市 "+trendN+" 檔、盤整市 "+rangeN+" 檔。"
-    +"<br>四模型：趨勢動量／均值回歸／波動制度（調權重與倉位係數）／多週期共振；嚴格共識才給方向與價位。"
+    +"市場狀態：趨勢市 "+trendN+" 檔、盤整市 "+rangeN+" 檔。"
+    +"<br>四模型：趨勢動量／均值回歸／波動狀態（調權重與倉位係數）／多週期共振；嚴格共識才給方向與價位。"
     +"<br>資料：TradingView 公開 scanner，抓取於台灣時間 "+twTime(store.at)+"，可能延遲，CFD/外匯為指示性報價，休市市場為最後報價。"
     +(staleAt(store.at)?"⚠ 資料過舊：方向與價位已降為觀察，切回本頁重掃。":"")
     +"模型為公開規則集成，未經樣本外回測驗證勝率，預估區間為 ATR 統計波動範圍，非投資建議、不保證獲利；含槓桿標的可能損失全部本金。</div>";
@@ -349,7 +348,7 @@ async function scanQuant(force){
       +(missing>0?"缺 "+missing+" 檔標的資料，該等標的不給預測。":"")||null;
   }catch(e){
     var meta=el("quantMeta");
-    if(meta)meta.innerHTML='<div class="reco-empty"><div class="big">量化資料暫時讀不到</div>'+esc2(e.message)+'。fail-closed 不給預測，稍後切回量化頁籤自動重試。</div>';
+    if(meta)meta.innerHTML='<div class="reco-empty"><div class="big">量化資料暫時讀不到</div>'+esc2(e.message)+'。fail-closed 不給預測，稍後切回量化分頁自動重試。</div>';
     store.items=[];store.at=0;store.error=e.message;
   }
   store.loading=false;render();

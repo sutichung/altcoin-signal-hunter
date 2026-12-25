@@ -307,7 +307,7 @@
   }
 
   /* 健康摘要：只陳述本機自我檢查看到的事實，不宣稱後台/交易所/資料健康。
-     未修復事件（近60分鐘）或模組仍缺失 -> 警示；有修復紀錄 -> 列出；
+     未修復事件（近 60 分鐘）或模組仍缺失 -> 警示；有修復紀錄 -> 列出；
      都沒有 -> 明說只是未偵測到異常。 */
   var UNRESOLVED = { js_error: 1, script_load_error: 1, module_reload_failed: 1,
     module_reload_no_global: 1, dom_critical_missing: 1, scan_stuck: 1,
@@ -365,10 +365,10 @@
       var head = h.status === "warn"
         ? '<span aria-hidden="true">⚠</span> 自我偵測：有異常未修復' 
           + (h.missingModules.length ? "（模組仍缺失：" + escHtml(h.missingModules.join("、")) + "）" : "")
-          + (h.unresolved60m ? "（近60分鐘未修復事件 " + h.unresolved60m + " 件）" : "")
+          + (h.unresolved60m ? "（近 60 分鐘未修復事件 " + h.unresolved60m + " 件）" : "")
         : h.status === "events"
-          ? "自我偵測：近24小時事件 " + h.events24h + " 件、已修復 " + h.repaired24h + " 件"
-          : "自我偵測：近24小時未偵測到異常（僅本機檢查，不代表後台快照或交易所正常）";
+          ? "自我偵測：近 24 小時事件 " + h.events24h + " 件、已修復 " + h.repaired24h + " 件"
+          : "自我偵測：近 24 小時未偵測到異常（僅本機檢查，不代表後台快照或交易所正常）";
       var rows = h.recent.map(function (e) {
         var when = new Date(e.t).toLocaleTimeString("zh-TW",
           { timeZone: "Asia/Taipei", hour12: false, hourCycle: "h23",

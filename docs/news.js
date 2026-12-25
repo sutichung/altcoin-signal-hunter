@@ -51,8 +51,8 @@
   }
   function ageText(ts) {
     if (fin(ts)==null||ts<=0||ts>Date.now()+60000) return "時間異常";
-    var m = Math.round((Date.now() - ts) / 60000);
-    return m < 60 ? m + " 分鐘前" : m < 1440 ? Math.round(m / 60) + " 小時前" : Math.round(m / 1440) + " 天前";
+    var m = Math.floor(Math.max(0, Date.now() - ts) / 60000); /* 向下取整，未來不顯示負分鐘 */
+    return m < 1 ? "剛剛" : m < 60 ? m + " 分鐘前" : m < 1440 ? Math.floor(m / 60) + " 小時前" : Math.floor(m / 1440) + " 天前";
   }
   /* 無時區日期字串 Safari 為 Invalid Date、其他瀏覽器當裝置本地時區，
      裝置不在台北時會把舊快照算成新鮮；只接受帶 Z/offset 的 ISO。 */
@@ -197,7 +197,7 @@
         }).join("") + "</ul>";
     }
     html += '<p class="pool-info">更新 ' + taipei(state.loadedAt || Date.now()) + "（UTC+8）" +
-      (state.snap ? "；新聞快照 " + taipei(state.snap.generatedAt) + "（" + ageText(state.snap.generatedAt) + (snapFresh() ? "，5小時窗內" : "，⚠逾5小時/時間異常已排除計分") + "）、" + (Array.isArray(state.snap.sourcesOk) ? state.snap.sourcesOk : []).length + " 源成功" +
+      (state.snap ? "；新聞快照 " + taipei(state.snap.generatedAt) + "（" + ageText(state.snap.generatedAt) + (snapFresh() ? "，5小時窗內" : "，⚠逾 5 小時/時間異常已排除計分") + "）、" + (Array.isArray(state.snap.sourcesOk) ? state.snap.sourcesOk : []).length + " 源成功" +
         ((Array.isArray(state.snap.sourcesFail) ? state.snap.sourcesFail : []).length ? "、失敗 " + state.snap.sourcesFail.length + " 源" : "") : "；新聞快照缺失") +
       (state.errors.length ? "；即時源失敗：" + esc(state.errors.join("、")) : "") +
       "。新聞為第三方公開來源彙整、可能延遲或錯誤；情緒為標題關鍵字估計非事實查核，單源/雙源未達多方查證不當進場理由；不加分不放寬門檻。</p>";

@@ -77,7 +77,8 @@
     var t = snap && snap.generated_at_ms;
     if (typeof t !== "number" || !Number.isFinite(t) || t <= 0 || t > Date.now() + 60000)
       return "快照時間異常";
-    var h = Math.floor(Math.max(0, Date.now() - t) / 3600e3);
+    var ms = Math.max(0, Date.now() - t), h = Math.floor(ms / 3600e3);
+    if (h < 1) { var m = Math.floor(ms / 60000); return m < 1 ? "快照剛剛" : "快照 " + m + " 分鐘前"; }
     return h < 24 ? "快照 " + h + " 小時前" : "快照 " + Math.floor(h / 24) + " 天前";
   }
   function short(i) {

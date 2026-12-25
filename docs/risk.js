@@ -101,7 +101,7 @@
     var html = '<details class="panel liq-panel count" id="riskDetails" open>'
       + "<summary>安全/風險專區 · 恐懼指標/被盜/鏈流出 "
       + '<span class="liq-sum">快照 ' + snapTime(d.generated_at)
-      + (ageH == null ? "" : "（" + ageH + " 小時前）")
+      + (ageH == null ? "" : "（" + (ageH<1?"不到 1 小時前" : ageH + " 小時前") + "）")
       + (stale ? " · ⚠偏舊，只作背景" : "")
       + (fg ? " · 恐懼貪婪 " + fg.value : "") + "</span></summary><div>"
       + '<div class="observe-note">' + esc((stale ? "⚠偏舊只作背景：" : "") + topConclusion(d)) + "</div>"
@@ -135,7 +135,7 @@
         + esc(n.sourceCount) + "源] " + esc(n.title)
         + "<br>" + esc(n.conclusion) + "</p>";
     });
-    html += '<p class="pool-info"><b>各鏈 TVL 流出掃描（前15大鏈）</b></p>';
+    html += '<p class="pool-info"><b>各鏈 TVL 流出掃描（前 15 大鏈）</b></p>';
     if (!chainFlows.length)
       html += '<p class="pool-info">鏈流出資料缺失，fail-closed 不能宣稱無流出異常。</p>';
     chainFlows.slice(0, 8).forEach(function (c) {
@@ -213,7 +213,7 @@
               : "結論：目前無異常異動，大戶錢包平靜，不作方向依據，等主訊號判定。")
         + "</div>"
         + '<p class="pool-info">' + esc(d.whales_note || "公開標籤地址，Ethereum 主網。")
-        + "<br>餘額為 RPC 快照＋近約4小時大額穩定幣轉帳掃描，非即時轉帳監控。</p>";
+        + "<br>餘額為 RPC 快照＋近約 4 小時大額穩定幣轉帳掃描，非即時轉帳監控。</p>";
       if (!whales.length) whtml += '<p class="pool-info">觀測清單缺失，不造假。</p>';
       whales.forEach(function (w) {
         whtml += '<p class="pool-info">' + (w.anomaly ? "⚠ 異常 " : "") + "<b>"
@@ -224,7 +224,7 @@
               && w.ethBalance >= 0 ? w.ethBalance.toFixed(2) : "缺失")
           + (w.stableChgPctVsPrev != null
               ? " · 較上輪 " + pctVal(w.stableChgPctVsPrev) : "")
-          + " · 近4h大額淨流 " + (typeof w.bigInUsd4h !== "number"
+          + " · 近 4h 大額淨流 " + (typeof w.bigInUsd4h !== "number"
               || !Number.isFinite(w.bigInUsd4h) || w.bigInUsd4h < 0
               || typeof w.bigOutUsd4h !== "number"
               || !Number.isFinite(w.bigOutUsd4h) || w.bigOutUsd4h < 0

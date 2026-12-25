@@ -1,6 +1,6 @@
 "use strict";
 /* 美股分岔口：美股掃描 / 議員交易（STOCK Act PTR 申報）
-   申報依法可遲至交易後約45天、金額只是區間、含配偶/家屬帳戶。
+   申報依法可遲至交易後約 45 天、金額只是區間、含配偶/家屬帳戶。
    議員買進 ≠ 現在買點：永不單獨產生合格訊號，必須等美股掃描同檔合格
    （分數門檻+止損+TP）才考慮；賣出不跟賣放空（美股區只給買點）。 */
 (function () {
@@ -68,7 +68,7 @@
     var snap = state.snap;
     if (!snap) {
       meta.innerHTML = '<div class="reco-empty">' + (state.failed
-        ? "議員申報快照讀不到，fail-closed 不顯示跟單資訊，切回本分岔自動重試。"
+        ? "議員申報快照讀不到，fail-closed 不顯示跟單資訊，切回本分頁自動重試。"
         : "載入議員申報快照中…") + "</div>";
       box.innerHTML = "";
       restoreFocus();
@@ -87,15 +87,15 @@
       }).join("、") || "—";
     }
     meta.innerHTML = '<div class="observe-note count">'
-      + (state.failed ? "⚠ 本輪更新失敗（抓取失敗或格式異常）：以下是上一份快照，只作背景，切回本分岔自動重試。<br>" : "")
-      + "最新申報日 <b>" + esc(snap.latestDisclosure || "—") + "</b> · 快照 " + (ageH==null?"時間異常":ageH + " 小時前")
+      + (state.failed ? "⚠ 本輪更新失敗（抓取失敗或格式異常）：以下是上一份快照，只作背景，切回本分頁自動重試。<br>" : "")
+      + "最新申報日 <b>" + esc(snap.latestDisclosure || "—") + "</b> · 快照 " + (ageH==null?"時間異常":(ageH<1?"不到 1 小時前" : ageH + " 小時前"))
       + (ageMs != null && ageMs > 72 * 3600e3 ? " · ⚠快照偏舊，只作背景" : "") + "<br>"
-      + "近30天申報（交易日在90天內）" + count(s.rows30d) + " 筆 · " + count(s.members30d) + " 位議員 · " + count(s.tickers30d)
+      + "近 30 天申報（交易日在 90 天內）" + count(s.rows30d) + " 筆 · " + count(s.members30d) + " 位議員 · " + count(s.tickers30d)
       + " 檔 · 中位申報延遲 <b>" + (typeof s.medianLagDays === "number"
           && Number.isFinite(s.medianLagDays) && s.medianLagDays >= 0
           ? s.medianLagDays + " 天" : "缺失") + "</b>（依法可至約45天，不是秒知道）<br>"
-      + "近30天最多議員買進：" + esc(top(s.topBuys)) + "<br>"
-      + "近30天最多議員賣出：" + esc(top(s.topSells)) + "<br>"
+      + "近 30 天最多議員買進：" + esc(top(s.topBuys)) + "<br>"
+      + "近 30 天最多議員賣出：" + esc(top(s.topSells)) + "<br>"
       + esc(snap.note || "") + "<br>來源：" + esc(snap.source || "") + "</div>";
     var items = (Array.isArray(snap.items) ? snap.items : []).filter(function (r) {
       if (!r || typeof r !== "object") return false;
@@ -145,10 +145,10 @@
     if (!view || el("usForkBar")) return;
     var bar = document.createElement("div");
     bar.id = "usForkBar";
-    bar.innerHTML = '<div class="filters" role="group" aria-label="美股分岔口">'
+    bar.innerHTML = '<div class="filters" role="group" aria-label="美股子分頁">'
       + '<button type="button" data-usfork="scan" aria-pressed="true">美股掃描</button>'
       + '<button type="button" data-usfork="congress" aria-pressed="false">議員交易</button></div>'
-      + '<p class="pool-info">分岔口：掃描給合格買點；議員交易看 STOCK Act 申報脈絡（延遲申報，不單獨跟單、不保證獲利）。</p>';
+      + '<p class="pool-info">子分頁：掃描給合格買點；議員交易看 STOCK Act 申報脈絡（延遲申報，不單獨跟單、不保證獲利）。</p>';
     view.insertBefore(bar, view.firstChild);
     var pane = document.createElement("div");
     pane.id = "congressPane"; pane.hidden = true;
