@@ -1,5 +1,5 @@
 "use strict";
-/* 警示歷史（2026-12-25）：診斷 only，n<30 不給%。面板已隱藏，後台記錄照跑。 */
+/* 警示歷史（2026-12-25）：僅供診斷，n<30 不給%。面板已隱藏，後台記錄照跑。 */
 (function () {
   function idle(fn){if(window.requestIdleCallback)requestIdleCallback(fn,{timeout:2500});else setTimeout(fn,600);}
   function esc(s){return (typeof s==="string"?s:typeof s==="number"&&Number.isFinite(s)?String(s):"").replace(/[&<>"']/g,function(c){

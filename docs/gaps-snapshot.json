@@ -1,16 +1,15 @@
 {
  "version": 1,
- "generatedAt": "2026-12-25T07:03:23.288Z",
- "generatedAtMs": 1798182203288,
+ "generatedAt": "2026-12-25T08:04:05.596Z",
+ "generatedAtMs": 1798185845596,
  "disclaimer": "研究/紙上驗證用途，非投資建議、不下真單、不保證獲利或勝率；資料可能延遲或缺失（缺口見 status/errors），決策前看即時資料。",
  "freshness": {
   "staleAfterMs": 21600000
  },
  "status": "partial",
  "errors": [
-  "netflow: 無可用資料",
+  "usOptions: 無可用資料",
   "holders: UNI/PEPE 集中度缺失/不完整",
-  "usOptions: QQQ 部分失敗/不完整",
   "unlocks: 事件逾30筆僅顯示部分"
  ],
  "unlocks": {
@@ -404,8 +403,8 @@
    {
     "symbol": "AAVE",
     "address": "0x7Fc66500c84A76ad7e9c93437bFc5Ac33E2DDaE9",
-    "top10Pct": 44.003591,
-    "top50Pct": 70.33312,
+    "top10Pct": 44.007208,
+    "top50Pct": 70.336265,
     "holdersSampled": 50,
     "verdict": "前10持幣 <50%：分布相對分散，中性觀察"
    },
@@ -420,8 +419,8 @@
    {
     "symbol": "USDC",
     "address": "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48",
-    "top10Pct": 25.074042,
-    "top50Pct": 44.579584,
+    "top10Pct": 25.540744,
+    "top50Pct": 44.91119,
     "holdersSampled": 50,
     "verdict": "前10持幣 <50%：分布相對分散，中性觀察"
    }
@@ -446,11 +445,11 @@
     "label": "Binance 16",
     "address": "0xDFd5293D8e347dFe59E90eFd55b2956a1343963d",
     "source": "Etherscan 標籤 Binance 16",
-    "inUsd4h": null,
-    "outUsd4h": null,
-    "netUsd4h": null,
-    "txCount": null,
-    "scanOk": false
+    "inUsd4h": 0,
+    "outUsd4h": 0,
+    "netUsd4h": 0,
+    "txCount": 0,
+    "scanOk": true
    },
    {
     "label": "Binance Hot Wallet",
@@ -466,15 +465,15 @@
     "label": "OKX Hot Wallet 5",
     "address": "0x559432E18b281731c054cD703D4B49872BE4ed53",
     "source": "Etherscan 標籤 OKX: Hot Wallet 5",
-    "inUsd4h": 20594615.323035058,
-    "outUsd4h": 14622603.145052027,
-    "netUsd4h": 5972012.177983031,
-    "txCount": 5211,
+    "inUsd4h": 70504305.33133698,
+    "outUsd4h": 47408850.41336606,
+    "netUsd4h": 23095454.917970918,
+    "txCount": 5850,
     "scanOk": true
    }
   ],
-  "totalNetUsd4h": null,
-  "verdict": "掃描不完整/異常，不下結論",
+  "totalNetUsd4h": 23095454.917970918,
+  "verdict": "標籤錢包淨流入出未達 $50M 警示門檻（僅4個公開標籤錢包、非全市場），中性觀察",
   "note": "僅 Ethereum 主網 4 個公開標籤交易所錢包穩定幣淨額，非全市場交易所淨流入（CryptoQuant/Glassnode 為付費）"
  },
  "usOptions": {
@@ -482,14 +481,8 @@
   "symbols": [
    {
     "symbol": "SPY",
-    "date": "2026-12-24",
-    "ivCurrent": 0.1176,
-    "ivWeekAgo": 0.168,
-    "hvCurrent": 0.2599,
-    "callAvgIv45d": 0.21365802,
-    "putAvgIv45d": 0.2029037,
-    "contracts45d": 162,
-    "verdict": "IV 較上週 -30%：恐慌降溫，風險偏好回升背景；Put/Call 平均 IV 接近：未見明顯偏斜（全履約價平均口徑，非避險需求實測）"
+    "error": "query error: context deadline exceeded",
+    "verdict": "查詢逾時/失敗，不下結論"
    },
    {
     "symbol": "QQQ",
