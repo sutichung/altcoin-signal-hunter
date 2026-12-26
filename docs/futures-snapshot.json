@@ -1,6 +1,6 @@
 {
  "version": 1,
- "generatedAt": 1798262053090,
+ "generatedAt": 1798276472404,
  "freshness": {
   "staleAfterMs": 21600000,
   "note": "台指期/選擇權為期交所日資料、美股期貨 Yahoo 可能延遲；快照逾6小時未更新標偏舊（4小時排程漏跑）"

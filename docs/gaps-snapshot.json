@@ -1,14 +1,13 @@
 {
  "version": 1,
- "generatedAt": "2026-12-26T05:14:14.715Z",
- "generatedAtMs": 1798262054715,
+ "generatedAt": "2026-12-26T09:14:34.118Z",
+ "generatedAtMs": 1798276474118,
  "disclaimer": "研究/紙上驗證用途，非投資建議、不下真單、不保證獲利或勝率；資料可能延遲或缺失（缺口見 status/errors），決策前看即時資料。",
  "freshness": {
   "staleAfterMs": 21600000
  },
  "status": "partial",
  "errors": [
-  "holders: UNI/PEPE 集中度缺失/不完整",
   "usOptions: QQQ 部分失敗/不完整",
   "unlocks: 事件逾30筆僅顯示部分"
  ],
@@ -388,39 +387,39 @@
     "symbol": "LINK",
     "address": "0x514910771AF9Ca656af840dff83E8264EcF986CA",
     "top10Pct": 28.594946,
-    "top50Pct": 50.345816,
+    "top50Pct": 50.340127,
     "holdersSampled": 50,
     "verdict": "前10持幣 <50%：分布相對分散，中性觀察"
    },
    {
     "symbol": "UNI",
     "address": "0x1f9840a85d5aF5bf1D1762f925BDADdC4201F984",
-    "top10Pct": null,
-    "top50Pct": null,
-    "error": "fetch failed",
-    "verdict": "抓取失敗，不下結論"
+    "top10Pct": 51.846672,
+    "top50Pct": 70.308871,
+    "holdersSampled": 50,
+    "verdict": "前10持幣 50-80%：集中度高，大戶動向主導，不追高"
    },
    {
     "symbol": "AAVE",
     "address": "0x7Fc66500c84A76ad7e9c93437bFc5Ac33E2DDaE9",
-    "top10Pct": 43.933614,
-    "top50Pct": 70.403181,
+    "top10Pct": 43.937797,
+    "top50Pct": 70.429283,
     "holdersSampled": 50,
     "verdict": "前10持幣 <50%：分布相對分散，中性觀察"
    },
    {
     "symbol": "PEPE",
     "address": "0x6982508145454Ce325dDbE47a25d4ec3d2311933",
-    "top10Pct": null,
-    "top50Pct": null,
-    "error": "fetch failed",
-    "verdict": "抓取失敗，不下結論"
+    "top10Pct": 38.28748,
+    "top50Pct": 66.075795,
+    "holdersSampled": 50,
+    "verdict": "前10持幣 <50%：分布相對分散，中性觀察"
    },
    {
     "symbol": "USDC",
     "address": "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48",
-    "top10Pct": 25.682909,
-    "top50Pct": 45.075648,
+    "top10Pct": 25.789853,
+    "top50Pct": 45.096219,
     "holdersSampled": 50,
     "verdict": "前10持幣 <50%：分布相對分散，中性觀察"
    }
@@ -465,14 +464,14 @@
     "label": "OKX Hot Wallet 5",
     "address": "0x559432E18b281731c054cD703D4B49872BE4ed53",
     "source": "Etherscan 標籤 OKX: Hot Wallet 5",
-    "inUsd4h": 31788547.127573073,
-    "outUsd4h": 79663642.35248958,
-    "netUsd4h": -47875095.2249165,
-    "txCount": 4522,
+    "inUsd4h": 68389885.45586376,
+    "outUsd4h": 44940427.84227996,
+    "netUsd4h": 23449457.613583796,
+    "txCount": 6124,
     "scanOk": true
    }
   ],
-  "totalNetUsd4h": -47875095.2249165,
+  "totalNetUsd4h": 23449457.613583796,
   "verdict": "標籤錢包淨流入出未達 $50M 警示門檻（僅4個公開標籤錢包、非全市場），中性觀察",
   "note": "僅 Ethereum 主網 4 個公開標籤交易所錢包穩定幣淨額，非全市場交易所淨流入（CryptoQuant/Glassnode 為付費）"
  },
@@ -481,13 +480,13 @@
   "symbols": [
    {
     "symbol": "SPY",
-    "date": "2026-12-24",
+    "date": "2026-12-25",
     "ivCurrent": 0.1176,
     "ivWeekAgo": 0.168,
     "hvCurrent": 0.2599,
-    "callAvgIv45d": 0.21365802,
-    "putAvgIv45d": 0.2029037,
-    "contracts45d": 162,
+    "callAvgIv45d": 0.20595606,
+    "putAvgIv45d": 0.19593788,
+    "contracts45d": 132,
     "verdict": "IV 較上週 -30%：恐慌降溫，風險偏好回升背景；Put/Call 平均 IV 接近：未見明顯偏斜（全履約價平均口徑，非避險需求實測）"
    },
    {
