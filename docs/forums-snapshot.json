@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "generated_at": "2026-12-26T03:02:44.535Z",
-  "generatedAtMs": 1798254164535,
+  "generated_at": "2026-12-26T04:32:21.933Z",
+  "generatedAtMs": 1798259541933,
   "freshness": {
     "staleAfterMs": 10800000
   },
@@ -32,7 +32,7 @@
       "source": "StockTwits BTC.X",
       "ok": true,
       "count": 30,
-      "latest": "2026-12-26T03:02:30Z"
+      "latest": "2026-12-26T04:31:25Z"
     },
     {
       "source": "StockTwits ETH.X",
@@ -44,7 +44,7 @@
       "source": "StockTwits SOL.X",
       "ok": true,
       "count": 30,
-      "latest": "2026-12-26T02:48:47Z"
+      "latest": "2026-12-26T03:58:40Z"
     },
     {
       "source": "StockTwits SPY",
@@ -99,7 +99,7 @@
       "source": "Bluesky (bitcoin)",
       "ok": true,
       "count": 15,
-      "latest": "2026-12-26T03:00:58.512Z"
+      "latest": "2026-12-26T04:32:01.847408+00:00"
     },
     {
       "source": "Bluesky (ethereum)",
@@ -111,7 +111,7 @@
       "source": "Bluesky (solana)",
       "ok": true,
       "count": 15,
-      "latest": "2026-12-26T03:00:29.346Z"
+      "latest": "2026-12-26T04:29:42.222025Z"
     },
     {
       "source": "Lemmy cryptocurrency",
@@ -130,7 +130,7 @@
       "source": "Mastodon #bitcoin",
       "ok": true,
       "count": 15,
-      "latest": "2026-12-26T03:00:49.474Z"
+      "latest": "2026-12-26T04:05:07.000Z"
     },
     {
       "source": "Mastodon #ethereum",
@@ -142,7 +142,7 @@
       "source": "4chan /biz/（匿名低信任）",
       "ok": true,
       "count": 40,
-      "latest": "2026-12-26T02:34:25.000Z"
+      "latest": "2026-12-26T04:10:14.000Z"
     },
     {
       "source": "Reddit r/CryptoCurrency",
@@ -182,132 +182,131 @@
   ],
   "trending_coins_coingecko": [
     {
-      "symbol": "LIT",
-      "name": "Lighter",
-      "market_cap_rank": 83,
-      "score": 0
-    },
-    {
       "symbol": "BTC",
       "name": "Bitcoin",
       "market_cap_rank": 1,
-      "score": 1
-    },
-    {
-      "symbol": "HYPE",
-      "name": "Hyperliquid",
-      "market_cap_rank": 10,
-      "score": 2
-    },
-    {
-      "symbol": "PUMP",
-      "name": "Pump.fun",
-      "market_cap_rank": 62,
-      "score": 3
-    },
-    {
-      "symbol": "TRUMP",
-      "name": "Official Trump",
-      "market_cap_rank": 122,
-      "score": 4
+      "score": 0
     },
     {
       "symbol": "SOL",
       "name": "Solana",
       "market_cap_rank": 7,
+      "score": 1
+    },
+    {
+      "symbol": "PUMP",
+      "name": "Pump.fun",
+      "market_cap_rank": 62,
+      "score": 2
+    },
+    {
+      "symbol": "LIT",
+      "name": "Lighter",
+      "market_cap_rank": 82,
+      "score": 3
+    },
+    {
+      "symbol": "PEPE",
+      "name": "Pepe",
+      "market_cap_rank": 47,
+      "score": 4
+    },
+    {
+      "symbol": "CC",
+      "name": "Canton",
+      "market_cap_rank": 23,
       "score": 5
+    },
+    {
+      "symbol": "DOGE",
+      "name": "Dogecoin",
+      "market_cap_rank": 14,
+      "score": 6
     },
     {
       "symbol": "MOVE",
       "name": "Movement",
-      "market_cap_rank": 609,
-      "score": 6
+      "market_cap_rank": 584,
+      "score": 7
     },
     {
-      "symbol": "TAO",
-      "name": "Bittensor",
-      "market_cap_rank": 39,
-      "score": 7
+      "symbol": "PI",
+      "name": "Pi Network",
+      "market_cap_rank": 83,
+      "score": 8
     },
     {
       "symbol": "VVV",
       "name": "Venice Token",
-      "market_cap_rank": 48,
-      "score": 8
+      "market_cap_rank": 49,
+      "score": 9
+    },
+    {
+      "symbol": "XRP",
+      "name": "XRP",
+      "market_cap_rank": 6,
+      "score": 10
+    },
+    {
+      "symbol": "AERO",
+      "name": "Aero",
+      "market_cap_rank": 115,
+      "score": 11
+    },
+    {
+      "symbol": "STONK",
+      "name": "STONK",
+      "market_cap_rank": 389,
+      "score": 12
+    },
+    {
+      "symbol": "AZTEC",
+      "name": "Aztec",
+      "market_cap_rank": 480,
+      "score": 13
     },
     {
       "symbol": "ENA",
       "name": "Ethena",
-      "market_cap_rank": 43,
-      "score": 9
-    },
-    {
-      "symbol": "BTW",
-      "name": "Bitway",
-      "market_cap_rank": 84,
-      "score": 10
-    },
-    {
-      "symbol": "GALA",
-      "name": "GALA",
-      "market_cap_rank": 388,
-      "score": 11
-    },
-    {
-      "symbol": "UNI",
-      "name": "Uniswap",
-      "market_cap_rank": 28,
-      "score": 12
-    },
-    {
-      "symbol": "ETH",
-      "name": "Ethereum",
-      "market_cap_rank": 2,
-      "score": 13
-    },
-    {
-      "symbol": "ONDO",
-      "name": "Ondo",
-      "market_cap_rank": 72,
+      "market_cap_rank": 44,
       "score": 14
     }
   ],
   "hot_posts": [
     {
-      "source": "StockTwits BTC.X",
-      "title": "$BTC.X",
+      "source": "Bluesky (bitcoin)",
+      "title": "Proof-of-work wasn't invented for money. In 1997, cryptographer Adam Back created Hashcash as an anti-spam tool to make sending bulk emails computationally expensive. Satoshi adapted it for Bitcoin 11 years later.",
       "truncated": false,
-      "time": "2026-12-26T03:02:30.000Z",
-      "url": "https://stocktwits.com/message/672434286",
-      "author": "Eretheum",
+      "time": "2026-12-26T04:32:01.847Z",
+      "url": "https://bsky.app/profile/lowestodd.bsky.social/post/3n5kbq2ivox2s",
+      "author": "lowestodd.bsky.social",
       "coins": [
         "BTC"
       ],
-      "sentiment": "bearish",
-      "shill": false,
-      "sentiment_source": "user_tagged",
-      "also_in": []
+      "sentiment": "neutral",
+      "shill": false
     },
     {
       "source": "StockTwits BTC.X",
-      "title": "$BTC.X daily market cap DMI. -DI is marginally higher than +DI. in addition, the 4hr 20 is on the precipice of crossing up the 200 sma. At the current rate, Could happen in the next 2 - 7 days. Bearish thesis (until bear signal returns) is a wrap when a definite daily direction l",
-      "truncated": true,
-      "time": "2026-12-26T03:01:06.000Z",
-      "url": "https://stocktwits.com/message/672434272",
-      "author": "stubbybrown",
+      "title": "$BTC.X",
+      "truncated": false,
+      "time": "2026-12-26T04:31:25.000Z",
+      "url": "https://stocktwits.com/message/672435060",
+      "author": "PaddyOoohhYeah",
       "coins": [
         "BTC"
       ],
       "sentiment": "bullish",
       "shill": false,
-      "sentiment_source": "user_tagged"
+      "sentiment_source": "user_tagged",
+      "also_in": []
     },
     {
       "source": "Bluesky (bitcoin)",
-      "title": "R$ 279.738,00 $ 49.517,00 € 46.143,00 variação 24 horas: +0,42% #bitcoin",
+      "title": "R$ 275.900,00 $ 48.838,00 € 45.510,00 variação 24 horas: -0,93% #bitcoin",
       "truncated": false,
-      "time": "2026-12-26T03:00:58.512Z",
-      "url": "https://bsky.app/profile/btc.kleverson.dev/post/3n5k4nacj7d2v",
+      "time": "2026-12-26T04:30:58.559Z",
+      "url": "https://bsky.app/profile/btc.kleverson.dev/post/3n5kbo665dt2n",
       "author": "btc.kleverson.dev",
       "coins": [
         "BTC"
@@ -317,338 +316,77 @@
     },
     {
       "source": "Bluesky (bitcoin)",
-      "title": "é o programa de autolarp bitcoin miner",
-      "truncated": false,
-      "time": "2026-12-26T03:00:54.037Z",
-      "url": "https://bsky.app/profile/siinnersaint.bsky.social/post/3n5k4n3qpkc23",
-      "author": "siinnersaint.bsky.social",
-      "coins": [
-        "BTC"
-      ],
-      "sentiment": "neutral",
-      "shill": false
-    },
-    {
-      "source": "Bluesky (bitcoin)",
-      "title": "U.Today's December 26 price analysis for Ethereum, Bitcoin and Zcash could not be retrieved https://newisty.com/blog/utodays-december-26-price-analysis-for-ethereum-bitcoin-and-zcash-could-not-be-retrieved?utm_source=social&utm_campaign=crypto_news #ethereum #bitcoin #zcash",
-      "truncated": false,
-      "time": "2026-12-26T03:00:49.474Z",
-      "url": "https://bsky.app/profile/newisty.com/post/3n5k4mtot6l2z",
-      "author": "newisty.com",
-      "coins": [
-        "BTC",
-        "ETH",
-        "ZEC"
-      ],
-      "sentiment": "neutral",
-      "shill": false,
-      "also_in": [
-        "Mastodon #bitcoin"
-      ]
-    },
-    {
-      "source": "Bluesky (bitcoin)",
-      "title": "₿ Bitcoin Price Update Price: $49,527.10 USD 24h Change: -0.68% 📉 Source: Kraken 🕐 2026-12-26 03:00 UTC #Bitcoin #BTC #Crypto",
-      "truncated": false,
-      "time": "2026-12-26T03:00:41.381Z",
-      "url": "https://bsky.app/profile/irishview.bsky.social/post/3n5k4mprbqc2d",
-      "author": "irishview.bsky.social",
-      "coins": [
-        "BTC"
-      ],
-      "sentiment": "neutral",
-      "shill": false
-    },
-    {
-      "source": "StockTwits BTC.X",
-      "title": "$BTC.X $ETH.X 40k when cuba is invaded lmao dogshit",
-      "truncated": false,
-      "time": "2026-12-26T03:00:36.000Z",
-      "url": "https://stocktwits.com/message/672434268",
-      "author": "Eretheum",
-      "coins": [
-        "BTC",
-        "ETH"
-      ],
-      "sentiment": "bearish",
-      "shill": false,
-      "sentiment_source": "user_tagged"
-    },
-    {
-      "source": "Bluesky (bitcoin)",
-      "title": "Bluesky's Top 10 Trending Words (past 10min): 💨x1* - epstein 🔓 💨x1* - ukraine 🔓 💨x1* - iran 🔓 💨x11 - 降っ 💨x1* - gaza 🔓 💨x11 - cuba 💨x9 - nosferatu 💨x9 - merry 💨x9 - donte 💨x1* - democracy 🔓 *🔓 = Unlocked Emergency Words (see img) #ListenToBlackVoices (Something not",
+      "title": "Bluesky's Top 10 Trending Words (past 10min): 💨x28 - rams 💨x26 - jsn 💨x1* - ukraine 🔓 💨x1* - epstein 🔓 💨x20 - seahawks 💨x20 - mcvay 💨x14 - 降っ 💨x13 - cuba 💨x12 - stafford 💨x1* - iran 🔓 *🔓 = Unlocked Emergency Words (see img) #йобанарусня 🇺🇦 (Something not right? Re",
       "truncated": true,
-      "time": "2026-12-26T03:00:34.383Z",
-      "url": "https://bsky.app/profile/nowbreezing.ntw.app/post/3n5k4mitqrv23",
+      "time": "2026-12-26T04:30:31.788Z",
+      "url": "https://bsky.app/profile/nowbreezing.ntw.app/post/3n5kbne33dw2m",
       "author": "nowbreezing.ntw.app",
       "coins": [],
       "sentiment": "neutral",
       "shill": false
     },
     {
+      "source": "Bluesky (bitcoin)",
+      "title": "🔥 BlueSky trending tags (30m) #16-30: #steam #throne #christmas #pcgaming #bitcoin #リラクシィ #sketchbook #diaperfur #メンエス #steamgame #メンズエステ #巨乳 #filmsky #gposers #envtuber 👇 #1-15 trending tags",
+      "truncated": false,
+      "time": "2026-12-26T04:30:12.793Z",
+      "url": "https://bsky.app/profile/toptags.bsky.social/post/3n5kbmsgypn2u",
+      "author": "toptags.bsky.social",
+      "coins": [
+        "BTC"
+      ],
+      "sentiment": "neutral",
+      "shill": false
+    },
+    {
+      "source": "Bluesky (bitcoin)",
+      "title": "🚀 BlueSky trending tags (15m) #16-30: #aiart #rtainjapan #merrychristmas #furryart #digitalart #food #dogsofbluesky #characterdesign #bitcoin #vrchat #frightclub #xmas #赤坂タイムス #ffxiv #도깨비 👇 #1-15 trending tags",
+      "truncated": false,
+      "time": "2026-12-26T04:30:12.501Z",
+      "url": "https://bsky.app/profile/toptags.bsky.social/post/3n5kbms2lzk2l",
+      "author": "toptags.bsky.social",
+      "coins": [
+        "BTC"
+      ],
+      "sentiment": "neutral",
+      "shill": false
+    },
+    {
       "source": "Bluesky (solana)",
-      "title": "Liquidity drop: $GOAT on Solana Pool liquidity fell 100% in about an hour, $135K → $0. ratekite.com/token/solana/Hytt…XMe4 Automated data, not advice. Powered by CoinGecko",
+      "title": "14 deviled eggs later & the fry cook never clocks out 🥚🔥 dev here. Free /predict Call of the Day (free, no purchase needed; SOL prizes soon, test mode): t.me/FryCookDailyBot early cult, ~$1.76K MC, NFA pump.fun/coin/BG1fWMXvh6LTCrYBC4vh9nuAN8ZMTRQ29ewJkDusyxFo #Solana #FRYCOOK",
       "truncated": false,
-      "time": "2026-12-26T03:00:29.346Z",
-      "url": "https://bsky.app/profile/ratekite.com/post/3n5k4mei4f42g",
-      "author": "ratekite.com",
+      "time": "2026-12-26T04:29:42.222Z",
+      "url": "https://bsky.app/profile/frycooksol.bsky.social/post/3n5kblvhfze2a",
+      "author": "frycooksol.bsky.social",
       "coins": [
         "SOL"
       ],
-      "sentiment": "neutral",
+      "sentiment": "bullish",
       "shill": false
     },
     {
-      "source": "Bluesky (bitcoin)",
-      "title": "Your hourly #Bitcoin Stats • Price: $49510 • Supply: N/A BTC • Block: 981631 • Mempool txs: 10 • Dominance: 54.46% • Halving: 473d (2028-04-17 04:30:00 GMT) #Boostlen #Bitcoin",
+      "source": "Bluesky (solana)",
+      "title": "🚀 Solana’s 2026 Paradox: Why Institutional Money Is Flooding In Despite a 54% Price Drop Read more: https://web3summits.io/solana-institutional-adoption-2026-analysis/ #Solana #SOL #InstitutionalCrypto",
       "truncated": false,
-      "time": "2026-12-26T03:00:12.108Z",
-      "url": "https://bsky.app/profile/boostlensats.bsky.social/post/3n5k4ltswmv2e",
-      "author": "boostlensats.bsky.social",
-      "coins": [
-        "BTC"
-      ],
-      "sentiment": "neutral",
-      "shill": false
-    },
-    {
-      "source": "Bluesky (bitcoin)",
-      "title": "#Bitcoin is currently trading at: 💰 $49,523.50 (-0.93% in the last 1h)",
-      "truncated": false,
-      "time": "2026-12-26T03:00:03.458Z",
-      "url": "https://bsky.app/profile/bitcoinprice.bsky.social/post/3n5k4llvvmm2v",
-      "author": "bitcoinprice.bsky.social",
-      "coins": [
-        "BTC"
-      ],
-      "sentiment": "neutral",
-      "shill": false
-    },
-    {
-      "source": "Bluesky (bitcoin)",
-      "title": "💸 Bitcoin Fees 🐇 Fastest : 1 sats/vB 🐢 +30 min : 1 sats/vB 🐌 +60 min : 1 sats/vB 🦥 +90 min : 1 sats/vB 🔥 Purge Limit : 1 sats/vB #Bitcoin #fees",
-      "truncated": false,
-      "time": "2026-12-26T03:00:02.092Z",
-      "url": "https://bsky.app/profile/murrayrothbot.bsky.social/post/3n5k4lkshpi2f",
-      "author": "murrayrothbot.bsky.social",
-      "coins": [
-        "BTC"
-      ],
-      "sentiment": "neutral",
-      "shill": false
-    },
-    {
-      "source": "Bluesky (bitcoin)",
-      "title": "🏁 Wave over ⬇️ 99% Longs · $5.6M in 2 min 🪙 $ETH 38% · $BTC 35% · $DOGE 7% · $SOL 6% · others 14% $BTC $49,504 · −0.2% #Bitcoin #Crypto #Liquidations",
-      "truncated": false,
-      "time": "2026-12-26T02:59:06.625Z",
-      "url": "https://bsky.app/profile/cryptoliquidations.bsky.social/post/3n5k4jxz7uc2l",
-      "author": "cryptoliquidations.bsky.social",
-      "coins": [
-        "ETH",
-        "BTC",
-        "DOGE",
-        "SOL"
-      ],
-      "sentiment": "neutral",
-      "shill": false
-    },
-    {
-      "source": "Bluesky (bitcoin)",
-      "title": "🚀 Quantum Fears and Whale Movements: Why Bitcoin's Security Debate Matters Now Read more: https://web3summits.io/bitcoin-quantum-upgrade-saylor-warning-whale-moves/ #Bitcoin #Ethereum #MichaelSaylor",
-      "truncated": false,
-      "time": "2026-12-26T02:58:55.646Z",
-      "url": "https://bsky.app/profile/web3summits.bsky.social/post/3n5k4jm3thi2n",
+      "time": "2026-12-26T04:29:25.150Z",
+      "url": "https://bsky.app/profile/web3summits.bsky.social/post/3n5kblfzcbf2w",
       "author": "web3summits.bsky.social",
       "coins": [
-        "BTC",
-        "ETH"
-      ],
-      "sentiment": "neutral",
-      "shill": false
-    },
-    {
-      "source": "Bluesky (bitcoin)",
-      "title": "Bitcoin ETF holiday-week inflow of $282 million reported, but Cryptopolitan page was blocked https://newisty.com/blog/bitcoin-etf-holiday-week-inflow-of-282-million-reported-but-cryptopolitan-page-was-blocked?utm_source=social&utm_campaign=crypto_news #bitcoin #etf #inflows",
-      "truncated": false,
-      "time": "2026-12-26T02:58:54.197Z",
-      "url": "https://bsky.app/profile/newisty.com/post/3n5k4ji4lga22",
-      "author": "newisty.com",
-      "coins": [
-        "BTC"
-      ],
-      "sentiment": "neutral",
-      "shill": false,
-      "also_in": [
-        "Mastodon #bitcoin"
-      ]
-    },
-    {
-      "source": "Bluesky (bitcoin)",
-      "title": "$328.2K $BTC LONG liquidated on Bybit @ $49,326. bitcoin longs got flushed out while smart money watched the candles light up. > Bybit $BTC 30m: $758.7K > Bybit total 30m: $1.74M > Market-wide 1h: $6.81M wiped > $BTC longs 1h: $3.12M w… liquidation.lol/coin/btc?utm_source=bluesky",
-      "truncated": true,
-      "time": "2026-12-26T02:58:15.027Z",
-      "url": "https://bsky.app/profile/liquidation-lol.bsky.social/post/3n5k4ifevea2m",
-      "author": "liquidation-lol.bsky.social",
-      "coins": [
-        "BTC"
-      ],
-      "sentiment": "bearish",
-      "shill": false
-    },
-    {
-      "source": "StockTwits BTC.X",
-      "title": "$BTC.X America is ruthless because the world created it. America in reality means Unity. All this money is a tool, to exploit citizens of Earth, but crypto can&#39;t solve this right? Crypto is another gambling table at the casino, right?",
-      "truncated": false,
-      "time": "2026-12-26T02:56:23.000Z",
-      "url": "https://stocktwits.com/message/672434231",
-      "author": "Painfultrade",
-      "coins": [
-        "BTC"
-      ],
-      "sentiment": "neutral",
-      "shill": false,
-      "sentiment_source": "keyword_estimate"
-    },
-    {
-      "source": "Bluesky (bitcoin)",
-      "title": "Your exchange hides your average cost. Crypto Portfolio & Cost Basis Tracker ($10.99): holdings, average cost, gains, tax transaction log. Know your cost basis before tax season? Comment CRYPTO #CryptoTracker #CostBasis #Bitcoin",
-      "truncated": false,
-      "time": "2026-12-26T02:55:39.116Z",
-      "url": "https://bsky.app/profile/naveensolanki.bsky.social/post/3n5k4dpg4ic2d",
-      "author": "naveensolanki.bsky.social",
-      "coins": [
-        "BTC"
-      ],
-      "sentiment": "neutral",
-      "shill": false
-    },
-    {
-      "source": "Bluesky (solana)",
-      "title": "New listing: $UGR on Solana New pair with $639K liquidity on pumpswap. Risk Score 37/100. ratekite.com/token/solana/3xkG…pump Automated data, not advice. Powered by CoinGecko",
-      "truncated": false,
-      "time": "2026-12-26T02:55:29.336Z",
-      "url": "https://bsky.app/profile/ratekite.com/post/3n5k4dgjbbk2p",
-      "author": "ratekite.com",
-      "coins": [
         "SOL"
       ],
-      "sentiment": "bullish",
-      "shill": false
-    },
-    {
-      "source": "StockTwits BTC.X",
-      "title": "$SPY $QQQ $BTC.X $GLD",
-      "truncated": false,
-      "time": "2026-12-26T02:55:29.000Z",
-      "url": "https://stocktwits.com/message/672434220",
-      "author": "PaidGuruWorstNightmare",
-      "coins": [
-        "SPY",
-        "QQQ",
-        "BTC"
-      ],
-      "sentiment": "neutral",
-      "shill": false,
-      "sentiment_source": "keyword_estimate"
-    },
-    {
-      "source": "StockTwits BTC.X",
-      "title": "$BTC.X And you&#39;re simping to this nonsense. You&#39;ve been suckered Showty!",
-      "truncated": false,
-      "time": "2026-12-26T02:55:00.000Z",
-      "url": "https://stocktwits.com/message/672434218",
-      "author": "meandu2",
-      "coins": [
-        "BTC"
-      ],
-      "sentiment": "bullish",
-      "shill": false,
-      "sentiment_source": "user_tagged"
-    },
-    {
-      "source": "Bluesky (bitcoin)",
-      "title": "Live Stream mia_starss 18+ #LiveStream #Bitcoin #nsfw",
-      "truncated": false,
-      "time": "2026-12-26T02:54:56.000Z",
-      "url": "https://bsky.app/profile/faptasticstreams.bsky.social/post/3n5k4cgqdrj2z",
-      "author": "faptasticstreams.bsky.social",
-      "coins": [
-        "BTC"
-      ],
-      "sentiment": "neutral",
-      "shill": false
-    },
-    {
-      "source": "Bluesky (bitcoin)",
-      "title": "Live Stream elettra_roux 18+ #LiveStream #Bitcoin #nsfw",
-      "truncated": false,
-      "time": "2026-12-26T02:54:54.000Z",
-      "url": "https://bsky.app/profile/faptasticstreams.bsky.social/post/3n5k4cew6wf23",
-      "author": "faptasticstreams.bsky.social",
-      "coins": [
-        "BTC"
-      ],
       "sentiment": "neutral",
       "shill": false
     },
     {
       "source": "StockTwits BTC.X",
-      "title": "$BTC.X it’s pump and dump garbage",
+      "title": "$BTC.X $PEPE.X $BNKR.X",
       "truncated": false,
-      "time": "2026-12-26T02:54:47.000Z",
-      "url": "https://stocktwits.com/message/672434214",
-      "author": "ebbeeebeerus",
+      "time": "2026-12-26T04:28:56.000Z",
+      "url": "https://stocktwits.com/message/672435034",
+      "author": "LoneBroker",
       "coins": [
-        "BTC"
-      ],
-      "sentiment": "bearish",
-      "shill": false,
-      "sentiment_source": "keyword_estimate",
-      "also_in": []
-    },
-    {
-      "source": "StockTwits BTC.X",
-      "title": "$BTC.X who the fuck is selling",
-      "truncated": false,
-      "time": "2026-12-26T02:53:37.000Z",
-      "url": "https://stocktwits.com/message/672434203",
-      "author": "BIGballs25",
-      "coins": [
-        "BTC"
-      ],
-      "sentiment": "bearish",
-      "shill": false,
-      "sentiment_source": "keyword_estimate"
-    },
-    {
-      "source": "StockTwits BTC.X",
-      "title": "$SPY $USO $BTC.X $NVDA $GLD Tell them to send those CCP bottle rockets. What a Joke.",
-      "truncated": false,
-      "time": "2026-12-26T02:52:20.000Z",
-      "url": "https://stocktwits.com/message/672434190",
-      "author": "meandu2",
-      "coins": [
-        "SPY",
         "BTC",
-        "NVDA"
-      ],
-      "sentiment": "bullish",
-      "shill": false,
-      "sentiment_source": "user_tagged"
-    },
-    {
-      "source": "StockTwits BTC.X",
-      "title": "$SPY $USO $BTC.X $NVDA $TSLA The news is spreading fast, Chin⁠⁠⁠a’s not gonna be happy about thi⁠s.⁠⁠⁠⁠",
-      "truncated": false,
-      "time": "2026-12-26T02:51:53.000Z",
-      "url": "https://stocktwits.com/message/672434185",
-      "author": "FrankieSmilez",
-      "coins": [
-        "SPY",
-        "BTC",
-        "NVDA",
-        "TSLA"
+        "PEPE"
       ],
       "sentiment": "neutral",
       "shill": false,
@@ -656,54 +394,11 @@
     },
     {
       "source": "StockTwits BTC.X",
-      "title": "$BTC.X Time is almost up....let&#39;s take it back to $42K",
+      "title": "$BTC.X bullish as all heck! Market heads up this heads up. It&#39;s just common sense. Cc $MSTR the selloff was for wall street. Now they run it back up.",
       "truncated": false,
-      "time": "2026-12-26T02:51:01.000Z",
-      "url": "https://stocktwits.com/message/672434177",
-      "author": "CydoniaAnhedonia",
-      "coins": [
-        "BTC"
-      ],
-      "sentiment": "bearish",
-      "shill": false,
-      "sentiment_source": "user_tagged"
-    },
-    {
-      "source": "StockTwits BTC.X",
-      "title": "$BTC.X it&#39;s okay, next year under Trump will suck too, but not as bad because the government is pretending to argue now, so.... things can&#39;t get better when the government and all fiat, crypto, and hand jobs are fake. The hand jobs are real I&#39;ve heard",
-      "truncated": false,
-      "time": "2026-12-26T02:50:40.000Z",
-      "url": "https://stocktwits.com/message/672434167",
-      "author": "Painfultrade",
-      "coins": [
-        "BTC"
-      ],
-      "sentiment": "neutral",
-      "shill": false,
-      "sentiment_source": "keyword_estimate"
-    },
-    {
-      "source": "StockTwits BTC.X",
-      "title": "$BTC.X $ETH.X cant break 50 LOL!",
-      "truncated": false,
-      "time": "2026-12-26T02:50:34.000Z",
-      "url": "https://stocktwits.com/message/672434165",
-      "author": "Eretheum",
-      "coins": [
-        "BTC",
-        "ETH"
-      ],
-      "sentiment": "bearish",
-      "shill": false,
-      "sentiment_source": "user_tagged"
-    },
-    {
-      "source": "StockTwits BTC.X",
-      "title": "$BTC.X $MSTR $MSTY $BITO https://x.com/cryptodotnews/status/2136467700897694166?wN=wKlpgM6lrh3jHiq8tZA&amp;s=46",
-      "truncated": false,
-      "time": "2026-12-26T02:50:30.000Z",
-      "url": "https://stocktwits.com/message/672434164",
-      "author": "LieutenantJoe",
+      "time": "2026-12-26T04:28:10.000Z",
+      "url": "https://stocktwits.com/message/672435023",
+      "author": "Rampart1",
       "coins": [
         "BTC",
         "MSTR"
@@ -713,42 +408,42 @@
       "sentiment_source": "user_tagged"
     },
     {
-      "source": "Bluesky (solana)",
-      "title": "Saved anon from a -99.1% rug on $JELLYPAY at $127.6K MCap 🛑 SolApex 4-Oracle AI flagged the 7-minute bundle trap before liquidity drained. Protect your bags: https://t.me/SolApexSignalsBot?start=arm_bluesky_rug_receipt #Solana #PumpFun #Memecoins",
+      "source": "Bluesky (bitcoin)",
+      "title": "🏁 Wave over ⬇️ 100% Longs · $3.3M in 2 min 🪙 $BTC 33% · $ETH 27% · $XRP 5% · $ADA 4% · others 31% $BTC $48,750 · −0.1% #Bitcoin #Crypto #Liquidations",
       "truncated": false,
-      "time": "2026-12-26T02:50:05.740Z",
-      "url": "https://bsky.app/profile/solapexai.bsky.social/post/3n5k3zsabrx2n",
-      "author": "solapexai.bsky.social",
+      "time": "2026-12-26T04:28:05.637Z",
+      "url": "https://bsky.app/profile/cryptoliquidations.bsky.social/post/3n5kbj2vexh2q",
+      "author": "cryptoliquidations.bsky.social",
       "coins": [
-        "SOL"
+        "BTC",
+        "ETH",
+        "XRP",
+        "ADA"
       ],
       "sentiment": "neutral",
       "shill": false
     },
     {
-      "source": "StockTwits SOL.X",
-      "title": "$PNUT.X is going through a migration from the $SOL.X network to Robinhood Chain. Be careful opening new positions and consider waiting until the migration is complete",
+      "source": "Bluesky (bitcoin)",
+      "title": "Cash may become worthless. But it’ll be better than bitcoin. At least you can burn it for warmth.",
       "truncated": false,
-      "time": "2026-12-26T02:48:47.000Z",
-      "url": "https://stocktwits.com/message/672434153",
-      "author": "AltCoinJonny",
+      "time": "2026-12-26T04:27:29.332Z",
+      "url": "https://bsky.app/profile/azzageddi.myatproto.social/post/3n5kbhweits2t",
+      "author": "azzageddi.myatproto.social",
       "coins": [
-        "SOL"
+        "BTC"
       ],
       "sentiment": "neutral",
-      "shill": false,
-      "sentiment_source": "keyword_estimate"
+      "shill": false
     },
     {
       "source": "StockTwits BTC.X",
-      "title": "$QQQ lizard king has spoken $NVDA $BTC.X",
+      "title": "$BTC.X I agree, if it goes up then that means it&#39;s going up but if it goes down then that means it&#39;s going down.",
       "truncated": false,
-      "time": "2026-12-26T02:46:55.000Z",
-      "url": "https://stocktwits.com/message/672434131",
-      "author": "PMBTDtrading",
+      "time": "2026-12-26T04:26:52.000Z",
+      "url": "https://stocktwits.com/message/672435013",
+      "author": "Coolandfast",
       "coins": [
-        "QQQ",
-        "NVDA",
         "BTC"
       ],
       "sentiment": "neutral",
@@ -757,41 +452,149 @@
     },
     {
       "source": "StockTwits BTC.X",
-      "title": "$BTC.X if this below 49800 in next 14 Min and makes a Lower long will Chop for a few hours and I’m gonna stop watching",
+      "title": "$BTC.X yikes",
       "truncated": false,
-      "time": "2026-12-26T02:46:48.000Z",
-      "url": "https://stocktwits.com/message/672434127",
-      "author": "Ecafnaem",
+      "time": "2026-12-26T04:26:33.000Z",
+      "url": "https://stocktwits.com/message/672435011",
+      "author": "OptionsPlayers",
       "coins": [
         "BTC"
       ],
-      "sentiment": "bullish",
+      "sentiment": "bearish",
       "shill": false,
       "sentiment_source": "user_tagged"
     },
     {
-      "source": "StockTwits BTC.X",
-      "title": "So moments ago the WSJ says Cuban forces have set up camouflaged rocket launchers all over Guantánamo, which is about 10 miles from the U.S. naval base, and military trucks full of armed soldiers are patrolling the streets. Meanwhile, Reuters says cruise ship passengers spotted t",
+      "source": "Bluesky (bitcoin)",
+      "title": "Coinbase says someone used a software bug to steal company money. Customer funds weren’t touched, it says. It called the loss small. One outside estimate is $85.6 million. The editor holds bitcoin and ether, and shares and options in Coinbase. bayreader.com/coinbase-christmas-the",
       "truncated": true,
-      "time": "2026-12-26T02:46:23.000Z",
-      "url": "https://stocktwits.com/message/672434123",
-      "author": "FrankieSmilez",
+      "time": "2026-12-26T04:23:47.792Z",
+      "url": "https://bsky.app/profile/bayreadernews.bsky.social/post/3n5kbbd3o622t",
+      "author": "bayreadernews.bsky.social",
       "coins": [
-        "SPY",
-        "BTC",
-        "NVDA"
+        "BTC"
       ],
       "sentiment": "neutral",
-      "shill": false,
-      "sentiment_source": "keyword_estimate"
+      "shill": false
     },
     {
       "source": "StockTwits BTC.X",
-      "title": "$BTC.X rejected again! Smh",
+      "title": "$BTC.X $MSTR $STRC $SPY $QQQ Diluting MSTR to fundSTRC dividends—how long can that last? Down from $450 to $65, and shareholders are panicking. Terrible strategy. Hope they aren’t forced to sell Bitcoin soon, though at this point, who knows?",
       "truncated": false,
-      "time": "2026-12-26T02:46:02.000Z",
-      "url": "https://stocktwits.com/message/672434120",
-      "author": "newinmarket02",
+      "time": "2026-12-26T04:23:00.000Z",
+      "url": "https://stocktwits.com/message/672434982",
+      "author": "NatoshiSakomato",
+      "coins": [
+        "BTC",
+        "MSTR",
+        "SPY",
+        "QQQ"
+      ],
+      "sentiment": "bearish",
+      "shill": false,
+      "sentiment_source": "user_tagged"
+    },
+    {
+      "source": "Bluesky (bitcoin)",
+      "title": "💋 https://Fucky.Mom 👈Live Sex Party princess_slut3 🍌TikTok Girls Cams🍌 CamModels Porn XXX #pussy #squirts #onlyfans #LiveCams #monaco #dubai #Bitcoin #cei",
+      "truncated": false,
+      "time": "2026-12-26T04:22:54.000Z",
+      "url": "https://bsky.app/profile/camgirls-onlyfans.bsky.social/post/3n5kb7qeaki26",
+      "author": "camgirls-onlyfans.bsky.social",
+      "coins": [
+        "BTC"
+      ],
+      "sentiment": "neutral",
+      "shill": false
+    },
+    {
+      "source": "Bluesky (bitcoin)",
+      "title": "🟡 $2.1M liquidated in 1 min ⬇️ 100% Longs 🪙 $BTC 50% · $ETH 12% · $ZEC 6% #Bitcoin #Crypto #Liquidations",
+      "truncated": false,
+      "time": "2026-12-26T04:22:33.643Z",
+      "url": "https://bsky.app/profile/cryptoliquidations.bsky.social/post/3n5kb75jojt2q",
+      "author": "cryptoliquidations.bsky.social",
+      "coins": [
+        "BTC",
+        "ETH",
+        "ZEC"
+      ],
+      "sentiment": "neutral",
+      "shill": false
+    },
+    {
+      "source": "Bluesky (bitcoin)",
+      "title": "econotimes.com: “McGlone Maintains $10,000 Bitcoin Call, Citing Stock Market Risk” Money and prices · World · 1 report Read: econotimes.com #MoneyNow #Unusuals",
+      "truncated": false,
+      "time": "2026-12-26T04:22:31.730Z",
+      "url": "https://bsky.app/profile/unusualsmoney.users.unusuals.worldofchampionsnetwork.com.ng/post/3n5kbarmvck2b",
+      "author": "unusualsmoney.users.unusuals.worldofchampionsnetwork.com.ng",
+      "coins": [
+        "BTC"
+      ],
+      "sentiment": "neutral",
+      "shill": false
+    },
+    {
+      "source": "Bluesky (bitcoin)",
+      "title": "Ether rose 1.55% to $1,586 while Bitcoin ETFs grabbed $281.7M. ETH weekly gain 4.83% vs BTC 9.13%. cryptohaptic.blogspot.com/2026/12/bitc... Not financial advice. #Ethereum #CryptoNews",
+      "truncated": false,
+      "time": "2026-12-26T04:22:12.901Z",
+      "url": "https://bsky.app/profile/crypto108.bsky.social/post/3n5kb6ilt6c2z",
+      "author": "crypto108.bsky.social",
+      "coins": [
+        "BTC",
+        "ETH"
+      ],
+      "sentiment": "neutral",
+      "shill": false
+    },
+    {
+      "source": "Bluesky (bitcoin)",
+      "title": "BTC holding $49,826 after a $281.7M Christmas Eve ETF inflow — best day since Dec 8, but December is still -$1.7B. Momentum test at $50K. cryptohaptic.blogspot.com/2026/12/bitc... Not financial advice. #Bitcoin #CryptoNews",
+      "truncated": false,
+      "time": "2026-12-26T04:22:09.405Z",
+      "url": "https://bsky.app/profile/crypto106.bsky.social/post/3n5kb6fb54c2s",
+      "author": "crypto106.bsky.social",
+      "coins": [
+        "BTC"
+      ],
+      "sentiment": "neutral",
+      "shill": false
+    },
+    {
+      "source": "Bluesky (bitcoin)",
+      "title": "Macro lens: $281.7M ETF inflow, Fear & Greed still 15, December flows -$1.7B. One green week is not a trend yet. cryptohaptic.blogspot.com/2026/12/bitc... Not financial advice. #Macro #Bitcoin",
+      "truncated": false,
+      "time": "2026-12-26T04:22:08.731Z",
+      "url": "https://bsky.app/profile/crypto109.bsky.social/post/3n5kb6emkvs2s",
+      "author": "crypto109.bsky.social",
+      "coins": [
+        "BTC"
+      ],
+      "sentiment": "neutral",
+      "shill": false
+    },
+    {
+      "source": "Bluesky (bitcoin)",
+      "title": "🔍 HYPE $69.20 24h: 🔴 -2.2% 7d: 🟢 +3.5% Mcap: $16.3B Live chart: https://cryptocurrency.com.tr/coin/HYPE #HYPE #Crypto #CryptoPrices #CryptoNews #Bitcoin",
+      "truncated": false,
+      "time": "2026-12-26T04:22:02.000Z",
+      "url": "https://bsky.app/profile/cccomtr.bsky.social/post/3n5kb6as4tt2o",
+      "author": "cccomtr.bsky.social",
+      "coins": [
+        "BTC"
+      ],
+      "sentiment": "neutral",
+      "shill": false
+    },
+    {
+      "source": "StockTwits BTC.X",
+      "title": "$BTC.X best bull case it stays here long as possible and bounces to 49350 right before 12 to traps enough shorts using high leverage to break 50500 worse case they keep it down and bring it lower",
+      "truncated": false,
+      "time": "2026-12-26T04:21:54.000Z",
+      "url": "https://stocktwits.com/message/672434974",
+      "author": "Ecafnaem",
       "coins": [
         "BTC"
       ],
@@ -800,11 +603,39 @@
       "sentiment_source": "keyword_estimate"
     },
     {
-      "source": "Bluesky (solana)",
-      "title": "Liquidity drop: SXLe…PLrM on Solana Pool liquidity fell 100% in about an hour, $82.1K → $23. ratekite.com/token/solana/SXLe…PLrM Automated data, not advice. Powered by CoinGecko",
+      "source": "StockTwits BTC.X",
+      "title": "$BTC.X holy shit what a pos lol",
       "truncated": false,
-      "time": "2026-12-26T02:45:29.355Z",
-      "url": "https://bsky.app/profile/ratekite.com/post/3n5k3rkqf3z2y",
+      "time": "2026-12-26T04:21:34.000Z",
+      "url": "https://stocktwits.com/message/672434970",
+      "author": "Agonas",
+      "coins": [
+        "BTC"
+      ],
+      "sentiment": "neutral",
+      "shill": false,
+      "sentiment_source": "keyword_estimate"
+    },
+    {
+      "source": "StockTwits BTC.X",
+      "title": "$BTC.X Going to be funny when 50.1% of the network says let&#39;s issue 21 trillion coins.",
+      "truncated": false,
+      "time": "2026-12-26T04:21:14.000Z",
+      "url": "https://stocktwits.com/message/672434967",
+      "author": "ludwigvandervondermies",
+      "coins": [
+        "BTC"
+      ],
+      "sentiment": "bearish",
+      "shill": false,
+      "sentiment_source": "user_tagged"
+    },
+    {
+      "source": "Bluesky (solana)",
+      "title": "Liquidity drop: $Pyon on Solana Pool liquidity fell 100% in about an hour, $99.8K → $0. ratekite.com/token/solana/4yQU…ecUa Automated data, not advice. Powered by CoinGecko",
+      "truncated": false,
+      "time": "2026-12-26T04:20:29.354Z",
+      "url": "https://bsky.app/profile/ratekite.com/post/3n5kb3g54sm2y",
       "author": "ratekite.com",
       "coins": [
         "SOL"
@@ -814,40 +645,81 @@
     },
     {
       "source": "StockTwits BTC.X",
-      "title": "$BTC.X $SPY $QQQ is Trump really gonna bomb Cuba on Christmas Day?",
+      "title": "$BTC.X This POS just doesnt move,",
       "truncated": false,
-      "time": "2026-12-26T02:44:16.000Z",
-      "url": "https://stocktwits.com/message/672434101",
-      "author": "lowkeygenius",
+      "time": "2026-12-26T04:20:19.000Z",
+      "url": "https://stocktwits.com/message/672434959",
+      "author": "Mmmm1319",
       "coins": [
-        "BTC",
-        "SPY",
-        "QQQ"
+        "BTC"
       ],
       "sentiment": "bearish",
       "shill": false,
       "sentiment_source": "user_tagged"
     },
     {
-      "source": "Bluesky (solana)",
-      "title": "⚠️ Kraken is reporting an Incident since 02:38 UTC \"Solana (SOL) Deposit Delays\" Affects: Solana (SOL) Live timeline → https://pingoru.io/providers/kraken/incidents/12562447?utm_source=bluesky&utm_content=inc-12562447 #Kraken #KrakenDown",
+      "source": "StockTwits BTC.X",
+      "title": "$BTC.X Xmas dump",
       "truncated": false,
-      "time": "2026-12-26T02:43:52.000Z",
-      "url": "https://bsky.app/profile/pingoru.bsky.social/post/3n5k3ood7me2m",
-      "author": "pingoru.bsky.social",
+      "time": "2026-12-26T04:19:51.000Z",
+      "url": "https://stocktwits.com/message/672434958",
+      "author": "ebbeeebeerus",
       "coins": [
-        "SOL"
+        "BTC"
       ],
-      "sentiment": "neutral",
-      "shill": false
+      "sentiment": "bearish",
+      "shill": false,
+      "sentiment_source": "keyword_estimate"
     },
     {
       "source": "StockTwits BTC.X",
-      "title": "$BTC.X Bitcoin bulls be like that, their competition is food stamps 👇",
+      "title": "$BTC.X the 100x leverage annoys me even when bulls do it do 20x or less liquidation hunts all day 1k swings",
       "truncated": false,
-      "time": "2026-12-26T02:43:24.000Z",
-      "url": "https://stocktwits.com/message/672434094",
-      "author": "_DrugstoreCowboy",
+      "time": "2026-12-26T04:19:49.000Z",
+      "url": "https://stocktwits.com/message/672434956",
+      "author": "Ecafnaem",
+      "coins": [
+        "BTC"
+      ],
+      "sentiment": "bearish",
+      "shill": false,
+      "sentiment_source": "keyword_estimate"
+    },
+    {
+      "source": "StockTwits BTC.X",
+      "title": "$BTC.X playing out nicely for a short",
+      "truncated": false,
+      "time": "2026-12-26T04:19:04.000Z",
+      "url": "https://stocktwits.com/message/672434950",
+      "author": "Hammer_Trades",
+      "coins": [
+        "BTC"
+      ],
+      "sentiment": "bearish",
+      "shill": false,
+      "sentiment_source": "keyword_estimate"
+    },
+    {
+      "source": "StockTwits BTC.X",
+      "title": "$BTC.X Always think about the long term. Just buy and hold. 500k in 2035.",
+      "truncated": false,
+      "time": "2026-12-26T04:16:35.000Z",
+      "url": "https://stocktwits.com/message/672434923",
+      "author": "BullMarket2028",
+      "coins": [
+        "BTC"
+      ],
+      "sentiment": "bullish",
+      "shill": false,
+      "sentiment_source": "user_tagged"
+    },
+    {
+      "source": "StockTwits BTC.X",
+      "title": "$BTC.X yo wtf",
+      "truncated": false,
+      "time": "2026-12-26T04:16:35.000Z",
+      "url": "https://stocktwits.com/message/672434922",
+      "author": "BIGballs25",
       "coins": [
         "BTC"
       ],
@@ -857,10 +729,110 @@
     },
     {
       "source": "StockTwits BTC.X",
-      "title": "$BTC.X wonder why prices have been manipulated since it was created? Who kows?",
+      "title": "$BTC.X $ETH.X Close or lose your profits. You still have time to minimize the damages.",
       "truncated": false,
-      "time": "2026-12-26T02:41:39.000Z",
-      "url": "https://stocktwits.com/message/672434066",
+      "time": "2026-12-26T04:16:18.000Z",
+      "url": "https://stocktwits.com/message/672434921",
+      "author": "meandu2",
+      "coins": [
+        "BTC",
+        "ETH"
+      ],
+      "sentiment": "bullish",
+      "shill": false,
+      "sentiment_source": "user_tagged"
+    },
+    {
+      "source": "StockTwits BTC.X",
+      "title": "$SPY $BTC.X 4 Rejoice in the Lord alway: and again I say, Rejoice. 5 Let your moderation be known unto all men. The Lord is at hand. 6 Be careful for nothing; but in every thing by prayer and supplication with thanksgiving let your requests be made known unto God. 7 And the peace",
+      "truncated": true,
+      "time": "2026-12-26T04:15:01.000Z",
+      "url": "https://stocktwits.com/message/672434908",
+      "author": "SonGoku",
+      "coins": [
+        "SPY",
+        "BTC"
+      ],
+      "sentiment": "neutral",
+      "shill": false,
+      "sentiment_source": "keyword_estimate"
+    },
+    {
+      "source": "StockTwits BTC.X",
+      "title": "$BTC.X Will bounce hard. Next 55k. 🐻🤡 Will get liquidated again",
+      "truncated": false,
+      "time": "2026-12-26T04:13:23.000Z",
+      "url": "https://stocktwits.com/message/672434897",
+      "author": "BullMarket2028",
+      "coins": [
+        "BTC"
+      ],
+      "sentiment": "bullish",
+      "shill": false,
+      "sentiment_source": "user_tagged"
+    },
+    {
+      "source": "StockTwits BTC.X",
+      "title": "$BTC.X &quot;Labour&quot; camp? Where are you reporting from amigo?",
+      "truncated": false,
+      "time": "2026-12-26T04:12:55.000Z",
+      "url": "https://stocktwits.com/message/672434894",
+      "author": "PaddyOoohhYeah",
+      "coins": [
+        "BTC"
+      ],
+      "sentiment": "bullish",
+      "shill": false,
+      "sentiment_source": "user_tagged"
+    },
+    {
+      "source": "StockTwits BTC.X",
+      "title": "$BTC.X this is the Christmas pump?",
+      "truncated": false,
+      "time": "2026-12-26T04:11:50.000Z",
+      "url": "https://stocktwits.com/message/672434884",
+      "author": "Definitelynotdevonnnc",
+      "coins": [
+        "BTC"
+      ],
+      "sentiment": "bullish",
+      "shill": false,
+      "sentiment_source": "keyword_estimate"
+    },
+    {
+      "source": "StockTwits BTC.X",
+      "title": "$BTC.X the price is what they say the price is.",
+      "truncated": false,
+      "time": "2026-12-26T04:11:28.000Z",
+      "url": "https://stocktwits.com/message/672434880",
+      "author": "Painfultrade",
+      "coins": [
+        "BTC"
+      ],
+      "sentiment": "bearish",
+      "shill": false,
+      "sentiment_source": "user_tagged"
+    },
+    {
+      "source": "StockTwits BTC.X",
+      "title": "$BTC.X be funny if next candle closes 49350 or above and traps more bears lol",
+      "truncated": false,
+      "time": "2026-12-26T04:11:18.000Z",
+      "url": "https://stocktwits.com/message/672434877",
+      "author": "Ecafnaem",
+      "coins": [
+        "BTC"
+      ],
+      "sentiment": "neutral",
+      "shill": false,
+      "sentiment_source": "keyword_estimate"
+    },
+    {
+      "source": "StockTwits BTC.X",
+      "title": "$BTC.X oh, look hope.... created when they want hope.",
+      "truncated": false,
+      "time": "2026-12-26T04:10:46.000Z",
+      "url": "https://stocktwits.com/message/672434871",
       "author": "Painfultrade",
       "coins": [
         "BTC"
@@ -870,12 +842,37 @@
       "sentiment_source": "keyword_estimate"
     },
     {
+      "source": "4chan /biz/（匿名低信任）",
+      "title": "My brown dad is making me feel like a failure by comparing me to my cousins who trade crypto I just got back from a wedding, and my dad in the car was telling me that all of my cousins were paying off their mortgages by trading cryptocurrency or memecoins. All of them. He was cal",
+      "truncated": true,
+      "time": "2026-12-26T04:10:14.000Z",
+      "url": "https://boards.4chan.org/biz/thread/63101726",
+      "author": null,
+      "coins": [],
+      "sentiment": "neutral",
+      "shill": false
+    },
+    {
       "source": "StockTwits BTC.X",
-      "title": "$BTC.X can’t stay above 50k",
+      "title": "$BTC.X Amazing buying opportunity. Buy the dip. 190k+ in 2029",
       "truncated": false,
-      "time": "2026-12-26T02:40:20.000Z",
-      "url": "https://stocktwits.com/message/672434054",
-      "author": "ebbeeebeerus",
+      "time": "2026-12-26T04:10:13.000Z",
+      "url": "https://stocktwits.com/message/672434862",
+      "author": "BullMarket2028",
+      "coins": [
+        "BTC"
+      ],
+      "sentiment": "bullish",
+      "shill": false,
+      "sentiment_source": "user_tagged"
+    },
+    {
+      "source": "StockTwits BTC.X",
+      "title": "$BTC.X Bears Regain Control Hourly close below $48,950 followed by a failed retest of $49,350 Confirms the $50,000 rejection as a lower high and opens downside toward the $47,874 Fibonacci support. Bear Trap / Bull Defense Hourly close back above $49,350–$49,490 Absorbs the late-",
+      "truncated": true,
+      "time": "2026-12-26T04:09:54.000Z",
+      "url": "https://stocktwits.com/message/672434861",
+      "author": "Ecafnaem",
       "coins": [
         "BTC"
       ],
@@ -885,10 +882,10 @@
     },
     {
       "source": "StockTwits BTC.X",
-      "title": "$BTC.X $MSTR $ETH.X $XRP.X Orange dots go fuck yourself buddy…",
+      "title": "$BTC.X $MSTR $ETH.X $XRP.X https://youtube.com/watch?v=yXQViqx6GMY&amp;si=HyFV5zowzFHIv7Pz",
       "truncated": false,
-      "time": "2026-12-26T02:40:11.000Z",
-      "url": "https://stocktwits.com/message/672434053",
+      "time": "2026-12-26T04:09:53.000Z",
+      "url": "https://stocktwits.com/message/672434860",
       "author": "BoomerDeathclock",
       "coins": [
         "BTC",
@@ -902,27 +899,11 @@
     },
     {
       "source": "StockTwits BTC.X",
-      "title": "$MSTR $BTC.X $DOGE.X $ANT Guys.....this is big....real big ....buy bitcoin NOW https://www.coindesk.com/tech/2026/12/22/live-updates-bitcoin-steady-near-usd45-000-as-tech-sector-stumbles",
+      "title": "$BTC.X funny how gambling futures apps control everything.",
       "truncated": false,
-      "time": "2026-12-26T02:39:48.000Z",
-      "url": "https://stocktwits.com/message/672434050",
-      "author": "DavidMichery12345",
-      "coins": [
-        "MSTR",
-        "BTC",
-        "DOGE"
-      ],
-      "sentiment": "bullish",
-      "shill": false,
-      "sentiment_source": "user_tagged"
-    },
-    {
-      "source": "StockTwits BTC.X",
-      "title": "$BTC.X yaaaaaa",
-      "truncated": false,
-      "time": "2026-12-26T02:39:10.000Z",
-      "url": "https://stocktwits.com/message/672434042",
-      "author": "bobst2003",
+      "time": "2026-12-26T04:09:45.000Z",
+      "url": "https://stocktwits.com/message/672434856",
+      "author": "Painfultrade",
       "coins": [
         "BTC"
       ],
@@ -931,25 +912,26 @@
       "sentiment_source": "keyword_estimate"
     },
     {
-      "source": "Bluesky (solana)",
-      "title": "ℹ️ Kraken is experiencing a minor issue causing delays with Solana (SOL) deposits while an issue with the funding gateway is investigated. Monitor this incident at https://watchrr.app/service/kraken",
+      "source": "StockTwits BTC.X",
+      "title": "$BTC.X the communism/zionism have finally killed the crypto market since 2022 and altcoins since January 2018 and that is the end of the financial freedom, it is OVERRR...!!!",
       "truncated": false,
-      "time": "2026-12-26T02:39:07.432Z",
-      "url": "https://bsky.app/profile/watchrrnews.bsky.social/post/3n5k3g5tmcr2r",
-      "author": "watchrrnews.bsky.social",
+      "time": "2026-12-26T04:08:03.000Z",
+      "url": "https://stocktwits.com/message/672434851",
+      "author": "Darkwebtrader007",
       "coins": [
-        "SOL"
+        "BTC"
       ],
-      "sentiment": "neutral",
-      "shill": false
+      "sentiment": "bearish",
+      "shill": false,
+      "sentiment_source": "user_tagged"
     },
     {
       "source": "StockTwits BTC.X",
-      "title": "$BTC.X going straight to 60K",
+      "title": "$BTC.X sob coming for my stop, I’m moving it down to break even to see what happens by 12 on next candle if it’s below 48800 I’m going to sit and wait for it to cross back over",
       "truncated": false,
-      "time": "2026-12-26T02:39:05.000Z",
-      "url": "https://stocktwits.com/message/672434041",
-      "author": "Jayroach19",
+      "time": "2026-12-26T04:07:58.000Z",
+      "url": "https://stocktwits.com/message/672434849",
+      "author": "Ecafnaem",
       "coins": [
         "BTC"
       ],
@@ -958,12 +940,25 @@
       "sentiment_source": "user_tagged"
     },
     {
+      "source": "Bluesky (solana)",
+      "title": "New listing: $CATCASH on Solana New pair with $128K liquidity on pumpswap. Risk Score 25/100. ratekite.com/token/solana/HMZB…iZ8Q Automated data, not advice. Powered by CoinGecko",
+      "truncated": false,
+      "time": "2026-12-26T04:05:29.352Z",
+      "url": "https://bsky.app/profile/ratekite.com/post/3n5kaaltkhp2g",
+      "author": "ratekite.com",
+      "coins": [
+        "SOL"
+      ],
+      "sentiment": "neutral",
+      "shill": false
+    },
+    {
       "source": "Mastodon #bitcoin",
-      "title": "Most Bitcoin outputs are too small to pay for a quantum-safe spend cheaply, analysis finds A Delving Bitcoin analysis estimates only 11.37% to 23.92% of Bitcoin outputs could pay for a full quantum-resistant SHRINCS signature with fees under 1%. https:// newisty.com/blog/most-bit",
-      "truncated": true,
-      "time": "2026-12-26T02:38:30.815Z",
-      "url": "https://mastodon.social/@newisty/117850289655801405",
-      "author": "newisty",
+      "title": "BCH Price: $184.53 BCH Market Cap: $3.72b # bch # bitcoincash # bitcoin # BitcoinIsCash",
+      "truncated": false,
+      "time": "2026-12-26T04:05:07.000Z",
+      "url": "https://privacysafe.social/@bchprice/117850630241070567",
+      "author": "bchprice@privacysafe.social",
       "coins": [
         "BTC"
       ],
@@ -972,11 +967,27 @@
     },
     {
       "source": "Bluesky (solana)",
-      "title": "💵 💵 💵 💵 💵 💵 💵 💵 💵 💵 250,000,000 $USDC (250,056,875 USD) minted at USDC Treasury https://whale-alert.io/transaction/solana/54oBf4CA9oDg78QXFbK78bknmBVb3VE7V9fmYnJtuT1GYio3Q7ZZacQiNR2CtXtc4mZbZGqJegdK9Q1bHURskhyW",
+      "title": "#Crypto Prices: Bitcoin $48,954.10 Ethereum $1,559.16 XRP $0.80 Solana $59.83 #Sui $0.58",
       "truncated": false,
-      "time": "2026-12-26T02:37:29.000Z",
-      "url": "https://bsky.app/profile/whale-alert.io/post/3n5k3d7zhiv2l",
-      "author": "whale-alert.io",
+      "time": "2026-12-26T04:04:03.000Z",
+      "url": "https://bsky.app/profile/pandacrypto.bsky.social/post/3n5ka5zihng2a",
+      "author": "pandacrypto.bsky.social",
+      "coins": [
+        "BTC",
+        "ETH",
+        "SOL",
+        "XRP"
+      ],
+      "sentiment": "neutral",
+      "shill": false
+    },
+    {
+      "source": "Bluesky (solana)",
+      "title": "Liquidity drop: $KM on Solana Pool liquidity fell 100% in about an hour, $127K → $43. ratekite.com/token/solana/2LuF…ymVZ Automated data, not advice. Powered by CoinGecko",
+      "truncated": false,
+      "time": "2026-12-26T04:00:29.342Z",
+      "url": "https://bsky.app/profile/ratekite.com/post/3n5k7xnqgtc2r",
+      "author": "ratekite.com",
       "coins": [
         "SOL"
       ],
@@ -984,62 +995,54 @@
       "shill": false
     },
     {
-      "source": "Bluesky (solana)",
-      "title": "Kyle Samani reportedly sold another 170,489 SOL worth approximately $10.4 million. His latest sale adds to growing selling activity in the Solana market.",
+      "source": "StockTwits SOL.X",
+      "title": "$BTC.X Weekend dump incoming! $ETH.X $XRP.X $SOL.X $ZEC.X",
       "truncated": false,
-      "time": "2026-12-26T02:34:56.313Z",
-      "url": "https://bsky.app/profile/cnews1.bsky.social/post/3n5k36o6pq22w",
-      "author": "cnews1.bsky.social",
+      "time": "2026-12-26T03:58:40.000Z",
+      "url": "https://stocktwits.com/message/672434755",
+      "author": "NatoshiSakomato",
+      "coins": [
+        "BTC",
+        "ETH",
+        "XRP",
+        "SOL",
+        "ZEC"
+      ],
+      "sentiment": "bearish",
+      "shill": false,
+      "sentiment_source": "user_tagged"
+    },
+    {
+      "source": "Bluesky (solana)",
+      "title": "Liquidity drop: $HELP on Solana Pool liquidity fell 90.5% in about an hour, $162K → $15.5K. ratekite.com/token/solana/zvmX…AnXF Automated data, not advice. Powered by CoinGecko",
+      "truncated": false,
+      "time": "2026-12-26T03:50:29.347Z",
+      "url": "https://bsky.app/profile/ratekite.com/post/3n5k7fris2o26",
+      "author": "ratekite.com",
       "coins": [
         "SOL"
       ],
-      "sentiment": "bearish",
+      "sentiment": "neutral",
       "shill": false
     },
     {
       "source": "4chan /biz/（匿名低信任）",
-      "title": "2027 will be the year I stop losing all my money gambling this past 2 years I've convinced myself the only way I was going to make it was taking oversized risks leverage trading, I don't have the balls to do crime and every other route out looks near impossible, so between exchan",
-      "truncated": true,
-      "time": "2026-12-26T02:34:25.000Z",
-      "url": "https://boards.4chan.org/biz/thread/63101658",
+      "title": "Trades Why is it that no one living in the nice neighborhoods work blue collar jobs?",
+      "truncated": false,
+      "time": "2026-12-26T03:41:51.000Z",
+      "url": "https://boards.4chan.org/biz/thread/63101707",
       "author": null,
       "coins": [],
       "sentiment": "neutral",
       "shill": false
     },
     {
-      "source": "Mastodon #bitcoin",
-      "title": "SALT Lending CEO Shawn Owen Calls Next Fed Money Printing “Inevitable” in 2027 Bitcoin Outlook Shawn Owen, CEO of SALT Lending, shares a 2027 bitcoin outlook, calling the recent sell-off black swan territory and warning investors against over-leverage. https:// newisty.com/blog/s",
-      "truncated": true,
-      "time": "2026-12-26T02:33:00.701Z",
-      "url": "https://mastodon.social/@newisty/117850268021624723",
-      "author": "newisty",
-      "coins": [
-        "BTC"
-      ],
-      "sentiment": "bearish",
-      "shill": false
-    },
-    {
-      "source": "Bluesky (solana)",
-      "title": "KD said \"pancakes with crispy edges\" & the flattop took it personally 🥞🔥 dev here. Live bug bounty: t.me/FryCookDailyBot?start=bounty — early cult, ~$1.81K MC, 3.81% curve, NFA. CA: BG1fWMXvh6LTCrYBC4vh9nuAN8ZMTRQ29ewJkDusyxFo frycook.netlify.app #Solana #NBA #FRYCOOK",
+      "source": "4chan /biz/（匿名低信任）",
+      "title": "day 218 of snailposting everyday until Bitcoin (ticker $BTC) is at 10 Thousand United States Dollars (ticker $USD)",
       "truncated": false,
-      "time": "2026-12-26T02:30:35.528Z",
-      "url": "https://bsky.app/profile/frycooksol.bsky.social/post/3n5k2wvosfp2u",
-      "author": "frycooksol.bsky.social",
-      "coins": [
-        "SOL"
-      ],
-      "sentiment": "neutral",
-      "shill": false
-    },
-    {
-      "source": "Mastodon #bitcoin",
-      "title": "Bitcoin Magazine video marks Fed's 113th birthday with argument that the Fed 'stole Christmas' A BMTV segment by Sean Hagan argues the Federal Reserve has weakened the dollar and savings, and says bitcoin's fixed supply suits savers. https:// newisty.com/blog/bitcoin-magaz ine-vi",
-      "truncated": true,
-      "time": "2026-12-26T02:28:54.126Z",
-      "url": "https://mastodon.social/@newisty/117850251861293866",
-      "author": "newisty",
+      "time": "2026-12-26T03:39:47.000Z",
+      "url": "https://boards.4chan.org/biz/thread/63101705",
+      "author": null,
       "coins": [
         "BTC"
       ],
@@ -1048,11 +1051,11 @@
     },
     {
       "source": "Bluesky (solana)",
-      "title": "Terryn is exploring a kingdom in the sky where almost every being is mechanical in nature. He arrived there along side his two companions, his hawk dragon, Orion, and his kirin companion, Solana. They're currently a bit lost in the city, but luckily a local guard is happy to help",
-      "truncated": true,
-      "time": "2026-12-26T02:22:38.509Z",
-      "url": "https://bsky.app/profile/zentok.bsky.social/post/3n5k2iokvuk2d",
-      "author": "zentok.bsky.social",
+      "title": "Instrumental Feliz Navidad argues with wind chimes over the neighbor’s fence. Sunny walk helps jet lag. Solana Beach Christmas Carols drinks",
+      "truncated": false,
+      "time": "2026-12-26T03:34:45.987Z",
+      "url": "https://bsky.app/profile/rachelperrystudio.bsky.social/post/3n5k6jnkzms2j",
+      "author": "rachelperrystudio.bsky.social",
       "coins": [
         "SOL"
       ],
@@ -1060,134 +1063,111 @@
       "shill": false
     },
     {
-      "source": "Mastodon #bitcoin",
-      "title": "Bitcoin returns to $50,000 on Christmas Day as Glassnode warns the low may not hold Bitcoin touched $50,000 on Dec. 25, but Glassnode says half of past post-crash breakouts failed within three months, keeping a new low a real risk. https:// newisty.com/blog/bitcoin-retur ns-to-50",
-      "truncated": true,
-      "time": "2026-12-26T02:22:16.682Z",
-      "url": "https://mastodon.social/@newisty/117850225815195528",
-      "author": "newisty",
+      "source": "4chan /biz/（匿名低信任）",
+      "title": "How do you profit off of knowing that the world is fake and what the plan is in broad strokes?",
+      "truncated": false,
+      "time": "2026-12-26T03:24:48.000Z",
+      "url": "https://boards.4chan.org/biz/thread/63101693",
+      "author": null,
+      "coins": [],
+      "sentiment": "neutral",
+      "shill": false
+    },
+    {
+      "source": "Bluesky (solana)",
+      "title": "New listing: $KM on Solana New pair with $127K liquidity on pumpswap. Risk Score 45/100. ratekite.com/token/solana/2LuF…ymVZ Automated data, not advice. Powered by CoinGecko",
+      "truncated": false,
+      "time": "2026-12-26T03:20:29.334Z",
+      "url": "https://bsky.app/profile/ratekite.com/post/3n5k5q4vi2o2r",
+      "author": "ratekite.com",
       "coins": [
-        "BTC"
+        "SOL"
       ],
       "sentiment": "neutral",
       "shill": false
     },
     {
       "source": "Bluesky (solana)",
-      "title": "🚨 HYPE ALERT: $JELLYSTOCKS (Solana) 💰 Price: $0.000642 (+482.0% 1h) 📊 24h Vol: $728K | MCap: $642K 💧 Liq: $58.2K | 👥 1h: 12427B/5604S (2.2x) ⏱ Age: 1h 0m 🔗 Chart: https://dexscreener.com/solana/9jvscmpu81txq2vqvusjh9p375i4sehpg6c46yjzq9cm",
+      "title": "✅ The earlier minor issue causing Solana (SOL) deposit delays on Kraken has been resolved, and transfers are operating normally again. View full incident report at https://watchrr.app/service/kraken",
       "truncated": false,
-      "time": "2026-12-26T02:22:12.716Z",
-      "url": "https://bsky.app/profile/spideydetective.bsky.social/post/3n5k2hwlcb42r",
-      "author": "spideydetective.bsky.social",
+      "time": "2026-12-26T03:13:12.255Z",
+      "url": "https://bsky.app/profile/watchrrnews.bsky.social/post/3n5k5d3wrfo27",
+      "author": "watchrrnews.bsky.social",
       "coins": [
         "SOL"
       ],
       "sentiment": "neutral",
       "shill": false
-    },
-    {
-      "source": "StockTwits SOL.X",
-      "title": "@pariah wow, that’s uhhhh concerning but the real question is will the hackers now find a different vulnerability Not going to lie I’m about to take my $HYPE.X $SOL.X and $ETH.X off Kraken and $COIN. Nothing is safe it seems. Its good they got $80 million in stablecoin which they",
-      "truncated": true,
-      "time": "2026-12-26T02:22:09.000Z",
-      "url": "https://stocktwits.com/message/672433852",
-      "author": "VannaBlack",
-      "coins": [
-        "HYPE",
-        "SOL",
-        "ETH"
-      ],
-      "sentiment": "neutral",
-      "shill": false,
-      "sentiment_source": "keyword_estimate"
-    },
-    {
-      "source": "StockTwits SOL.X",
-      "title": "Buy buy buy!!! Squeeze squeeze squeeze!!! 🚀 💎🤲🚀🌙 $BTC.X $DOGE.X $ETH.X $LTC.X $SOL.X",
-      "truncated": false,
-      "time": "2026-12-26T02:21:47.000Z",
-      "url": "https://stocktwits.com/message/672433847",
-      "author": "JDRebel",
-      "coins": [
-        "BTC",
-        "DOGE",
-        "ETH",
-        "SOL"
-      ],
-      "sentiment": "bullish",
-      "shill": false,
-      "sentiment_source": "user_tagged",
-      "also_in": []
     }
   ],
   "coin_heat": [
     {
       "symbol": "BTC",
-      "mentions": 78,
-      "weighted": 67.5,
+      "mentions": 83,
+      "weighted": 69.5,
       "bullish": 19,
-      "bearish": 10,
-      "neutral": 49,
+      "bearish": 11,
+      "neutral": 53,
       "shill_flagged": 0,
       "clean_bullish": 19,
-      "clean_bearish": 10,
-      "w_bullish": 17.5,
-      "w_bearish": 8.5,
-      "w_neutral": 41.5,
+      "clean_bearish": 11,
+      "w_bullish": 16.75,
+      "w_bearish": 8.75,
+      "w_neutral": 44,
       "sources": [
         "Hacker News",
-        "StockTwits",
         "Telegram",
+        "StockTwits",
         "4chan",
         "Mastodon",
         "Bluesky"
       ],
-      "author_count": 55,
+      "author_count": 53,
       "conclusion": {
         "heat": "高",
         "mood": "偏多",
-        "text": "論壇熱度高（加權提及67.5）、情緒偏多（原始提及78次，多19/空10/中49，關鍵字估計）；論壇偏多不加分，等主訊號合格，等觸發現在不做"
+        "text": "論壇熱度高（加權提及69.5）、情緒偏多（原始提及83次，多19/空11/中53，關鍵字估計）；論壇偏多不加分，等主訊號合格，等觸發現在不做"
       }
     },
     {
       "symbol": "SOL",
-      "mentions": 41,
-      "weighted": 39.5,
-      "bullish": 18,
+      "mentions": 40,
+      "weighted": 35.5,
+      "bullish": 17,
       "bearish": 2,
       "neutral": 21,
       "shill_flagged": 0,
-      "clean_bullish": 18,
+      "clean_bullish": 17,
       "clean_bearish": 2,
-      "w_bullish": 17.25,
+      "w_bullish": 17,
       "w_bearish": 2,
-      "w_neutral": 20.25,
+      "w_neutral": 16.5,
       "sources": [
         "StockTwits",
         "4chan",
-        "Bluesky",
-        "Mastodon"
+        "Mastodon",
+        "Bluesky"
       ],
-      "author_count": 35,
+      "author_count": 30,
       "conclusion": {
         "heat": "高",
-        "mood": "偏多",
-        "text": "論壇熱度高（加權提及39.5）、情緒偏多（原始提及41次，多18/空2/中21，關鍵字估計）；方向貼文佔比/來源/乾淨樣本不足以稱極端一致，不追多，等觸發現在不做"
+        "mood": "極端一致看多",
+        "text": "論壇熱度高（加權提及35.5）、情緒極端一致看多（原始提及40次，多17/空2/中21，關鍵字估計）；擁擠風險警告，不追多，等觸發現在不做"
       }
     },
     {
       "symbol": "ETH",
-      "mentions": 20,
-      "weighted": 20,
-      "bullish": 5,
-      "bearish": 3,
-      "neutral": 12,
+      "mentions": 21,
+      "weighted": 21,
+      "bullish": 6,
+      "bearish": 1,
+      "neutral": 14,
       "shill_flagged": 0,
-      "clean_bullish": 5,
-      "clean_bearish": 3,
-      "w_bullish": 5,
-      "w_bearish": 3,
-      "w_neutral": 12,
+      "clean_bullish": 6,
+      "clean_bearish": 1,
+      "w_bullish": 6,
+      "w_bearish": 1,
+      "w_neutral": 14,
       "sources": [
         "StockTwits",
         "4chan",
@@ -1198,94 +1178,95 @@
       "conclusion": {
         "heat": "高",
         "mood": "偏多",
-        "text": "論壇熱度高（加權提及20）、情緒偏多（原始提及20次，多5/空3/中12，關鍵字估計）；論壇偏多不加分，等主訊號合格，等觸發現在不做"
-      }
-    },
-    {
-      "symbol": "SPY",
-      "mentions": 8,
-      "weighted": 8,
-      "bullish": 4,
-      "bearish": 1,
-      "neutral": 3,
-      "shill_flagged": 0,
-      "clean_bullish": 4,
-      "clean_bearish": 1,
-      "w_bullish": 4,
-      "w_bearish": 1,
-      "w_neutral": 3,
-      "sources": [
-        "StockTwits"
-      ],
-      "author_count": 6,
-      "conclusion": {
-        "heat": "中",
-        "mood": "偏多",
-        "text": "論壇熱度中（加權提及8）、情緒偏多（原始提及8次，多4/空1/中3，關鍵字估計）；方向貼文佔比/來源/乾淨樣本不足以稱極端一致，不追多，等觸發現在不做"
+        "text": "論壇熱度高（加權提及21）、情緒偏多（原始提及21次，多6/空1/中14，關鍵字估計）；方向貼文佔比/來源/乾淨樣本不足以稱極端一致，不追多，等觸發現在不做"
       }
     },
     {
       "symbol": "XRP",
-      "mentions": 6,
-      "weighted": 6,
+      "mentions": 10,
+      "weighted": 10,
       "bullish": 2,
-      "bearish": 0,
-      "neutral": 4,
+      "bearish": 2,
+      "neutral": 6,
       "shill_flagged": 0,
       "clean_bullish": 2,
-      "clean_bearish": 0,
+      "clean_bearish": 2,
       "w_bullish": 2,
-      "w_bearish": 0,
-      "w_neutral": 4,
+      "w_bearish": 2,
+      "w_neutral": 6,
       "sources": [
         "4chan",
         "StockTwits",
+        "Bluesky"
+      ],
+      "author_count": 9,
+      "conclusion": {
+        "heat": "中",
+        "mood": "分歧",
+        "text": "論壇熱度中（加權提及10）、情緒分歧（原始提及10次，多2/空2/中6，關鍵字估計）；論壇分歧，無方向優勢，等觸發現在不做"
+      }
+    },
+    {
+      "symbol": "ZEC",
+      "mentions": 6,
+      "weighted": 6,
+      "bullish": 0,
+      "bearish": 1,
+      "neutral": 5,
+      "shill_flagged": 0,
+      "clean_bullish": 0,
+      "clean_bearish": 1,
+      "w_bullish": 0,
+      "w_bearish": 1,
+      "w_neutral": 5,
+      "sources": [
+        "StockTwits",
+        "Mastodon",
         "Bluesky"
       ],
       "author_count": 6,
       "conclusion": {
         "heat": "低",
         "mood": "樣本不足",
-        "text": "論壇熱度低（加權提及6）、情緒樣本不足（原始提及6次，多2/空0/中4，關鍵字估計）；方向貼文太少，無方向優勢，等觸發現在不做"
+        "text": "論壇熱度低（加權提及6）、情緒樣本不足（原始提及6次，多0/空1/中5，關鍵字估計）；方向貼文太少，無方向優勢，等觸發現在不做"
+      }
+    },
+    {
+      "symbol": "SPY",
+      "mentions": 5,
+      "weighted": 5,
+      "bullish": 3,
+      "bearish": 1,
+      "neutral": 1,
+      "shill_flagged": 0,
+      "clean_bullish": 3,
+      "clean_bearish": 1,
+      "w_bullish": 3,
+      "w_bearish": 1,
+      "w_neutral": 1,
+      "sources": [
+        "StockTwits"
+      ],
+      "author_count": 4,
+      "conclusion": {
+        "heat": "低",
+        "mood": "偏多",
+        "text": "論壇熱度低（加權提及5）、情緒偏多（原始提及5次，多3/空1/中1，關鍵字估計）；論壇偏多不加分，等主訊號合格，等觸發現在不做"
       }
     },
     {
       "symbol": "DOGE",
-      "mentions": 5,
-      "weighted": 5,
-      "bullish": 3,
+      "mentions": 3,
+      "weighted": 3,
+      "bullish": 2,
       "bearish": 0,
-      "neutral": 2,
+      "neutral": 1,
       "shill_flagged": 0,
-      "clean_bullish": 3,
+      "clean_bullish": 2,
       "clean_bearish": 0,
-      "w_bullish": 3,
+      "w_bullish": 2,
       "w_bearish": 0,
-      "w_neutral": 2,
-      "sources": [
-        "StockTwits",
-        "Bluesky"
-      ],
-      "author_count": 5,
-      "conclusion": {
-        "heat": "低",
-        "mood": "偏多",
-        "text": "論壇熱度低（加權提及5）、情緒偏多（原始提及5次，多3/空0/中2，關鍵字估計）；方向貼文佔比/來源/乾淨樣本不足以稱極端一致，不追多，等觸發現在不做"
-      }
-    },
-    {
-      "symbol": "NVDA",
-      "mentions": 4,
-      "weighted": 4,
-      "bullish": 1,
-      "bearish": 0,
-      "neutral": 3,
-      "shill_flagged": 0,
-      "clean_bullish": 1,
-      "clean_bearish": 0,
-      "w_bullish": 1,
-      "w_bearish": 0,
-      "w_neutral": 3,
+      "w_neutral": 1,
       "sources": [
         "StockTwits"
       ],
@@ -1293,31 +1274,7 @@
       "conclusion": {
         "heat": "低",
         "mood": "樣本不足",
-        "text": "論壇熱度低（加權提及4）、情緒樣本不足（原始提及4次，多1/空0/中3，關鍵字估計）；方向貼文太少，無方向優勢，等觸發現在不做"
-      }
-    },
-    {
-      "symbol": "ZEC",
-      "mentions": 4,
-      "weighted": 4,
-      "bullish": 0,
-      "bearish": 0,
-      "neutral": 4,
-      "shill_flagged": 0,
-      "clean_bullish": 0,
-      "clean_bearish": 0,
-      "w_bullish": 0,
-      "w_bearish": 0,
-      "w_neutral": 4,
-      "sources": [
-        "StockTwits",
-        "Bluesky"
-      ],
-      "author_count": 4,
-      "conclusion": {
-        "heat": "低",
-        "mood": "樣本不足",
-        "text": "論壇熱度低（加權提及4）、情緒樣本不足（原始提及4次，多0/空0/中4，關鍵字估計）；方向貼文太少，無方向優勢，等觸發現在不做"
+        "text": "論壇熱度低（加權提及3）、情緒樣本不足（原始提及3次，多2/空0/中1，關鍵字估計）；方向貼文太少，無方向優勢，等觸發現在不做"
       }
     },
     {
@@ -1347,14 +1304,14 @@
       "symbol": "MSTR",
       "mentions": 3,
       "weighted": 3,
-      "bullish": 2,
-      "bearish": 0,
+      "bullish": 1,
+      "bearish": 1,
       "neutral": 1,
       "shill_flagged": 0,
-      "clean_bullish": 2,
-      "clean_bearish": 0,
-      "w_bullish": 2,
-      "w_bearish": 0,
+      "clean_bullish": 1,
+      "clean_bearish": 1,
+      "w_bullish": 1,
+      "w_bearish": 1,
       "w_neutral": 1,
       "sources": [
         "StockTwits"
@@ -1363,30 +1320,30 @@
       "conclusion": {
         "heat": "低",
         "mood": "樣本不足",
-        "text": "論壇熱度低（加權提及3）、情緒樣本不足（原始提及3次，多2/空0/中1，關鍵字估計）；方向貼文太少，無方向優勢，等觸發現在不做"
+        "text": "論壇熱度低（加權提及3）、情緒樣本不足（原始提及3次，多1/空1/中1，關鍵字估計）；方向貼文太少，無方向優勢，等觸發現在不做"
       }
     },
     {
-      "symbol": "QQQ",
-      "mentions": 3,
-      "weighted": 3,
+      "symbol": "ADA",
+      "mentions": 1,
+      "weighted": 1,
       "bullish": 0,
-      "bearish": 1,
-      "neutral": 2,
+      "bearish": 0,
+      "neutral": 1,
       "shill_flagged": 0,
       "clean_bullish": 0,
-      "clean_bearish": 1,
+      "clean_bearish": 0,
       "w_bullish": 0,
-      "w_bearish": 1,
-      "w_neutral": 2,
+      "w_bearish": 0,
+      "w_neutral": 1,
       "sources": [
-        "StockTwits"
+        "Bluesky"
       ],
-      "author_count": 3,
+      "author_count": 1,
       "conclusion": {
         "heat": "低",
         "mood": "樣本不足",
-        "text": "論壇熱度低（加權提及3）、情緒樣本不足（原始提及3次，多0/空1/中2，關鍵字估計）；方向貼文太少，無方向優勢，等觸發現在不做"
+        "text": "論壇熱度低（加權提及1）、情緒樣本不足（原始提及1次，多0/空0/中1，關鍵字估計）；方向貼文太少，無方向優勢，等觸發現在不做"
       }
     },
     {
@@ -1449,13 +1406,36 @@
       "w_bearish": 0,
       "w_neutral": 1,
       "sources": [
-        "Bluesky"
+        "StockTwits"
       ],
       "author_count": 1,
       "conclusion": {
         "heat": "低",
         "mood": "樣本不足",
         "text": "論壇熱度低（加權提及1）、情緒樣本不足（原始提及1次，多0/空0/中1，關鍵字估計）；方向貼文太少，無方向優勢，等觸發現在不做"
+      }
+    },
+    {
+      "symbol": "QQQ",
+      "mentions": 1,
+      "weighted": 1,
+      "bullish": 0,
+      "bearish": 1,
+      "neutral": 0,
+      "shill_flagged": 0,
+      "clean_bullish": 0,
+      "clean_bearish": 1,
+      "w_bullish": 0,
+      "w_bearish": 1,
+      "w_neutral": 0,
+      "sources": [
+        "StockTwits"
+      ],
+      "author_count": 1,
+      "conclusion": {
+        "heat": "低",
+        "mood": "樣本不足",
+        "text": "論壇熱度低（加權提及1）、情緒樣本不足（原始提及1次，多0/空1/中0，關鍵字估計）；方向貼文太少，無方向優勢，等觸發現在不做"
       }
     },
     {
@@ -1503,34 +1483,11 @@
         "mood": "樣本不足",
         "text": "論壇熱度低（加權提及1）、情緒樣本不足（原始提及1次，多1/空0/中0，關鍵字估計）；方向貼文太少，無方向優勢，等觸發現在不做"
       }
-    },
-    {
-      "symbol": "TSLA",
-      "mentions": 1,
-      "weighted": 1,
-      "bullish": 0,
-      "bearish": 0,
-      "neutral": 1,
-      "shill_flagged": 0,
-      "clean_bullish": 0,
-      "clean_bearish": 0,
-      "w_bullish": 0,
-      "w_bearish": 0,
-      "w_neutral": 1,
-      "sources": [
-        "StockTwits"
-      ],
-      "author_count": 1,
-      "conclusion": {
-        "heat": "低",
-        "mood": "樣本不足",
-        "text": "論壇熱度低（加權提及1）、情緒樣本不足（原始提及1次，多0/空0/中1，關鍵字估計）；方向貼文太少，無方向優勢，等觸發現在不做"
-      }
     }
   ],
   "totals": {
     "posts_collected": 218,
-    "posts_after_dedupe": 158,
+    "posts_after_dedupe": 162,
     "shill_flagged": 1
   }
 }
