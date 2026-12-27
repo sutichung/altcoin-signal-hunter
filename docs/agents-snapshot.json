@@ -1,9 +1,9 @@
 {
  "version": 1,
  "shadow_only": true,
- "refreshed_at_ms": 1798364403992,
- "generated_at_ms": 1798348766908,
- "generated_at_taipei": "2026-12-27T13:19:26+08:00",
+ "refreshed_at_ms": 1798408946324,
+ "generated_at_ms": 1798364807054,
+ "generated_at_taipei": "2026-12-27T17:46:47+08:00",
  "note": "全部 AI agent 統一註冊：方向／信心／時間戳記／是否影子。信心是證據強度不是勝率；衝突只降觀察永不升級、不加分不放寬門檻。",
  "registry": [
   {
@@ -196,7 +196,7 @@
      "kind": "ml_model",
      "direction": 1,
      "confidence": 1.0,
-     "timestamp_ms": 1798348766908,
+     "timestamp_ms": 1798364807054,
      "shadow": true,
      "status": "shadow",
      "reason": "24h 預測 +2.55%（影子，不是勝率）"
@@ -206,55 +206,55 @@
      "label": "Toto 2.0-22m",
      "kind": "ml_model",
      "direction": -1,
-     "confidence": 0.23,
-     "timestamp_ms": 1798348766908,
+     "confidence": 0.296,
+     "timestamp_ms": 1798364807054,
      "shadow": true,
      "status": "shadow",
-     "reason": "24h 預測 -0.46%（影子，不是勝率）"
+     "reason": "24h 預測 -0.59%（影子，不是勝率）"
     },
     {
      "agent_id": "tirex",
      "label": "TiRex-2",
      "kind": "ml_model",
      "direction": -1,
-     "confidence": 0.228,
-     "timestamp_ms": 1798348766908,
+     "confidence": 0.142,
+     "timestamp_ms": 1798364807054,
      "shadow": true,
      "status": "shadow",
-     "reason": "24h 預測 -0.46%（影子，不是勝率）"
+     "reason": "24h 預測 -0.28%（影子，不是勝率）"
     },
     {
      "agent_id": "chronos",
      "label": "Chronos-2",
      "kind": "ml_model",
-     "direction": 1,
-     "confidence": 0.0645,
-     "timestamp_ms": 1798348766908,
+     "direction": -1,
+     "confidence": 0.001,
+     "timestamp_ms": 1798364807054,
      "shadow": true,
      "status": "shadow",
-     "reason": "24h 預測 +0.13%（影子，不是勝率）"
+     "reason": "24h 預測 -0.00%（影子，不是勝率）"
     },
     {
      "agent_id": "timesfm",
      "label": "TimesFM 2.5",
      "kind": "ml_model",
      "direction": -1,
-     "confidence": 0.191,
-     "timestamp_ms": 1798348766908,
+     "confidence": 0.138,
+     "timestamp_ms": 1798364807054,
      "shadow": true,
      "status": "shadow",
-     "reason": "24h 預測 -0.38%（影子，不是勝率）"
+     "reason": "24h 預測 -0.28%（影子，不是勝率）"
     }
    ],
    "aggregate": {
-    "up": 2,
-    "down": 3,
+    "up": 1,
+    "down": 4,
     "cast": 5,
     "abstain_or_neutral": 0,
     "total": 5,
-    "consistency": 0.6,
+    "consistency": 0.8,
     "consistency_note": "agent vote share, not win rate",
-    "consensus": false
+    "consensus": true
    }
   },
   "ETH-USDT": {
@@ -265,7 +265,7 @@
      "kind": "ml_model",
      "direction": 1,
      "confidence": 0.965,
-     "timestamp_ms": 1798348766908,
+     "timestamp_ms": 1798364807054,
      "shadow": true,
      "status": "shadow",
      "reason": "24h 預測 +1.93%（影子，不是勝率）"
@@ -275,44 +275,44 @@
      "label": "Toto 2.0-22m",
      "kind": "ml_model",
      "direction": -1,
-     "confidence": 0.089,
-     "timestamp_ms": 1798348766908,
+     "confidence": 0.24,
+     "timestamp_ms": 1798364807054,
      "shadow": true,
      "status": "shadow",
-     "reason": "24h 預測 -0.18%（影子，不是勝率）"
+     "reason": "24h 預測 -0.48%（影子，不是勝率）"
     },
     {
      "agent_id": "tirex",
      "label": "TiRex-2",
      "kind": "ml_model",
      "direction": -1,
-     "confidence": 0.3005,
-     "timestamp_ms": 1798348766908,
+     "confidence": 0.4025,
+     "timestamp_ms": 1798364807054,
      "shadow": true,
      "status": "shadow",
-     "reason": "24h 預測 -0.60%（影子，不是勝率）"
+     "reason": "24h 預測 -0.81%（影子，不是勝率）"
     },
     {
      "agent_id": "chronos",
      "label": "Chronos-2",
      "kind": "ml_model",
      "direction": 1,
-     "confidence": 0.0795,
-     "timestamp_ms": 1798348766908,
+     "confidence": 0.0125,
+     "timestamp_ms": 1798364807054,
      "shadow": true,
      "status": "shadow",
-     "reason": "24h 預測 +0.16%（影子，不是勝率）"
+     "reason": "24h 預測 +0.03%（影子，不是勝率）"
     },
     {
      "agent_id": "timesfm",
      "label": "TimesFM 2.5",
      "kind": "ml_model",
      "direction": -1,
-     "confidence": 0.2,
-     "timestamp_ms": 1798348766908,
+     "confidence": 0.0855,
+     "timestamp_ms": 1798364807054,
      "shadow": true,
      "status": "shadow",
-     "reason": "24h 預測 -0.40%（影子，不是勝率）"
+     "reason": "24h 預測 -0.17%（影子，不是勝率）"
     }
    ],
    "aggregate": {
@@ -333,11 +333,11 @@
    "label": "FinBERT 情緒",
    "kind": "sentiment",
    "direction": 0,
-   "confidence": 0.173,
-   "timestamp_ms": 1798348766908,
+   "confidence": 0.066,
+   "timestamp_ms": 1798364807054,
    "shadow": true,
    "status": "shadow",
-   "reason": "新聞情緒正 14%／負 23%，只作背景"
+   "reason": "新聞情緒正 13%／負 17%，只作背景"
   }
  ]
 }

@@ -1,6 +1,6 @@
 {
  "version": 1,
- "generatedAt": 1798369478687,
+ "generatedAt": 1798409067761,
  "freshness": {
   "staleAfterMs": 21600000,
   "note": "台指期/選擇權為期交所日資料、美股期貨 Yahoo 可能延遲；快照逾6小時未更新標偏舊（4小時排程漏跑）"
@@ -9,8 +9,10 @@
  "gaps": [
   "美股選擇權鏈免費源不可用（Yahoo 需 crumb、CBOE 被擋）：只用 VIX+ES/NQ 方向作 Call/Put 偏向代理，無 OI/MaxPain，不造假"
  ],
- "status": "ok",
- "errors": [],
+ "status": "partial",
+ "errors": [
+  "TXO: The operation was aborted due to timeout"
+ ],
  "instruments": [
   {
    "id": "TX",
@@ -200,28 +202,7 @@
    }
   }
  ],
- "txo": {
-  "contract": "TXO",
-  "month": "202701",
-  "date": "20261224",
-  "spot": 38040.01953125,
-  "callOi": 19486,
-  "putOi": 11823,
-  "putCallOiRatio": 0.606743,
-  "maxPain": 38500,
-  "maxPainDistPct": 1.209201,
-  "callWall": {
-   "strike": 42000,
-   "oi": 1629
-  },
-  "putWall": {
-   "strike": 30600,
-   "oi": 1018
-  },
-  "callPutBias": "Call OI 偏重：偏多佈局但留意 Call 擁擠，Put 只作避險",
-  "verdict": "等觸發現在不做",
-  "note": "選擇權 OI 為期交所日資料（20261224）、月選合約（週選近到期另計），MaxPain 非價格預測；買 Call/Put 前先看 TX 期貨方向與進場區，裸買選擇權有時間價值耗損。"
- },
+ "txo": null,
  "putCallRatio": {
   "date": "20261224",
   "putCallVolumeRatioPct": 125.24,
@@ -234,5 +215,5 @@
   "gap": "美股選擇權鏈 OI/MaxPain 無免費源，未提供、不造假"
  },
  "disclaimer": "研究/紙上驗證用途，非投資建議、不下真單、不保證獲利或勝率；資料可能延遲或缺失（缺口見 status/errors），決策前看即時資料。",
- "verdict": "期貨多空：最強方向 台指期 TX 202701 偏空（分數換算傾向 多 22.5% / 空 77.5%，非實際持倉佔比），結論「等觸發現在不做」；台指選擇權 Call OI 偏重：偏多佈局但留意 Call 擁擠，Put 只作避險。"
+ "verdict": "期貨多空：最強方向 台指期 TX 202701 偏空（分數換算傾向 多 22.5% / 空 77.5%，非實際持倉佔比），結論「等觸發現在不做」；台指選擇權 資料缺失。（部分來源缺失/異常，見 errors，結論只涵蓋已取得資料。）"
 }
