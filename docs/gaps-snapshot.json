@@ -1,7 +1,7 @@
 {
  "version": 1,
- "generatedAt": "2026-12-27T22:04:48.175Z",
- "generatedAtMs": 1798409088175,
+ "generatedAt": "2026-12-28T10:03:53.449Z",
+ "generatedAtMs": 1798452233449,
  "disclaimer": "研究/紙上驗證用途，非投資建議、不下真單、不保證獲利或勝率；資料可能延遲或缺失（缺口見 status/errors），決策前看即時資料。",
  "freshness": {
   "staleAfterMs": 21600000
@@ -60,18 +60,6 @@
     "pctCirc": 0.895,
     "pctSupply": 0.83,
     "tokens": 83333333,
-    "estimated": false,
-    "verdict": "解鎖事件觀察：解鎖量 <1% 流通，不單獨下方向結論"
-   },
-   {
-    "date": "2026-12-28",
-    "days": 0,
-    "symbol": "STREAM",
-    "name": "Streamflow",
-    "title": "About 0.36% of the coins in circulation unlock",
-    "pctCirc": 0.358,
-    "pctSupply": 0.1,
-    "tokens": 623128,
     "estimated": false,
     "verdict": "解鎖事件觀察：解鎖量 <1% 流通，不單獨下方向結論"
    },
@@ -374,11 +362,23 @@
     "tokens": 12581260,
     "estimated": false,
     "verdict": "解鎖量 1-5% 流通：賣壓觀察，不追多"
+   },
+   {
+    "date": "2027-01-09",
+    "days": 12,
+    "symbol": "ADI",
+    "name": "ADI",
+    "title": "About 26% of the coins in circulation unlock",
+    "pctCirc": 26.191,
+    "pctSupply": 1.14,
+    "tokens": 11437114,
+    "estimated": false,
+    "verdict": "解鎖量 ≥流通5%：潛在賣壓高，解鎖前後不追多、多單留意減倉"
    }
   ],
   "truncated": true,
   "droppedInvalid": 0,
-  "note": "解鎖排程為第三方整理、可能估計；解鎖≠立即賣出，只作賣壓風險提醒；僅顯示最近30筆（共36筆）"
+  "note": "解鎖排程為第三方整理、可能估計；解鎖≠立即賣出，只作賣壓風險提醒；僅顯示最近30筆（共38筆）"
  },
  "holders": {
   "source": "Routescan 公開 API（免金鑰，Ethereum 主網 ERC20）",
@@ -387,39 +387,39 @@
     "symbol": "LINK",
     "address": "0x514910771AF9Ca656af840dff83E8264EcF986CA",
     "top10Pct": 28.594946,
-    "top50Pct": 50.339881,
+    "top50Pct": 50.336139,
     "holdersSampled": 50,
     "verdict": "前10持幣 <50%：分布相對分散，中性觀察"
    },
    {
     "symbol": "UNI",
     "address": "0x1f9840a85d5aF5bf1D1762f925BDADdC4201F984",
-    "top10Pct": 51.857408,
-    "top50Pct": 70.337718,
+    "top10Pct": 51.836538,
+    "top50Pct": 70.317312,
     "holdersSampled": 50,
     "verdict": "前10持幣 50-80%：集中度高，大戶動向主導，不追高"
    },
    {
     "symbol": "AAVE",
     "address": "0x7Fc66500c84A76ad7e9c93437bFc5Ac33E2DDaE9",
-    "top10Pct": 43.935932,
-    "top50Pct": 70.454388,
+    "top10Pct": 43.938301,
+    "top50Pct": 70.422369,
     "holdersSampled": 50,
     "verdict": "前10持幣 <50%：分布相對分散，中性觀察"
    },
    {
     "symbol": "PEPE",
     "address": "0x6982508145454Ce325dDbE47a25d4ec3d2311933",
-    "top10Pct": 38.185032,
-    "top50Pct": 66.094827,
+    "top10Pct": 38.130143,
+    "top50Pct": 66.027212,
     "holdersSampled": 50,
     "verdict": "前10持幣 <50%：分布相對分散，中性觀察"
    },
    {
     "symbol": "USDC",
     "address": "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48",
-    "top10Pct": 26.084335,
-    "top50Pct": 45.403635,
+    "top10Pct": 25.905972,
+    "top50Pct": 45.190522,
     "holdersSampled": 50,
     "verdict": "前10持幣 <50%：分布相對分散，中性觀察"
    }
@@ -464,14 +464,14 @@
     "label": "OKX Hot Wallet 5",
     "address": "0x559432E18b281731c054cD703D4B49872BE4ed53",
     "source": "Etherscan 標籤 OKX: Hot Wallet 5",
-    "inUsd4h": 3736489.4919370017,
-    "outUsd4h": 5490550.799826003,
-    "netUsd4h": -1754061.307889001,
-    "txCount": 4491,
+    "inUsd4h": 119507585.0945246,
+    "outUsd4h": 113198249.23983577,
+    "netUsd4h": 6309335.854688838,
+    "txCount": 7466,
     "scanOk": true
    }
   ],
-  "totalNetUsd4h": -1754061.307889001,
+  "totalNetUsd4h": 6309335.854688838,
   "verdict": "標籤錢包淨流入出未達 $50M 警示門檻（僅4個公開標籤錢包、非全市場），中性觀察",
   "note": "僅 Ethereum 主網 4 個公開標籤交易所錢包穩定幣淨額，非全市場交易所淨流入（CryptoQuant/Glassnode 為付費）"
  },
