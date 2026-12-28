@@ -1,221 +1,221 @@
 {
  "version": 2,
- "at": 1798449334802,
- "generatedAt": 1798449334802,
+ "at": 1798463673325,
+ "generatedAt": 1798463673325,
  "source": "Hyperliquid leaderboard (month PnL)",
  "freshness": {
-  "generatedAt": 1798449334802,
+  "generatedAt": 1798463673325,
   "staleAfterMs": 21600000,
   "note": "地址名單約4小時更新；即時倉位由網站直查，名單超過6小時標偏舊"
  },
  "status": "ok",
  "errors": [],
- "droppedRows": 37264,
- "filteredRows": 37264,
+ "droppedRows": 37248,
+ "filteredRows": 37248,
  "malformedRows": 0,
  "disclaimer": "研究/紙上驗證用途，非投資建議、不下真單、不保證獲利或勝率；資料可能延遲或缺失（缺口見 status/errors），決策前看即時資料。",
  "note": "名單依近月 PnL 前段篩選，有倖存者偏差；他人過去績效不代表未來、不構成跟單依據，倉位為公開地址資料推估、可能延遲或對沖未揭露。",
- "verdict": "頂尖結論：追蹤 25 位，今日獲利 11/25 位、近月獲利 25/25 位，頂尖今日多數未獲利（含持平），行情難做不跟單。",
+ "verdict": "頂尖結論：追蹤 25 位，今日獲利 10/25 位、近月獲利 25/25 位，頂尖今日多數未獲利（含持平），行情難做不跟單。",
  "traders": [
   {
    "addr": "0x87f9cd15f5050a9283b8896300f7c8cf69ece2cf",
-   "accountValue": 101981971.43326902,
-   "monthPnl": 22070232.883677006,
-   "monthRoi": 0.1391411024,
-   "weekPnl": -1877816.7661090011,
-   "dayPnl": 4037786.584107999
+   "accountValue": 101951776.12877098,
+   "monthPnl": 22040037.579178993,
+   "monthRoi": 0.1389507328,
+   "weekPnl": -2126565.3862489993,
+   "dayPnl": 3822321.7248189994
   },
   {
    "addr": "0x7fdafde5cfb5465924316eced2d3715494c517d1",
-   "accountValue": 42662640.890880994,
-   "monthPnl": 19723408.601879,
-   "monthRoi": 0.4893474172,
-   "weekPnl": -3500169.882247,
-   "dayPnl": 1294736.953285
-  },
-  {
-   "addr": "0xfe7ce058edc7cfcde9ef8262ba51f8d4796ab7ae",
-   "accountValue": 36331577.19476501,
-   "monthPnl": 12687641.412004,
-   "monthRoi": 0.3429963439,
-   "weekPnl": 1807394.624569,
-   "dayPnl": -300560.158168
+   "accountValue": 42331654.219771,
+   "monthPnl": 19392421.930768996,
+   "monthRoi": 0.481135476,
+   "weekPnl": -4971090.268268,
+   "dayPnl": 1768449.903933
   },
   {
    "addr": "0x4eb8d907136189a34c9b087950211b6a566f7819",
-   "accountValue": 166656741.015847,
-   "monthPnl": 11324513.840022,
-   "monthRoi": 0.0729051147,
-   "weekPnl": 2801782.750129,
+   "accountValue": 168324412.480306,
+   "monthPnl": 12992185.304481,
+   "monthRoi": 0.0836412736,
+   "weekPnl": 5443082.026456,
    "dayPnl": 0
-  },
-  {
-   "addr": "0x45d26f28196d226497130c4bac709d808fed4029",
-   "accountValue": 45977822.137578,
-   "monthPnl": 11310694.361435,
-   "monthRoi": 0.2338383831,
-   "weekPnl": -1186668.327602,
-   "dayPnl": 2598138.193947
   },
   {
    "addr": "0x05cafe987297448f21a3c7ae0ae815fddecac655",
-   "accountValue": 161454085.882801,
-   "monthPnl": 10962451.204573,
-   "monthRoi": 0.0728442563,
-   "weekPnl": 2712171.519953,
+   "accountValue": 163069722.896535,
+   "monthPnl": 12578088.218307,
+   "monthRoi": 0.0835799827,
+   "weekPnl": 5271070.362952,
    "dayPnl": 0
+  },
+  {
+   "addr": "0xfe7ce058edc7cfcde9ef8262ba51f8d4796ab7ae",
+   "accountValue": 36112713.147782,
+   "monthPnl": 12468777.365020998,
+   "monthRoi": 0.3370795967,
+   "weekPnl": 1351138.325032,
+   "dayPnl": -601748.432442
   },
   {
    "addr": "0xecb63caa47c7c4e77f60f1ce858cf28dc2b82b00",
-   "accountValue": 82386725.79135899,
-   "monthPnl": 10950798.688823,
-   "monthRoi": 0.123013371,
-   "weekPnl": -987462.7509300001,
-   "dayPnl": 2372542.6625279994
+   "accountValue": 78545223.91124299,
+   "monthPnl": 10976660.528707,
+   "monthRoi": 0.1233038843,
+   "weekPnl": -1094517.475108,
+   "dayPnl": 2530943.512877
+  },
+  {
+   "addr": "0x45d26f28196d226497130c4bac709d808fed4029",
+   "accountValue": 45437520.834431,
+   "monthPnl": 10770393.058288,
+   "monthRoi": 0.222668142,
+   "weekPnl": -2948019.758528,
+   "dayPnl": 2702174.434924
   },
   {
    "addr": "0x218a65e21eddeece7a9df38c6bbdd89f692b7da2",
-   "accountValue": 18011868.488602,
-   "monthPnl": 10844274.990015,
-   "monthRoi": 1.0588730166,
-   "weekPnl": -2571411.319652,
-   "dayPnl": 1464288.472578
+   "accountValue": 17818644.599255,
+   "monthPnl": 10644854.639323,
+   "monthRoi": 1.0394009146,
+   "weekPnl": -3152967.946909,
+   "dayPnl": 1761786.503801
   },
   {
    "addr": "0xdf954bbe619273a56e0cfa90dad8382195dc7d72",
-   "accountValue": 52039998.070325,
-   "monthPnl": 10646868.73218,
-   "monthRoi": 0.1940902532,
-   "weekPnl": -2711834.1971119996,
-   "dayPnl": 4666487.7352020005
+   "accountValue": 51734554.13520601,
+   "monthPnl": 10195188.147061,
+   "monthRoi": 0.1858562079,
+   "weekPnl": -4074683.9035270005,
+   "dayPnl": 4141453.768541
   },
   {
    "addr": "0x856c35038594767646266bc7fd68dc26480e910d",
-   "accountValue": 56451789.29467399,
-   "monthPnl": 9500512.008551002,
-   "monthRoi": 0.16604281,
-   "weekPnl": -1766145.4099400002,
-   "dayPnl": 856871.749828
+   "accountValue": 56389287.90117501,
+   "monthPnl": 9438010.615051998,
+   "monthRoi": 0.1649504576,
+   "weekPnl": -2214461.187271,
+   "dayPnl": 750113.4372140002
   },
   {
    "addr": "0xb695651daa495f59dd2725c6fe98322d8b51a92d",
-   "accountValue": 13259316.651854,
-   "monthPnl": 9446584.045592,
-   "monthRoi": 0.5179711718,
-   "weekPnl": 1492937.978802,
-   "dayPnl": 183744.152477
+   "accountValue": 13213732.405018,
+   "monthPnl": 9400999.798756,
+   "monthRoi": 0.5154717153,
+   "weekPnl": 1252210.332034,
+   "dayPnl": 143934.783101
   },
   {
    "addr": "0x9a80d88c21be60e870d07d852390e92d09223cf2",
-   "accountValue": 27704886.241767,
-   "monthPnl": 9196667.067566,
-   "monthRoi": 0.4968963778,
-   "weekPnl": 400714.075704,
-   "dayPnl": -225918.884515
-  },
-  {
-   "addr": "0x024294c53a69c1e6b39810b3fac87385752fffa1",
-   "accountValue": 30173164.585517,
-   "monthPnl": 8877425.272777,
-   "monthRoi": 0.3375993413,
-   "weekPnl": 3410888.148131,
-   "dayPnl": 93450.696657
-  },
-  {
-   "addr": "0xc8b527864ef2ad6dc49de7e99943a3a76ad48891",
-   "accountValue": 23420873.804755,
-   "monthPnl": 8625268.150535,
-   "monthRoi": 0.5829575386,
-   "weekPnl": -1437001.570169,
-   "dayPnl": -779047.591775
-  },
-  {
-   "addr": "0x8def9f50456c6c4e37fa5d3d57f108ed23992dae",
-   "accountValue": 499433.0788179999,
-   "monthPnl": 8184340.644639,
-   "monthRoi": 0.3169385581,
-   "weekPnl": 16954.510163,
-   "dayPnl": -707.510297
-  },
-  {
-   "addr": "0xe657c2b5c2c985f40d1dda3bab6b10220cf3f300",
-   "accountValue": 9761061.100767,
-   "monthPnl": 7891550.793766,
-   "monthRoi": 1.7656057364,
-   "weekPnl": -336907.905818,
-   "dayPnl": -1202933.101796
+   "accountValue": 27579875.38292,
+   "monthPnl": 9071656.208719,
+   "monthRoi": 0.4901420349,
+   "weekPnl": 132984.74101,
+   "dayPnl": -380490.036396
   },
   {
    "addr": "0x85530f0ff6496c72a619f37a60f3c1a59077737f",
-   "accountValue": 129148184.141864,
-   "monthPnl": 7825225.069225,
-   "monthRoi": 0.064499128,
-   "weekPnl": 1618954.993073,
+   "accountValue": 130235502.39436,
+   "monthPnl": 8912543.321721,
+   "monthRoi": 0.0734613085,
+   "weekPnl": 3651797.306869,
    "dayPnl": 0
+  },
+  {
+   "addr": "0x024294c53a69c1e6b39810b3fac87385752fffa1",
+   "accountValue": 30182780.423162002,
+   "monthPnl": 8887041.110422,
+   "monthRoi": 0.3379650217,
+   "weekPnl": 3532372.690052,
+   "dayPnl": 326414.602008
+  },
+  {
+   "addr": "0xc8b527864ef2ad6dc49de7e99943a3a76ad48891",
+   "accountValue": 23550140.99884,
+   "monthPnl": 8754535.34462,
+   "monthRoi": 0.5916943436,
+   "weekPnl": -1231318.614354,
+   "dayPnl": -789756.391224
   },
   {
    "addr": "0x1ab185be5ff61f7b678d6a871d439307cd0752e3",
-   "accountValue": 121428487.659896,
-   "monthPnl": 7726601.712093,
-   "monthRoi": 0.0679549125,
-   "weekPnl": 863460.661725,
+   "accountValue": 122422156.524941,
+   "monthPnl": 8720270.577138,
+   "monthRoi": 0.0766941595,
+   "weekPnl": 4110798.725484,
    "dayPnl": 0
   },
   {
+   "addr": "0x8def9f50456c6c4e37fa5d3d57f108ed23992dae",
+   "accountValue": 498530.654924,
+   "monthPnl": 8183434.511351,
+   "monthRoi": 0.3169034681,
+   "weekPnl": 15588.05013,
+   "dayPnl": -1137.156347
+  },
+  {
+   "addr": "0xe657c2b5c2c985f40d1dda3bab6b10220cf3f300",
+   "accountValue": 9925312.217413,
+   "monthPnl": 8055801.910412,
+   "monthRoi": 1.8023542439,
+   "weekPnl": -452516.390205,
+   "dayPnl": -1258762.610371
+  },
+  {
    "addr": "0x5d2822d7cf7f3aeefa3b92826645b5838b75caca",
-   "accountValue": 22003849.099646,
-   "monthPnl": 7503850.299646,
-   "monthRoi": 0.51750696,
-   "weekPnl": 3006522.062732,
-   "dayPnl": -1908399.276981
+   "accountValue": 22167704.355421,
+   "monthPnl": 7667705.555421,
+   "monthRoi": 0.5288073234,
+   "weekPnl": 4242511.31518,
+   "dayPnl": -1930479.370491
   },
   {
    "addr": "0x659ddde484fd9dc313917d5de92a52b6a74a9d63",
-   "accountValue": 63217792.1504,
-   "monthPnl": 7415903.10158,
-   "monthRoi": 0.132630046,
+   "accountValue": 63256490.6145,
+   "monthPnl": 7486019.84568,
+   "monthRoi": 0.133884052,
    "weekPnl": 0,
    "dayPnl": 0
   },
   {
-   "addr": "0xff4cd3826ecee12acd4329aada4a2d3419fc463c",
-   "accountValue": 46033975.197436996,
-   "monthPnl": 6675446.786644003,
-   "monthRoi": 0.1450436649,
-   "weekPnl": -501235.623601,
-   "dayPnl": 78113.016287
-  },
-  {
-   "addr": "0x6910c590d8503a1f3ef5ea9b64a5d7c7f3b5feda",
-   "accountValue": 14844457.748109,
-   "monthPnl": 6658355.402104,
-   "monthRoi": 0.8133731232,
-   "weekPnl": 145352.313809,
-   "dayPnl": -261144.280166
-  },
-  {
-   "addr": "0x519c721de735f7c9e6146d167852e60d60496a47",
-   "accountValue": 26629608.46655,
-   "monthPnl": 6635606.24734,
-   "monthRoi": 0.3318781796,
-   "weekPnl": -2948035.940224,
-   "dayPnl": -547909.784611
-  },
-  {
    "addr": "0x3258e4e06929b746854c989de764efd015db3943",
-   "accountValue": 89097291.057482,
-   "monthPnl": 6289504.367584,
-   "monthRoi": 0.0759530549,
-   "weekPnl": 2512884.771548,
+   "accountValue": 89778003.752111,
+   "monthPnl": 6970217.062213,
+   "monthRoi": 0.0841734496,
+   "weekPnl": 3152954.896375,
    "dayPnl": 0
   },
   {
-   "addr": "0x0b8aa35c28b7c6ab18f11dc168f437a8a69fd4f8",
-   "accountValue": 33091282.680819005,
-   "monthPnl": 6130589.168919001,
-   "monthRoi": 0.1503420017,
-   "weekPnl": -591086.085005,
-   "dayPnl": 2001482.169594
+   "addr": "0x493db0ed7514c975e9abcc110bd40c473b6763e3",
+   "accountValue": 90078324.186324,
+   "monthPnl": 6789920.549129,
+   "monthRoi": 0.0815230002,
+   "weekPnl": 3031468.916801,
+   "dayPnl": 0
+  },
+  {
+   "addr": "0xff4cd3826ecee12acd4329aada4a2d3419fc463c",
+   "accountValue": 46131393.410142995,
+   "monthPnl": 6772864.99935,
+   "monthRoi": 0.1471594367,
+   "weekPnl": -304160.325457,
+   "dayPnl": 83995.092143
+  },
+  {
+   "addr": "0x6910c590d8503a1f3ef5ea9b64a5d7c7f3b5feda",
+   "accountValue": 14812847.863827,
+   "monthPnl": 6626745.517822,
+   "monthRoi": 0.8095117146,
+   "weekPnl": 58222.918846,
+   "dayPnl": -360684.20877
+  },
+  {
+   "addr": "0x082e843a431aef031264dc232693dd710aedca88",
+   "accountValue": 19572564.136998,
+   "monthPnl": 6567702.202751,
+   "monthRoi": 0.28549192,
+   "weekPnl": 2971066.582478,
+   "dayPnl": -1240258.872103
   }
  ]
 }

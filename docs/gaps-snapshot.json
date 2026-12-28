@@ -1,7 +1,7 @@
 {
  "version": 1,
- "generatedAt": "2026-12-28T10:03:53.449Z",
- "generatedAtMs": 1798452233449,
+ "generatedAt": "2026-12-28T15:03:49.908Z",
+ "generatedAtMs": 1798470229908,
  "disclaimer": "研究/紙上驗證用途，非投資建議、不下真單、不保證獲利或勝率；資料可能延遲或缺失（缺口見 status/errors），決策前看即時資料。",
  "freshness": {
   "staleAfterMs": 21600000
@@ -13,55 +13,19 @@
  ],
  "unlocks": {
   "source": "Token Command Center 免費公開 API（tcc.0xm.app）",
-  "generatedAt": "2026-12-27T13:28:44+00:00",
+  "generatedAt": "2026-12-28T13:29:01+00:00",
   "events": [
    {
-    "date": "2026-12-28",
-    "days": 0,
+    "date": "2026-12-30",
+    "days": 2,
     "symbol": "TRADOOR",
     "name": "Tradoor",
-    "title": "About 4.5% of the coins in circulation unlock",
-    "pctCirc": 4.487,
-    "pctSupply": 1.07,
-    "tokens": 643833,
+    "title": "About 9.2% of the coins in circulation unlock",
+    "pctCirc": 9.24,
+    "pctSupply": 2.21,
+    "tokens": 1325833,
     "estimated": false,
-    "verdict": "解鎖量 1-5% 流通：賣壓觀察，不追多"
-   },
-   {
-    "date": "2026-12-28",
-    "days": 0,
-    "symbol": "HOME",
-    "name": "HOME",
-    "title": "About 4.4% of the coins in circulation unlock",
-    "pctCirc": 4.445,
-    "pctSupply": 1.95,
-    "tokens": 195277778,
-    "estimated": false,
-    "verdict": "解鎖量 1-5% 流通：賣壓觀察，不追多"
-   },
-   {
-    "date": "2026-12-28",
-    "days": 0,
-    "symbol": "ZORA",
-    "name": "Zora",
-    "title": "About 1.7% of the coins in circulation unlock",
-    "pctCirc": 1.695,
-    "pctSupply": 0.76,
-    "tokens": 75746497,
-    "estimated": false,
-    "verdict": "解鎖量 1-5% 流通：賣壓觀察，不追多"
-   },
-   {
-    "date": "2026-12-28",
-    "days": 0,
-    "symbol": "REZ",
-    "name": "Renzo",
-    "title": "About 0.9% of the coins in circulation unlock",
-    "pctCirc": 0.895,
-    "pctSupply": 0.83,
-    "tokens": 83333333,
-    "estimated": false,
-    "verdict": "解鎖事件觀察：解鎖量 <1% 流通，不單獨下方向結論"
+    "verdict": "解鎖量 ≥流通5%：潛在賣壓高，解鎖前後不追多、多單留意減倉"
    },
    {
     "date": "2026-12-30",
@@ -133,6 +97,18 @@
     "pctSupply": null,
     "tokens": null,
     "estimated": true,
+    "verdict": "解鎖量資料缺失/異常，不下結論（fail-closed）"
+   },
+   {
+    "date": "2027-01-01",
+    "days": 4,
+    "symbol": "UNI",
+    "name": "Uniswap",
+    "title": "Next 5M UNI Growth Budget tranche to Uniswap Labs",
+    "pctCirc": null,
+    "pctSupply": null,
+    "tokens": null,
+    "estimated": false,
     "verdict": "解鎖量資料缺失/異常，不下結論（fail-closed）"
    },
    {
@@ -261,7 +237,7 @@
     "symbol": "2Z",
     "name": "DoubleZero",
     "title": "About 2.5% of the coins in circulation unlock",
-    "pctCirc": 2.467,
+    "pctCirc": 2.465,
     "pctSupply": 1.36,
     "tokens": 135707969,
     "estimated": false,
@@ -364,6 +340,18 @@
     "verdict": "解鎖量 1-5% 流通：賣壓觀察，不追多"
    },
    {
+    "date": "2027-01-08",
+    "days": 11,
+    "symbol": "OPEN",
+    "name": "OpenLedger",
+    "title": "About 5.3% of the coins in circulation unlock",
+    "pctCirc": 5.326,
+    "pctSupply": 1.9,
+    "tokens": 18992783,
+    "estimated": false,
+    "verdict": "解鎖量 ≥流通5%：潛在賣壓高，解鎖前後不追多、多單留意減倉"
+   },
+   {
     "date": "2027-01-09",
     "days": 12,
     "symbol": "ADI",
@@ -374,11 +362,23 @@
     "tokens": 11437114,
     "estimated": false,
     "verdict": "解鎖量 ≥流通5%：潛在賣壓高，解鎖前後不追多、多單留意減倉"
+   },
+   {
+    "date": "2027-01-09",
+    "days": 12,
+    "symbol": "MOVE",
+    "name": "Movement",
+    "title": "About 3.2% of the coins in circulation unlock",
+    "pctCirc": 3.243,
+    "pctSupply": 1.62,
+    "tokens": 161831219,
+    "estimated": false,
+    "verdict": "解鎖量 1-5% 流通：賣壓觀察，不追多"
    }
   ],
   "truncated": true,
   "droppedInvalid": 0,
-  "note": "解鎖排程為第三方整理、可能估計；解鎖≠立即賣出，只作賣壓風險提醒；僅顯示最近30筆（共38筆）"
+  "note": "解鎖排程為第三方整理、可能估計；解鎖≠立即賣出，只作賣壓風險提醒；僅顯示最近30筆（共37筆）"
  },
  "holders": {
   "source": "Routescan 公開 API（免金鑰，Ethereum 主網 ERC20）",
@@ -387,39 +387,39 @@
     "symbol": "LINK",
     "address": "0x514910771AF9Ca656af840dff83E8264EcF986CA",
     "top10Pct": 28.594946,
-    "top50Pct": 50.336139,
+    "top50Pct": 50.335082,
     "holdersSampled": 50,
     "verdict": "前10持幣 <50%：分布相對分散，中性觀察"
    },
    {
     "symbol": "UNI",
     "address": "0x1f9840a85d5aF5bf1D1762f925BDADdC4201F984",
-    "top10Pct": 51.836538,
-    "top50Pct": 70.317312,
+    "top10Pct": 51.838747,
+    "top50Pct": 70.323643,
     "holdersSampled": 50,
     "verdict": "前10持幣 50-80%：集中度高，大戶動向主導，不追高"
    },
    {
     "symbol": "AAVE",
     "address": "0x7Fc66500c84A76ad7e9c93437bFc5Ac33E2DDaE9",
-    "top10Pct": 43.938301,
-    "top50Pct": 70.422369,
+    "top10Pct": 43.935934,
+    "top50Pct": 70.453098,
     "holdersSampled": 50,
     "verdict": "前10持幣 <50%：分布相對分散，中性觀察"
    },
    {
     "symbol": "PEPE",
     "address": "0x6982508145454Ce325dDbE47a25d4ec3d2311933",
-    "top10Pct": 38.130143,
-    "top50Pct": 66.027212,
+    "top10Pct": 38.11067,
+    "top50Pct": 65.992757,
     "holdersSampled": 50,
     "verdict": "前10持幣 <50%：分布相對分散，中性觀察"
    },
    {
     "symbol": "USDC",
     "address": "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48",
-    "top10Pct": 25.905972,
-    "top50Pct": 45.190522,
+    "top10Pct": 25.902844,
+    "top50Pct": 45.360335,
     "holdersSampled": 50,
     "verdict": "前10持幣 <50%：分布相對分散，中性觀察"
    }
@@ -464,14 +464,14 @@
     "label": "OKX Hot Wallet 5",
     "address": "0x559432E18b281731c054cD703D4B49872BE4ed53",
     "source": "Etherscan 標籤 OKX: Hot Wallet 5",
-    "inUsd4h": 119507585.0945246,
-    "outUsd4h": 113198249.23983577,
-    "netUsd4h": 6309335.854688838,
-    "txCount": 7466,
+    "inUsd4h": 102791129.04939303,
+    "outUsd4h": 89066140.8032541,
+    "netUsd4h": 13724988.24613893,
+    "txCount": 8499,
     "scanOk": true
    }
   ],
-  "totalNetUsd4h": 6309335.854688838,
+  "totalNetUsd4h": 13724988.24613893,
   "verdict": "標籤錢包淨流入出未達 $50M 警示門檻（僅4個公開標籤錢包、非全市場），中性觀察",
   "note": "僅 Ethereum 主網 4 個公開標籤交易所錢包穩定幣淨額，非全市場交易所淨流入（CryptoQuant/Glassnode 為付費）"
  },
