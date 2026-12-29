@@ -1,23 +1,22 @@
 {
  "version": 1,
- "generatedAt": "2026-12-28T15:03:49.908Z",
- "generatedAtMs": 1798470229908,
+ "generatedAt": "2026-12-29T14:03:13.466Z",
+ "generatedAtMs": 1798552993466,
  "disclaimer": "研究/紙上驗證用途，非投資建議、不下真單、不保證獲利或勝率；資料可能延遲或缺失（缺口見 status/errors），決策前看即時資料。",
  "freshness": {
   "staleAfterMs": 21600000
  },
  "status": "partial",
  "errors": [
-  "usOptions: QQQ 部分失敗/不完整",
-  "unlocks: 事件逾30筆僅顯示部分"
+  "usOptions: QQQ 部分失敗/不完整"
  ],
  "unlocks": {
   "source": "Token Command Center 免費公開 API（tcc.0xm.app）",
-  "generatedAt": "2026-12-28T13:29:01+00:00",
+  "generatedAt": "2026-12-29T13:28:33+00:00",
   "events": [
    {
     "date": "2026-12-30",
-    "days": 2,
+    "days": 1,
     "symbol": "TRADOOR",
     "name": "Tradoor",
     "title": "About 9.2% of the coins in circulation unlock",
@@ -28,44 +27,8 @@
     "verdict": "解鎖量 ≥流通5%：潛在賣壓高，解鎖前後不追多、多單留意減倉"
    },
    {
-    "date": "2026-12-30",
-    "days": 2,
-    "symbol": "MEGA",
-    "name": "MegaETH",
-    "title": "About 5.5% of the coins in circulation unlock",
-    "pctCirc": 5.532,
-    "pctSupply": 0.62,
-    "tokens": 62500000,
-    "estimated": false,
-    "verdict": "解鎖量 ≥流通5%：潛在賣壓高，解鎖前後不追多、多單留意減倉"
-   },
-   {
-    "date": "2026-12-30",
-    "days": 2,
-    "symbol": "TRIA",
-    "name": "Tria Card",
-    "title": "About 4.8% of the coins in circulation unlock",
-    "pctCirc": 4.751,
-    "pctSupply": 1.03,
-    "tokens": 102513260,
-    "estimated": false,
-    "verdict": "解鎖量 1-5% 流通：賣壓觀察，不追多"
-   },
-   {
-    "date": "2026-12-30",
-    "days": 2,
-    "symbol": "EVAA",
-    "name": "EVAA Protocol",
-    "title": "About 4.1% of the coins in circulation unlock",
-    "pctCirc": 4.135,
-    "pctSupply": 1.48,
-    "tokens": 738287,
-    "estimated": false,
-    "verdict": "解鎖量 1-5% 流通：賣壓觀察，不追多"
-   },
-   {
     "date": "2026-12-31",
-    "days": 3,
+    "days": 2,
     "symbol": "BDX",
     "name": "Beldex",
     "title": "20th quarterly ecosystem fund release of 130.68 million BDX",
@@ -77,7 +40,7 @@
    },
    {
     "date": "2026-12-31",
-    "days": 3,
+    "days": 2,
     "symbol": "LISTA",
     "name": "Lista DAO",
     "title": "Quarterly unlock for investors and advisors, one of the last before it ends",
@@ -89,7 +52,7 @@
    },
    {
     "date": "2027-01-01",
-    "days": 4,
+    "days": 3,
     "symbol": "KCS",
     "name": "KuCoin",
     "title": "Expected: final 2.5 million KCS release; all supply is then in circulation",
@@ -101,7 +64,7 @@
    },
    {
     "date": "2027-01-01",
-    "days": 4,
+    "days": 3,
     "symbol": "UNI",
     "name": "Uniswap",
     "title": "Next 5M UNI Growth Budget tranche to Uniswap Labs",
@@ -113,7 +76,7 @@
    },
    {
     "date": "2027-01-01",
-    "days": 4,
+    "days": 3,
     "symbol": "FUN",
     "name": "Sport.fun",
     "title": "About 14% of the coins in circulation unlock",
@@ -125,67 +88,7 @@
    },
    {
     "date": "2027-01-01",
-    "days": 4,
-    "symbol": "BEAT",
-    "name": "Audiera",
-    "title": "About 5.9% of the coins in circulation unlock",
-    "pctCirc": 5.886,
-    "pctSupply": 2.21,
-    "tokens": 22103704,
-    "estimated": false,
-    "verdict": "解鎖量 ≥流通5%：潛在賣壓高，解鎖前後不追多、多單留意減倉"
-   },
-   {
-    "date": "2027-01-01",
-    "days": 4,
-    "symbol": "FF",
-    "name": "Falcon Finance",
-    "title": "About 5.4% of the coins in circulation unlock",
-    "pctCirc": 5.416,
-    "pctSupply": 2.03,
-    "tokens": 203055556,
-    "estimated": false,
-    "verdict": "解鎖量 ≥流通5%：潛在賣壓高，解鎖前後不追多、多單留意減倉"
-   },
-   {
-    "date": "2027-01-01",
-    "days": 4,
-    "symbol": "MAV",
-    "name": "Maverick Protocol",
-    "title": "About 4.4% of the coins in circulation unlock",
-    "pctCirc": 4.442,
-    "pctSupply": 2.77,
-    "tokens": 55394737,
-    "estimated": false,
-    "verdict": "解鎖量 1-5% 流通：賣壓觀察，不追多"
-   },
-   {
-    "date": "2027-01-01",
-    "days": 4,
-    "symbol": "KITE",
-    "name": "Kite",
-    "title": "About 3.7% of the coins in circulation unlock",
-    "pctCirc": 3.697,
-    "pctSupply": 1.1,
-    "tokens": 110408395,
-    "estimated": false,
-    "verdict": "解鎖量 1-5% 流通：賣壓觀察，不追多"
-   },
-   {
-    "date": "2027-01-01",
-    "days": 4,
-    "symbol": "XCN",
-    "name": "Onyxcoin",
-    "title": "About 0.51% of the coins in circulation unlock",
-    "pctCirc": 0.505,
-    "pctSupply": 0.29,
-    "tokens": 200000000,
-    "estimated": false,
-    "verdict": "解鎖事件觀察：解鎖量 <1% 流通，不單獨下方向結論"
-   },
-   {
-    "date": "2027-01-01",
-    "days": 4,
+    "days": 3,
     "symbol": "SUI",
     "name": "Sui",
     "title": "About 0.49% of the coins in circulation unlock",
@@ -197,7 +100,7 @@
    },
    {
     "date": "2027-01-02",
-    "days": 5,
+    "days": 4,
     "symbol": "BTW",
     "name": "Bitway Earn",
     "title": "About 14% of the coins in circulation unlock",
@@ -208,56 +111,8 @@
     "verdict": "解鎖量 ≥流通5%：潛在賣壓高，解鎖前後不追多、多單留意減倉"
    },
    {
-    "date": "2027-01-02",
-    "days": 5,
-    "symbol": "OPN",
-    "name": "OPINION",
-    "title": "About 5.4% of the coins in circulation unlock",
-    "pctCirc": 5.375,
-    "pctSupply": 1.04,
-    "tokens": 10358084,
-    "estimated": false,
-    "verdict": "解鎖量 ≥流通5%：潛在賣壓高，解鎖前後不追多、多單留意減倉"
-   },
-   {
-    "date": "2027-01-02",
-    "days": 5,
-    "symbol": "Q",
-    "name": "Quack AI",
-    "title": "About 3.7% of the coins in circulation unlock",
-    "pctCirc": 3.714,
-    "pctSupply": 1.9,
-    "tokens": 190277778,
-    "estimated": false,
-    "verdict": "解鎖量 1-5% 流通：賣壓觀察，不追多"
-   },
-   {
-    "date": "2027-01-02",
-    "days": 5,
-    "symbol": "2Z",
-    "name": "DoubleZero",
-    "title": "About 2.5% of the coins in circulation unlock",
-    "pctCirc": 2.465,
-    "pctSupply": 1.36,
-    "tokens": 135707969,
-    "estimated": false,
-    "verdict": "解鎖量 1-5% 流通：賣壓觀察，不追多"
-   },
-   {
-    "date": "2027-01-02",
-    "days": 5,
-    "symbol": "ENA",
-    "name": "Ethena",
-    "title": "About 0.7% of the coins in circulation unlock",
-    "pctCirc": 0.701,
-    "pctSupply": 0.64,
-    "tokens": 95312500,
-    "estimated": false,
-    "verdict": "解鎖事件觀察：解鎖量 <1% 流通，不單獨下方向結論"
-   },
-   {
     "date": "2027-01-03",
-    "days": 6,
+    "days": 5,
     "symbol": "EVAA",
     "name": "EVAA Protocol",
     "title": "Unlock ~1.89M EVAA (~10.6% of float)",
@@ -269,7 +124,7 @@
    },
    {
     "date": "2027-01-06",
-    "days": 9,
+    "days": 8,
     "symbol": "UAI",
     "name": "UnifAI Network",
     "title": "About 6.7% of the coins in circulation unlock",
@@ -280,32 +135,8 @@
     "verdict": "解鎖量 ≥流通5%：潛在賣壓高，解鎖前後不追多、多單留意減倉"
    },
    {
-    "date": "2027-01-06",
-    "days": 9,
-    "symbol": "F",
-    "name": "SynFutures V3",
-    "title": "About 3.7% of the coins in circulation unlock",
-    "pctCirc": 3.651,
-    "pctSupply": 2,
-    "tokens": 199711613,
-    "estimated": false,
-    "verdict": "解鎖量 1-5% 流通：賣壓觀察，不追多"
-   },
-   {
-    "date": "2027-01-06",
-    "days": 9,
-    "symbol": "BERA",
-    "name": "Berachain",
-    "title": "About 3.5% of the coins in circulation unlock",
-    "pctCirc": 3.471,
-    "pctSupply": 2.34,
-    "tokens": 13281944,
-    "estimated": false,
-    "verdict": "解鎖量 1-5% 流通：賣壓觀察，不追多"
-   },
-   {
     "date": "2027-01-07",
-    "days": 10,
+    "days": 9,
     "symbol": "SAFE",
     "name": "SAFEbit",
     "title": "Private Sale 1 vesting completes and the 0.6-TRY cohort, sitting on 12.0x versus today's…",
@@ -316,32 +147,8 @@
     "verdict": "解鎖量資料缺失/異常，不下結論（fail-closed）"
    },
    {
-    "date": "2027-01-07",
-    "days": 10,
-    "symbol": "MODE",
-    "name": "Mode",
-    "title": "About 1.8% of the coins in circulation unlock",
-    "pctCirc": 1.764,
-    "pctSupply": 1.52,
-    "tokens": 152000000,
-    "estimated": false,
-    "verdict": "解鎖量 1-5% 流通：賣壓觀察，不追多"
-   },
-   {
-    "date": "2027-01-07",
-    "days": 10,
-    "symbol": "NAVX",
-    "name": "NAVI Lending",
-    "title": "About 1.5% of the coins in circulation unlock",
-    "pctCirc": 1.542,
-    "pctSupply": 1.26,
-    "tokens": 12581260,
-    "estimated": false,
-    "verdict": "解鎖量 1-5% 流通：賣壓觀察，不追多"
-   },
-   {
     "date": "2027-01-08",
-    "days": 11,
+    "days": 10,
     "symbol": "OPEN",
     "name": "OpenLedger",
     "title": "About 5.3% of the coins in circulation unlock",
@@ -353,7 +160,7 @@
    },
    {
     "date": "2027-01-09",
-    "days": 12,
+    "days": 11,
     "symbol": "ADI",
     "name": "ADI",
     "title": "About 26% of the coins in circulation unlock",
@@ -364,21 +171,165 @@
     "verdict": "解鎖量 ≥流通5%：潛在賣壓高，解鎖前後不追多、多單留意減倉"
    },
    {
-    "date": "2027-01-09",
+    "date": "2027-01-10",
     "days": 12,
-    "symbol": "MOVE",
-    "name": "Movement",
-    "title": "About 3.2% of the coins in circulation unlock",
-    "pctCirc": 3.243,
-    "pctSupply": 1.62,
-    "tokens": 161831219,
+    "symbol": "SKY",
+    "name": "Sky",
+    "title": "Vest id 18 (99.5M SKY rewards stream) ends - re-up size sets the reward drip",
+    "pctCirc": null,
+    "pctSupply": null,
+    "tokens": null,
     "estimated": false,
-    "verdict": "解鎖量 1-5% 流通：賣壓觀察，不追多"
+    "verdict": "解鎖量資料缺失/異常，不下結論（fail-closed）"
+   },
+   {
+    "date": "2027-01-10",
+    "days": 12,
+    "symbol": "JCT",
+    "name": "Janction",
+    "title": "About 11% of the coins in circulation unlock",
+    "pctCirc": 11.197,
+    "pctSupply": 2.57,
+    "tokens": 1287000799,
+    "estimated": false,
+    "verdict": "解鎖量 ≥流通5%：潛在賣壓高，解鎖前後不追多、多單留意減倉"
+   },
+   {
+    "date": "2027-01-11",
+    "days": 13,
+    "symbol": "GEOD",
+    "name": "GEODNET",
+    "title": "Ecosystem unlock 2.04M GEOD (~0.4% of CMC circ)",
+    "pctCirc": null,
+    "pctSupply": null,
+    "tokens": null,
+    "estimated": false,
+    "verdict": "解鎖量資料缺失/異常，不下結論（fail-closed）"
+   },
+   {
+    "date": "2027-01-11",
+    "days": 13,
+    "symbol": "PUMP",
+    "name": "Pump.fun",
+    "title": "~6.9B PUMP (~2%% of circ, ~$21M) team+investor monthly unlock, repeating monthly (~41B…",
+    "pctCirc": null,
+    "pctSupply": null,
+    "tokens": null,
+    "estimated": false,
+    "verdict": "解鎖量資料缺失/異常，不下結論（fail-closed）"
+   },
+   {
+    "date": "2027-01-12",
+    "days": 14,
+    "symbol": "JUP",
+    "name": "Jupiter Aggregator",
+    "title": "Q3-2026 ASR claim deadline, unclaimed JUP returns to treasury",
+    "pctCirc": null,
+    "pctSupply": null,
+    "tokens": null,
+    "estimated": false,
+    "verdict": "解鎖量資料缺失/異常，不下結論（fail-closed）"
+   },
+   {
+    "date": "2027-01-12",
+    "days": 14,
+    "symbol": "PEAQ",
+    "name": "Peaq",
+    "title": "~44M PEAQ (~1.1%%) insider/investor unlock, then monthly on the 12th",
+    "pctCirc": null,
+    "pctSupply": null,
+    "tokens": null,
+    "estimated": false,
+    "verdict": "解鎖量資料缺失/異常，不下結論（fail-closed）"
+   },
+   {
+    "date": "2027-01-12",
+    "days": 14,
+    "symbol": "UB",
+    "name": "Unibase",
+    "title": "About 19% of the coins in circulation unlock",
+    "pctCirc": 19.236,
+    "pctSupply": 3.13,
+    "tokens": 312500000,
+    "estimated": false,
+    "verdict": "解鎖量 ≥流通5%：潛在賣壓高，解鎖前後不追多、多單留意減倉"
+   },
+   {
+    "date": "2027-01-16",
+    "days": 18,
+    "symbol": "ARB",
+    "name": "Arbitrum",
+    "title": "~92.65M ARB insider unlock (1.29% of circ)",
+    "pctCirc": null,
+    "pctSupply": null,
+    "tokens": null,
+    "estimated": false,
+    "verdict": "解鎖量資料缺失/異常，不下結論（fail-closed）"
+   },
+   {
+    "date": "2027-01-17",
+    "days": 19,
+    "symbol": "DBR",
+    "name": "deBridge",
+    "title": "About 9.8% of the coins in circulation unlock",
+    "pctCirc": 9.828,
+    "pctSupply": 6.42,
+    "tokens": 641969697,
+    "estimated": false,
+    "verdict": "解鎖量 ≥流通5%：潛在賣壓高，解鎖前後不追多、多單留意減倉"
+   },
+   {
+    "date": "2027-01-18",
+    "days": 20,
+    "symbol": "ONDO",
+    "name": "Ondo",
+    "title": "About 35% of the coins in circulation unlock",
+    "pctCirc": 35.122,
+    "pctSupply": 17.1,
+    "tokens": 1710223118,
+    "estimated": false,
+    "verdict": "解鎖量 ≥流通5%：潛在賣壓高，解鎖前後不追多、多單留意減倉"
+   },
+   {
+    "date": "2027-01-20",
+    "days": 22,
+    "symbol": "KAITO",
+    "name": "KAITO",
+    "title": "About 7.5% of the coins in circulation unlock",
+    "pctCirc": 7.497,
+    "pctSupply": 1.81,
+    "tokens": 18097658,
+    "estimated": false,
+    "verdict": "解鎖量 ≥流通5%：潛在賣壓高，解鎖前後不追多、多單留意減倉"
+   },
+   {
+    "date": "2027-01-21",
+    "days": 23,
+    "symbol": "GWEI",
+    "name": "ETHGas",
+    "title": "About 35% of the coins in circulation unlock",
+    "pctCirc": 35.053,
+    "pctSupply": 7.37,
+    "tokens": 736750000,
+    "estimated": false,
+    "verdict": "解鎖量 ≥流通5%：潛在賣壓高，解鎖前後不追多、多單留意減倉"
+   },
+   {
+    "date": "2027-01-25",
+    "days": 27,
+    "symbol": "H",
+    "name": "Humanity",
+    "title": "About 11% of the coins in circulation unlock",
+    "pctCirc": 11.014,
+    "pctSupply": 2.7,
+    "tokens": 269736228,
+    "estimated": false,
+    "verdict": "解鎖量 ≥流通5%：潛在賣壓高，解鎖前後不追多、多單留意減倉"
    }
   ],
-  "truncated": true,
+  "truncated": false,
   "droppedInvalid": 0,
-  "note": "解鎖排程為第三方整理、可能估計；解鎖≠立即賣出，只作賣壓風險提醒；僅顯示最近30筆（共37筆）"
+  "note": "解鎖排程為第三方整理、可能估計（未來30天窗）；解鎖≠立即賣出，只作賣壓風險提醒"
  },
  "holders": {
   "source": "Routescan 公開 API（免金鑰，Ethereum 主網 ERC20）",
@@ -386,40 +337,40 @@
    {
     "symbol": "LINK",
     "address": "0x514910771AF9Ca656af840dff83E8264EcF986CA",
-    "top10Pct": 28.594946,
-    "top50Pct": 50.335082,
+    "top10Pct": 28.564946,
+    "top50Pct": 50.385712,
     "holdersSampled": 50,
     "verdict": "前10持幣 <50%：分布相對分散，中性觀察"
    },
    {
     "symbol": "UNI",
     "address": "0x1f9840a85d5aF5bf1D1762f925BDADdC4201F984",
-    "top10Pct": 51.838747,
-    "top50Pct": 70.323643,
+    "top10Pct": 51.881043,
+    "top50Pct": 70.350228,
     "holdersSampled": 50,
     "verdict": "前10持幣 50-80%：集中度高，大戶動向主導，不追高"
    },
    {
     "symbol": "AAVE",
     "address": "0x7Fc66500c84A76ad7e9c93437bFc5Ac33E2DDaE9",
-    "top10Pct": 43.935934,
-    "top50Pct": 70.453098,
+    "top10Pct": 43.932685,
+    "top50Pct": 70.450401,
     "holdersSampled": 50,
     "verdict": "前10持幣 <50%：分布相對分散，中性觀察"
    },
    {
     "symbol": "PEPE",
     "address": "0x6982508145454Ce325dDbE47a25d4ec3d2311933",
-    "top10Pct": 38.11067,
-    "top50Pct": 65.992757,
+    "top10Pct": 38.190607,
+    "top50Pct": 66.065553,
     "holdersSampled": 50,
     "verdict": "前10持幣 <50%：分布相對分散，中性觀察"
    },
    {
     "symbol": "USDC",
     "address": "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48",
-    "top10Pct": 25.902844,
-    "top50Pct": 45.360335,
+    "top10Pct": 25.949398,
+    "top50Pct": 44.530678,
     "holdersSampled": 50,
     "verdict": "前10持幣 <50%：分布相對分散，中性觀察"
    }
@@ -464,14 +415,14 @@
     "label": "OKX Hot Wallet 5",
     "address": "0x559432E18b281731c054cD703D4B49872BE4ed53",
     "source": "Etherscan 標籤 OKX: Hot Wallet 5",
-    "inUsd4h": 102791129.04939303,
-    "outUsd4h": 89066140.8032541,
-    "netUsd4h": 13724988.24613893,
-    "txCount": 8499,
+    "inUsd4h": 40341481.089942105,
+    "outUsd4h": 51399522.27596111,
+    "netUsd4h": -11058041.186019003,
+    "txCount": 8048,
     "scanOk": true
    }
   ],
-  "totalNetUsd4h": 13724988.24613893,
+  "totalNetUsd4h": -11058041.186019003,
   "verdict": "標籤錢包淨流入出未達 $50M 警示門檻（僅4個公開標籤錢包、非全市場），中性觀察",
   "note": "僅 Ethereum 主網 4 個公開標籤交易所錢包穩定幣淨額，非全市場交易所淨流入（CryptoQuant/Glassnode 為付費）"
  },
@@ -480,14 +431,14 @@
   "symbols": [
    {
     "symbol": "SPY",
-    "date": "2026-12-25",
-    "ivCurrent": 0.1176,
-    "ivWeekAgo": 0.168,
-    "hvCurrent": 0.2599,
-    "callAvgIv45d": 0.20595606,
-    "putAvgIv45d": 0.19593788,
-    "contracts45d": 132,
-    "verdict": "IV 較上週 -30%：恐慌降溫，風險偏好回升背景；Put/Call 平均 IV 接近：未見明顯偏斜（全履約價平均口徑，非避險需求實測）"
+    "date": "2026-12-28",
+    "ivCurrent": 0.1258,
+    "ivWeekAgo": 0.1364,
+    "hvCurrent": 0.2598,
+    "callAvgIv45d": 0.2178,
+    "putAvgIv45d": 0.21496173,
+    "contracts45d": 162,
+    "verdict": "IV 較上週 -7.77126%：波動預期平穩；Put/Call 平均 IV 接近：未見明顯偏斜（全履約價平均口徑，非避險需求實測）"
    },
    {
     "symbol": "QQQ",

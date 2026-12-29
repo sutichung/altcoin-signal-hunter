@@ -1,9 +1,98 @@
 {
  "version": 1,
  "shadow_only": true,
- "generated_at_taipei": "2026-12-28T17:22:01+08:00",
- "generated_at_ms": 1798449721255,
- "note": "開源模型影子預測集成：未通過樣本外+成本驗證，不進合格判定、不覆蓋假突破/莊家否決、不是買賣建議。方向命中比例不是勝率。",
+ "status": "degraded",
+ "errors": [
+  {
+   "model": "kronos",
+   "code": "stale_input",
+   "detail": "預測 as-of 已 144.8 小時、產生已 143.6 小時，超過 12h 窗，未投票"
+  }
+ ],
+ "generated_at_taipei": "2026-12-29T21:50:50+08:00",
+ "generated_at_ms": 1798552250687,
+ "inputs_as_of_ms": 1798545600000,
+ "inputs_as_of_taipei": "2026-12-29T20:00:00+08:00",
+ "freshness": {
+  "window_hours": 12,
+  "checked_at_ms": 1798552250687,
+  "checked_at_taipei": "2026-12-29T21:50:50+08:00",
+  "models": {
+   "toto": {
+    "status": "ok",
+    "available": true,
+    "as_of_ms": 1798545600000,
+    "as_of_taipei": "2026-12-29T20:00:00+08:00",
+    "generated_at_ms": 1798552071673,
+    "generated_at_taipei": "2026-12-29T21:47:51+08:00",
+    "age_hours": 1.847,
+    "generated_age_hours": 0.05,
+    "reason": null,
+    "generated_at_source": "payload"
+   },
+   "tirex": {
+    "status": "ok",
+    "available": true,
+    "as_of_ms": 1798545600000,
+    "as_of_taipei": "2026-12-29T20:00:00+08:00",
+    "generated_at_ms": 1798552128358,
+    "generated_at_taipei": "2026-12-29T21:48:48+08:00",
+    "age_hours": 1.847,
+    "generated_age_hours": 0.034,
+    "reason": null,
+    "generated_at_source": "payload"
+   },
+   "chronos": {
+    "status": "ok",
+    "available": true,
+    "as_of_ms": 1798545600000,
+    "as_of_taipei": "2026-12-29T20:00:00+08:00",
+    "generated_at_ms": 1798552159602,
+    "generated_at_taipei": "2026-12-29T21:49:19+08:00",
+    "age_hours": 1.847,
+    "generated_age_hours": 0.025,
+    "reason": null,
+    "generated_at_source": "payload"
+   },
+   "timesfm": {
+    "status": "ok",
+    "available": true,
+    "as_of_ms": 1798545600000,
+    "as_of_taipei": "2026-12-29T20:00:00+08:00",
+    "generated_at_ms": 1798552228388,
+    "generated_at_taipei": "2026-12-29T21:50:28+08:00",
+    "age_hours": 1.847,
+    "generated_age_hours": 0.006,
+    "reason": null,
+    "generated_at_source": "payload"
+   },
+   "kronos": {
+    "status": "stale",
+    "available": false,
+    "as_of_ms": 1798030800000,
+    "as_of_taipei": "2026-12-23T21:00:00+08:00",
+    "generated_at_ms": 1798035214000,
+    "generated_at_taipei": "2026-12-23T22:13:34+08:00",
+    "age_hours": 144.847,
+    "generated_age_hours": 143.621,
+    "reason": "預測 as-of 已 144.8 小時、產生已 143.6 小時，超過 12h 窗，未投票",
+    "generated_at_source": "payload"
+   }
+  },
+  "sentiment": {
+   "status": "ok",
+   "available": true,
+   "as_of_ms": 1798552026600,
+   "as_of_taipei": "2026-12-29T21:47:06+08:00",
+   "generated_at_ms": 1798552249536,
+   "generated_at_taipei": "2026-12-29T21:50:49+08:00",
+   "age_hours": 0.062,
+   "generated_age_hours": 0.0,
+   "reason": null,
+   "generated_at_source": "payload"
+  }
+ },
+ "note": "開源模型影子預測集成：未通過樣本外+成本驗證，不進合格判定、不覆蓋假突破/莊家否決、不是買賣建議。方向命中比例不是勝率。逾 12h 或缺失的模型標 stale/unavailable 且不投票（見 freshness/errors）。",
  "horizon_hours": 24,
  "context_bars": 512,
  "data_source": "OKX public 1H closed candles (BTC/ETH)",
@@ -13,258 +102,309 @@
     "toto": {
      "label": "Toto 2.0-22m",
      "direction": "down",
-     "pred_change_pct": -0.311,
-     "q10_24h": 46625.4648,
-     "q50_24h": 48070.5195,
-     "q90_24h": 49674.4297,
-     "last_close": 48220.5,
+     "status": "ok",
+     "pred_change_pct": -0.167,
+     "q10_24h": 46833.5703,
+     "q50_24h": 48287.1836,
+     "q90_24h": 49677.5625,
+     "last_close": 48368.0,
+     "as_of_ms": 1798545600000,
+     "as_of_taipei": "2026-12-29T20:00:00+08:00",
+     "generated_at_ms": 1798552071673,
+     "age_hours": 1.847,
      "walkforward": {
       "n": 60,
-      "hits": 30,
-      "hit_ratio": 0.5,
-      "mae_pct": 3.297,
-      "flat_mae_pct": 2.981,
-      "cost_rule_trades": 46,
-      "cost_rule_avg_net_pct": -0.53,
-      "cost_rule_total_net_pct": -24.399
+      "hits": 31,
+      "hit_ratio": 0.5167,
+      "mae_pct": 3.588,
+      "flat_mae_pct": 3.607,
+      "cost_rule_trades": 47,
+      "cost_rule_avg_net_pct": 0.162,
+      "cost_rule_total_net_pct": 7.618
      }
     },
     "tirex": {
      "label": "TiRex-2",
      "direction": "down",
-     "pred_change_pct": -0.272,
-     "q10_24h": 46538.125,
-     "q50_24h": 48089.3281,
-     "q90_24h": 49666.0664,
-     "last_close": 48220.5,
+     "status": "ok",
+     "pred_change_pct": -0.001,
+     "q10_24h": 46966.8711,
+     "q50_24h": 48367.543,
+     "q90_24h": 49744.8203,
+     "last_close": 48368.0,
+     "as_of_ms": 1798545600000,
+     "as_of_taipei": "2026-12-29T20:00:00+08:00",
+     "generated_at_ms": 1798552128358,
+     "age_hours": 1.847,
      "walkforward": {
       "n": 60,
-      "hits": 35,
-      "hit_ratio": 0.5833,
-      "mae_pct": 3.136,
-      "flat_mae_pct": 2.981,
+      "hits": 36,
+      "hit_ratio": 0.6,
+      "mae_pct": 3.521,
+      "flat_mae_pct": 3.607,
       "cost_rule_trades": 32,
-      "cost_rule_avg_net_pct": -0.282,
-      "cost_rule_total_net_pct": -9.038
+      "cost_rule_avg_net_pct": 0.563,
+      "cost_rule_total_net_pct": 18.026
      }
     },
     "chronos": {
      "label": "Chronos-2",
-     "direction": "down",
-     "pred_change_pct": -0.273,
-     "q10_24h": 46438.6328,
-     "q50_24h": 48088.6523,
-     "q90_24h": 49743.582,
-     "last_close": 48220.5,
+     "direction": "up",
+     "status": "ok",
+     "pred_change_pct": 0.169,
+     "q10_24h": 47168.3359,
+     "q50_24h": 48449.5352,
+     "q90_24h": 49818.9258,
+     "last_close": 48368.0,
+     "as_of_ms": 1798545600000,
+     "as_of_taipei": "2026-12-29T20:00:00+08:00",
+     "generated_at_ms": 1798552159602,
+     "age_hours": 1.847,
      "walkforward": {
       "n": 60,
-      "hits": 31,
-      "hit_ratio": 0.5167,
-      "mae_pct": 3.266,
-      "flat_mae_pct": 2.981,
-      "cost_rule_trades": 51,
-      "cost_rule_avg_net_pct": -0.268,
-      "cost_rule_total_net_pct": -13.648
+      "hits": 32,
+      "hit_ratio": 0.5333,
+      "mae_pct": 3.641,
+      "flat_mae_pct": 3.607,
+      "cost_rule_trades": 42,
+      "cost_rule_avg_net_pct": 0.304,
+      "cost_rule_total_net_pct": 12.757
      }
     },
     "timesfm": {
      "label": "TimesFM 2.5",
      "direction": "down",
-     "pred_change_pct": -0.718,
-     "q10_24h": 46198.0977,
-     "q50_24h": 47874.25,
-     "q90_24h": 49568.2227,
-     "last_close": 48220.5,
+     "status": "ok",
+     "pred_change_pct": -0.174,
+     "q10_24h": 46814.8281,
+     "q50_24h": 48283.9922,
+     "q90_24h": 49625.9414,
+     "last_close": 48368.0,
+     "as_of_ms": 1798545600000,
+     "as_of_taipei": "2026-12-29T20:00:00+08:00",
+     "generated_at_ms": 1798552228388,
+     "age_hours": 1.847,
      "walkforward": {
       "n": 60,
-      "hits": 28,
-      "hit_ratio": 0.4667,
-      "mae_pct": 3.423,
-      "flat_mae_pct": 2.981,
-      "cost_rule_trades": 50,
-      "cost_rule_avg_net_pct": -0.392,
-      "cost_rule_total_net_pct": -19.622
-     }
-    },
-    "kronos": {
-     "label": "Kronos-mini",
-     "direction": "up",
-     "pred_change_pct": 2.553,
-     "q10_24h": 46697.9961,
-     "q50_24h": 48085.2695,
-     "q90_24h": 48295.5977,
-     "last_close": 46888.1,
-     "walkforward": {
-      "n": 60,
-      "hits": 24,
-      "hit_ratio": 0.4,
-      "mae_pct": 4.334,
-      "flat_mae_pct": 3.694,
-      "cost_rule_trades": 53,
-      "cost_rule_avg_net_pct": -1.271,
-      "cost_rule_total_net_pct": -67.355
+      "hits": 31,
+      "hit_ratio": 0.5167,
+      "mae_pct": 3.603,
+      "flat_mae_pct": 3.607,
+      "cost_rule_trades": 44,
+      "cost_rule_avg_net_pct": 0.032,
+      "cost_rule_total_net_pct": 1.395
      }
     }
    },
+   "unavailable_models": [
+    {
+     "model": "kronos",
+     "label": "Kronos-mini",
+     "status": "stale",
+     "reason": "預測 as-of 已 144.8 小時、產生已 143.6 小時，超過 12h 窗，未投票",
+     "as_of_ms": 1798030800000,
+     "as_of_taipei": "2026-12-23T21:00:00+08:00",
+     "age_hours": 144.847
+    }
+   ],
    "votes_up": 1,
-   "votes_down": 4,
-   "consistency": 0.8,
+   "votes_down": 3,
+   "consistency": 0.75,
    "conclusion": "等觸發現在不做（影子驗證中，不進訊號）"
   },
   "ETH-USDT": {
    "models": {
     "toto": {
      "label": "Toto 2.0-22m",
-     "direction": "down",
-     "pred_change_pct": -0.055,
-     "q10_24h": 1480.1362,
-     "q50_24h": 1533.2092,
-     "q90_24h": 1586.2839,
-     "last_close": 1534.06,
+     "direction": "up",
+     "status": "ok",
+     "pred_change_pct": 0.188,
+     "q10_24h": 1498.0916,
+     "q50_24h": 1552.8501,
+     "q90_24h": 1603.5767,
+     "last_close": 1549.94,
+     "as_of_ms": 1798545600000,
+     "as_of_taipei": "2026-12-29T20:00:00+08:00",
+     "generated_at_ms": 1798552071673,
+     "age_hours": 1.847,
      "walkforward": {
       "n": 60,
-      "hits": 30,
-      "hit_ratio": 0.5,
-      "mae_pct": 3.297,
-      "flat_mae_pct": 2.981,
-      "cost_rule_trades": 46,
-      "cost_rule_avg_net_pct": -0.53,
-      "cost_rule_total_net_pct": -24.399
+      "hits": 31,
+      "hit_ratio": 0.5167,
+      "mae_pct": 3.588,
+      "flat_mae_pct": 3.607,
+      "cost_rule_trades": 47,
+      "cost_rule_avg_net_pct": 0.162,
+      "cost_rule_total_net_pct": 7.618
      }
     },
     "tirex": {
      "label": "TiRex-2",
      "direction": "down",
-     "pred_change_pct": -0.103,
-     "q10_24h": 1473.3939,
-     "q50_24h": 1532.4766,
-     "q90_24h": 1588.5793,
-     "last_close": 1534.06,
+     "status": "ok",
+     "pred_change_pct": -0.177,
+     "q10_24h": 1494.4777,
+     "q50_24h": 1547.1957,
+     "q90_24h": 1594.4656,
+     "last_close": 1549.94,
+     "as_of_ms": 1798545600000,
+     "as_of_taipei": "2026-12-29T20:00:00+08:00",
+     "generated_at_ms": 1798552128358,
+     "age_hours": 1.847,
      "walkforward": {
       "n": 60,
-      "hits": 35,
-      "hit_ratio": 0.5833,
-      "mae_pct": 3.136,
-      "flat_mae_pct": 2.981,
+      "hits": 36,
+      "hit_ratio": 0.6,
+      "mae_pct": 3.521,
+      "flat_mae_pct": 3.607,
       "cost_rule_trades": 32,
-      "cost_rule_avg_net_pct": -0.282,
-      "cost_rule_total_net_pct": -9.038
+      "cost_rule_avg_net_pct": 0.563,
+      "cost_rule_total_net_pct": 18.026
      }
     },
     "chronos": {
      "label": "Chronos-2",
      "direction": "up",
-     "pred_change_pct": 0.032,
-     "q10_24h": 1463.9064,
-     "q50_24h": 1534.5579,
-     "q90_24h": 1597.9766,
-     "last_close": 1534.06,
+     "status": "ok",
+     "pred_change_pct": 0.119,
+     "q10_24h": 1498.6831,
+     "q50_24h": 1551.7831,
+     "q90_24h": 1603.756,
+     "last_close": 1549.94,
+     "as_of_ms": 1798545600000,
+     "as_of_taipei": "2026-12-29T20:00:00+08:00",
+     "generated_at_ms": 1798552159602,
+     "age_hours": 1.847,
      "walkforward": {
       "n": 60,
-      "hits": 31,
-      "hit_ratio": 0.5167,
-      "mae_pct": 3.266,
-      "flat_mae_pct": 2.981,
-      "cost_rule_trades": 51,
-      "cost_rule_avg_net_pct": -0.268,
-      "cost_rule_total_net_pct": -13.648
+      "hits": 32,
+      "hit_ratio": 0.5333,
+      "mae_pct": 3.641,
+      "flat_mae_pct": 3.607,
+      "cost_rule_trades": 42,
+      "cost_rule_avg_net_pct": 0.304,
+      "cost_rule_total_net_pct": 12.757
      }
     },
     "timesfm": {
      "label": "TimesFM 2.5",
      "direction": "down",
-     "pred_change_pct": -0.042,
-     "q10_24h": 1462.6555,
-     "q50_24h": 1533.4192,
-     "q90_24h": 1591.1061,
-     "last_close": 1534.06,
+     "status": "ok",
+     "pred_change_pct": -0.314,
+     "q10_24h": 1484.0596,
+     "q50_24h": 1545.0665,
+     "q90_24h": 1589.7126,
+     "last_close": 1549.94,
+     "as_of_ms": 1798545600000,
+     "as_of_taipei": "2026-12-29T20:00:00+08:00",
+     "generated_at_ms": 1798552228388,
+     "age_hours": 1.847,
      "walkforward": {
       "n": 60,
-      "hits": 28,
-      "hit_ratio": 0.4667,
-      "mae_pct": 3.423,
-      "flat_mae_pct": 2.981,
-      "cost_rule_trades": 50,
-      "cost_rule_avg_net_pct": -0.392,
-      "cost_rule_total_net_pct": -19.622
-     }
-    },
-    "kronos": {
-     "label": "Kronos-mini",
-     "direction": "up",
-     "pred_change_pct": 1.93,
-     "q10_24h": 1500.1472,
-     "q50_24h": 1537.9773,
-     "q90_24h": 1547.3201,
-     "last_close": 1508.86,
-     "walkforward": {
-      "n": 60,
-      "hits": 24,
-      "hit_ratio": 0.4,
-      "mae_pct": 4.334,
-      "flat_mae_pct": 3.694,
-      "cost_rule_trades": 53,
-      "cost_rule_avg_net_pct": -1.271,
-      "cost_rule_total_net_pct": -67.355
+      "hits": 31,
+      "hit_ratio": 0.5167,
+      "mae_pct": 3.603,
+      "flat_mae_pct": 3.607,
+      "cost_rule_trades": 44,
+      "cost_rule_avg_net_pct": 0.032,
+      "cost_rule_total_net_pct": 1.395
      }
     }
    },
+   "unavailable_models": [
+    {
+     "model": "kronos",
+     "label": "Kronos-mini",
+     "status": "stale",
+     "reason": "預測 as-of 已 144.8 小時、產生已 143.6 小時，超過 12h 窗，未投票",
+     "as_of_ms": 1798030800000,
+     "as_of_taipei": "2026-12-23T21:00:00+08:00",
+     "age_hours": 144.847
+    }
+   ],
    "votes_up": 2,
-   "votes_down": 3,
-   "consistency": 0.6,
+   "votes_down": 2,
+   "consistency": 0.5,
    "conclusion": "等觸發現在不做（影子驗證中，不進訊號）"
   }
  },
  "sentiment": {
   "model": "arsentev-ai/finbert-alternative-financial-sentiment",
   "revision": "52d25821c95ab6b2026fc42341d9d0f682a9af8c",
-  "news_generated_at_ms": 1798449520530,
+  "news_generated_at_ms": 1798552026600,
+  "as_of_ms": 1798552026600,
+  "generated_at_ms": 1798552249536,
+  "age_hours": 0.062,
   "all": {
    "n": 70,
-   "positive": 0.1582,
-   "negative": 0.1575,
-   "neutral": 0.6843
+   "positive": 0.1789,
+   "negative": 0.201,
+   "neutral": 0.6201
   },
   "crypto": {
-   "n": 19,
-   "positive": 0.1915,
-   "negative": 0.1214,
-   "neutral": 0.6871
+   "n": 20,
+   "positive": 0.1985,
+   "negative": 0.2324,
+   "neutral": 0.5691
   },
   "btc_titles": {
-   "n": 11,
-   "positive": 0.2152,
-   "negative": 0.0905,
-   "neutral": 0.6943
+   "n": 10,
+   "positive": 0.0891,
+   "negative": 0.2971,
+   "neutral": 0.6138
   },
   "eth_titles": {
-   "n": 5,
-   "positive": 0.1347,
-   "negative": 0.0368,
-   "neutral": 0.8285
+   "n": 1,
+   "positive": 0.8201,
+   "negative": 0.0166,
+   "neutral": 0.1633
   }
  },
  "ensemble_vote_walkforward": {
-  "common_cutoffs": 0,
-  "metrics": null,
-  "note": "majority direction of 5 shadow models; pred magnitude set to 1% only so the 0.3% cost rule trades every cutoff"
+  "status": "ok",
+  "reason": null,
+  "models_included": [
+   "toto",
+   "tirex",
+   "chronos",
+   "timesfm"
+  ],
+  "models_excluded": [
+   {
+    "model": "kronos",
+    "status": "stale",
+    "reason": "預測 as-of 已 144.8 小時、產生已 143.6 小時，超過 12h 窗，未投票"
+   }
+  ],
+  "common_cutoffs": 60,
+  "metrics": {
+   "n": 60,
+   "hits": 36,
+   "hit_ratio": 0.6,
+   "mae_pct": 3.601,
+   "flat_mae_pct": 3.607,
+   "cost_rule_trades": 51,
+   "cost_rule_avg_net_pct": 0.398,
+   "cost_rule_total_net_pct": 20.287
+  },
+  "note": "majority direction of 4 fresh shadow models (stale/missing excluded); pred magnitude set to 1% only so the 0.3% cost rule trades every cutoff"
  },
  "baselines": {
   "naive_momentum_prev24h": {
    "n": 60,
-   "hits": 30,
-   "hit_ratio": 0.5,
-   "mae_pct": 4.119,
-   "flat_mae_pct": 2.981,
-   "cost_rule_trades": 59,
-   "cost_rule_avg_net_pct": 0.385,
-   "cost_rule_total_net_pct": 22.744
+   "hits": 24,
+   "hit_ratio": 0.4,
+   "mae_pct": 5.976,
+   "flat_mae_pct": 3.607,
+   "cost_rule_trades": 58,
+   "cost_rule_avg_net_pct": -1.232,
+   "cost_rule_total_net_pct": -71.479
   },
   "flat_zero": {
    "n": 60,
    "hits": null,
    "hit_ratio": null,
-   "mae_pct": 2.981,
+   "mae_pct": 3.607,
    "note": "預測不變基準，只比 MAE，無方向"
   }
  }

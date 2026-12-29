@@ -1,10 +1,63 @@
 {
  "version": 1,
  "shadow_only": true,
- "refreshed_at_ms": 1798463577021,
- "generated_at_ms": 1798449721255,
- "generated_at_taipei": "2026-12-28T17:22:01+08:00",
- "note": "全部 AI agent 統一註冊：方向／信心／時間戳記／是否影子。信心是證據強度不是勝率；衝突只降觀察永不升級、不加分不放寬門檻。",
+ "refreshed_at_ms": 1798551813795,
+ "generated_at_ms": 1798521573684,
+ "generated_at_taipei": "2026-12-29T13:19:33+08:00",
+ "model_generated_at_ms": 1798521395667,
+ "model_age_hours": 9.726,
+ "freshness_window_hours": 12,
+ "ensemble_status": "degraded",
+ "ensemble_errors": [
+  {
+   "model": "kronos",
+   "code": "stale_input",
+   "detail": "預測 as-of 已 136.3 小時、產生已 135.1 小時，超過 12h 窗，未投票"
+  }
+ ],
+ "model_freshness": {
+  "toto": {
+   "status": "ok",
+   "available": true,
+   "as_of_ms": 1798516800000,
+   "generated_at_ms": 1798521395667,
+   "age_hours": 1.326,
+   "reason": null
+  },
+  "tirex": {
+   "status": "ok",
+   "available": true,
+   "as_of_ms": 1798516800000,
+   "generated_at_ms": 1798521455143,
+   "age_hours": 1.326,
+   "reason": null
+  },
+  "chronos": {
+   "status": "ok",
+   "available": true,
+   "as_of_ms": 1798516800000,
+   "generated_at_ms": 1798521487250,
+   "age_hours": 1.326,
+   "reason": null
+  },
+  "timesfm": {
+   "status": "ok",
+   "available": true,
+   "as_of_ms": 1798516800000,
+   "generated_at_ms": 1798521552365,
+   "age_hours": 1.326,
+   "reason": null
+  },
+  "kronos": {
+   "status": "stale",
+   "available": false,
+   "as_of_ms": 1798030800000,
+   "generated_at_ms": 1798035214000,
+   "age_hours": 136.326,
+   "reason": "預測 as-of 已 136.3 小時、產生已 135.1 小時，超過 12h 窗，未投票"
+  }
+ },
+ "note": "全部 AI agent 統一註冊：方向／信心／時間戳記／是否影子。信心是證據強度不是勝率；衝突只降觀察永不升級、不加分不放寬門檻。模型新鮮度看 model_generated_at_ms／model_age_hours，refreshed_at_ms 只是註冊表重建時間。",
  "registry": [
   {
    "agent_id": "kronos",
@@ -194,67 +247,87 @@
      "agent_id": "kronos",
      "label": "Kronos-mini",
      "kind": "ml_model",
-     "direction": 1,
-     "confidence": 1.0,
-     "timestamp_ms": 1798449721255,
+     "direction": null,
+     "confidence": null,
+     "timestamp_ms": 1798035214000,
      "shadow": true,
      "status": "shadow",
-     "reason": "24h 預測 +2.55%（影子，不是勝率）"
+     "reason": "快照缺此模型，棄權",
+     "model_generated_at_ms": 1798035214000,
+     "model_as_of_ms": 1798030800000,
+     "model_age_hours": 144.726,
+     "freshness_status": "stale"
     },
     {
      "agent_id": "toto",
      "label": "Toto 2.0-22m",
      "kind": "ml_model",
      "direction": -1,
-     "confidence": 0.1555,
-     "timestamp_ms": 1798449721255,
+     "confidence": 0.0435,
+     "timestamp_ms": 1798521395667,
      "shadow": true,
      "status": "shadow",
-     "reason": "24h 預測 -0.31%（影子，不是勝率）"
+     "reason": "24h 預測 -0.09%（影子，不是勝率）",
+     "model_generated_at_ms": 1798521395667,
+     "model_as_of_ms": 1798516800000,
+     "model_age_hours": 9.726,
+     "freshness_status": "ok"
     },
     {
      "agent_id": "tirex",
      "label": "TiRex-2",
      "kind": "ml_model",
      "direction": -1,
-     "confidence": 0.136,
-     "timestamp_ms": 1798449721255,
+     "confidence": 0.0845,
+     "timestamp_ms": 1798521455143,
      "shadow": true,
      "status": "shadow",
-     "reason": "24h 預測 -0.27%（影子，不是勝率）"
+     "reason": "24h 預測 -0.17%（影子，不是勝率）",
+     "model_generated_at_ms": 1798521455143,
+     "model_as_of_ms": 1798516800000,
+     "model_age_hours": 9.726,
+     "freshness_status": "ok"
     },
     {
      "agent_id": "chronos",
      "label": "Chronos-2",
      "kind": "ml_model",
-     "direction": -1,
-     "confidence": 0.1365,
-     "timestamp_ms": 1798449721255,
+     "direction": 1,
+     "confidence": 0.219,
+     "timestamp_ms": 1798521487250,
      "shadow": true,
      "status": "shadow",
-     "reason": "24h 預測 -0.27%（影子，不是勝率）"
+     "reason": "24h 預測 +0.44%（影子，不是勝率）",
+     "model_generated_at_ms": 1798521487250,
+     "model_as_of_ms": 1798516800000,
+     "model_age_hours": 9.726,
+     "freshness_status": "ok"
     },
     {
      "agent_id": "timesfm",
      "label": "TimesFM 2.5",
      "kind": "ml_model",
      "direction": -1,
-     "confidence": 0.359,
-     "timestamp_ms": 1798449721255,
+     "confidence": 0.0335,
+     "timestamp_ms": 1798521552365,
      "shadow": true,
      "status": "shadow",
-     "reason": "24h 預測 -0.72%（影子，不是勝率）"
+     "reason": "24h 預測 -0.07%（影子，不是勝率）",
+     "model_generated_at_ms": 1798521552365,
+     "model_as_of_ms": 1798516800000,
+     "model_age_hours": 9.726,
+     "freshness_status": "ok"
     }
    ],
    "aggregate": {
     "up": 1,
-    "down": 4,
-    "cast": 5,
-    "abstain_or_neutral": 0,
+    "down": 3,
+    "cast": 4,
+    "abstain_or_neutral": 1,
     "total": 5,
-    "consistency": 0.8,
+    "consistency": 0.75,
     "consistency_note": "agent vote share, not win rate",
-    "consensus": true
+    "consensus": false
    }
   },
   "ETH-USDT": {
@@ -263,65 +336,85 @@
      "agent_id": "kronos",
      "label": "Kronos-mini",
      "kind": "ml_model",
-     "direction": 1,
-     "confidence": 0.965,
-     "timestamp_ms": 1798449721255,
+     "direction": null,
+     "confidence": null,
+     "timestamp_ms": 1798035214000,
      "shadow": true,
      "status": "shadow",
-     "reason": "24h 預測 +1.93%（影子，不是勝率）"
+     "reason": "快照缺此模型，棄權",
+     "model_generated_at_ms": 1798035214000,
+     "model_as_of_ms": 1798030800000,
+     "model_age_hours": 144.726,
+     "freshness_status": "stale"
     },
     {
      "agent_id": "toto",
      "label": "Toto 2.0-22m",
      "kind": "ml_model",
      "direction": -1,
-     "confidence": 0.0275,
-     "timestamp_ms": 1798449721255,
+     "confidence": 0.107,
+     "timestamp_ms": 1798521395667,
      "shadow": true,
      "status": "shadow",
-     "reason": "24h 預測 -0.06%（影子，不是勝率）"
+     "reason": "24h 預測 -0.21%（影子，不是勝率）",
+     "model_generated_at_ms": 1798521395667,
+     "model_as_of_ms": 1798516800000,
+     "model_age_hours": 9.726,
+     "freshness_status": "ok"
     },
     {
      "agent_id": "tirex",
      "label": "TiRex-2",
      "kind": "ml_model",
      "direction": -1,
-     "confidence": 0.0515,
-     "timestamp_ms": 1798449721255,
+     "confidence": 0.4075,
+     "timestamp_ms": 1798521455143,
      "shadow": true,
      "status": "shadow",
-     "reason": "24h 預測 -0.10%（影子，不是勝率）"
+     "reason": "24h 預測 -0.81%（影子，不是勝率）",
+     "model_generated_at_ms": 1798521455143,
+     "model_as_of_ms": 1798516800000,
+     "model_age_hours": 9.726,
+     "freshness_status": "ok"
     },
     {
      "agent_id": "chronos",
      "label": "Chronos-2",
      "kind": "ml_model",
      "direction": 1,
-     "confidence": 0.016,
-     "timestamp_ms": 1798449721255,
+     "confidence": 0.109,
+     "timestamp_ms": 1798521487250,
      "shadow": true,
      "status": "shadow",
-     "reason": "24h 預測 +0.03%（影子，不是勝率）"
+     "reason": "24h 預測 +0.22%（影子，不是勝率）",
+     "model_generated_at_ms": 1798521487250,
+     "model_as_of_ms": 1798516800000,
+     "model_age_hours": 9.726,
+     "freshness_status": "ok"
     },
     {
      "agent_id": "timesfm",
      "label": "TimesFM 2.5",
      "kind": "ml_model",
-     "direction": -1,
-     "confidence": 0.021,
-     "timestamp_ms": 1798449721255,
+     "direction": 1,
+     "confidence": 0.164,
+     "timestamp_ms": 1798521552365,
      "shadow": true,
      "status": "shadow",
-     "reason": "24h 預測 -0.04%（影子，不是勝率）"
+     "reason": "24h 預測 +0.33%（影子，不是勝率）",
+     "model_generated_at_ms": 1798521552365,
+     "model_as_of_ms": 1798516800000,
+     "model_age_hours": 9.726,
+     "freshness_status": "ok"
     }
    ],
    "aggregate": {
     "up": 2,
-    "down": 3,
-    "cast": 5,
-    "abstain_or_neutral": 0,
+    "down": 2,
+    "cast": 4,
+    "abstain_or_neutral": 1,
     "total": 5,
-    "consistency": 0.6,
+    "consistency": 0.5,
     "consistency_note": "agent vote share, not win rate",
     "consensus": false
    }
@@ -333,11 +426,15 @@
    "label": "FinBERT 情緒",
    "kind": "sentiment",
    "direction": 0,
-   "confidence": 0.0014000000000000123,
-   "timestamp_ms": 1798449721255,
+   "confidence": 0.1594,
+   "timestamp_ms": 1798521572617,
    "shadow": true,
    "status": "shadow",
-   "reason": "新聞情緒正 15%／負 15%，只作背景"
+   "reason": "新聞情緒正 15%／負 23%，只作背景",
+   "model_generated_at_ms": 1798521572617,
+   "model_as_of_ms": 1798521427745,
+   "model_age_hours": 8.441,
+   "freshness_status": "ok"
   }
  ]
 }
