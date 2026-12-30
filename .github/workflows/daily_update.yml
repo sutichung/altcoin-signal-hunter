@@ -42,7 +42,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/daily data/latest_daily.json data/LATEST_REPORT.md || true
+          git add -f data/daily data/latest_daily.json data/LATEST_REPORT.md || true
           if git diff --staged --quiet; then
             echo "No report changes"
           else
