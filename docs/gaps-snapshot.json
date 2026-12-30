@@ -1,7 +1,7 @@
 {
  "version": 1,
- "generatedAt": "2026-12-29T21:14:39.724Z",
- "generatedAtMs": 1798578879724,
+ "generatedAt": "2026-12-30T09:19:44.942Z",
+ "generatedAtMs": 1798622384942,
  "disclaimer": "研究/紙上驗證用途，非投資建議、不下真單、不保證獲利或勝率；資料可能延遲或缺失（缺口見 status/errors），決策前看即時資料。",
  "freshness": {
   "staleAfterMs": 21600000
@@ -23,6 +23,18 @@
     "pctCirc": 9.24,
     "pctSupply": 2.21,
     "tokens": 1325833,
+    "estimated": false,
+    "verdict": "解鎖量 ≥流通5%：潛在賣壓高，解鎖前後不追多、多單留意減倉"
+   },
+   {
+    "date": "2026-12-30",
+    "days": 0,
+    "symbol": "MEGA",
+    "name": "MegaETH",
+    "title": "About 5.5% of the coins in circulation unlock",
+    "pctCirc": 5.532,
+    "pctSupply": 0.62,
+    "tokens": 62500000,
     "estimated": false,
     "verdict": "解鎖量 ≥流通5%：潛在賣壓高，解鎖前後不追多、多單留意減倉"
    },
@@ -83,6 +95,30 @@
     "pctCirc": 13.94,
     "pctSupply": 2.48,
     "tokens": 24813087,
+    "estimated": false,
+    "verdict": "解鎖量 ≥流通5%：潛在賣壓高，解鎖前後不追多、多單留意減倉"
+   },
+   {
+    "date": "2027-01-01",
+    "days": 2,
+    "symbol": "BEAT",
+    "name": "Audiera",
+    "title": "About 5.9% of the coins in circulation unlock",
+    "pctCirc": 5.886,
+    "pctSupply": 2.21,
+    "tokens": 22103704,
+    "estimated": false,
+    "verdict": "解鎖量 ≥流通5%：潛在賣壓高，解鎖前後不追多、多單留意減倉"
+   },
+   {
+    "date": "2027-01-01",
+    "days": 2,
+    "symbol": "FF",
+    "name": "Falcon Finance",
+    "title": "About 5.4% of the coins in circulation unlock",
+    "pctCirc": 5.416,
+    "pctSupply": 2.03,
+    "tokens": 203055556,
     "estimated": false,
     "verdict": "解鎖量 ≥流通5%：潛在賣壓高，解鎖前後不追多、多單留意減倉"
    },
@@ -291,6 +327,18 @@
     "verdict": "解鎖量 ≥流通5%：潛在賣壓高，解鎖前後不追多、多單留意減倉"
    },
    {
+    "date": "2027-01-18",
+    "days": 19,
+    "symbol": "BARD",
+    "name": "Lombard Vaults",
+    "title": "About 5.4% of the coins in circulation unlock",
+    "pctCirc": 5.395,
+    "pctSupply": 2.39,
+    "tokens": 23854167,
+    "estimated": false,
+    "verdict": "解鎖量 ≥流通5%：潛在賣壓高，解鎖前後不追多、多單留意減倉"
+   },
+   {
     "date": "2027-01-20",
     "days": 21,
     "symbol": "KAITO",
@@ -315,21 +363,21 @@
     "verdict": "解鎖量 ≥流通5%：潛在賣壓高，解鎖前後不追多、多單留意減倉"
    },
    {
-    "date": "2027-01-25",
-    "days": 26,
-    "symbol": "H",
-    "name": "Humanity",
-    "title": "About 11% of the coins in circulation unlock",
-    "pctCirc": 11.014,
-    "pctSupply": 2.7,
-    "tokens": 269736228,
+    "date": "2027-01-22",
+    "days": 23,
+    "symbol": "XPIN",
+    "name": "XPIN Network",
+    "title": "About 6.3% of the coins in circulation unlock",
+    "pctCirc": 6.278,
+    "pctSupply": 3.02,
+    "tokens": 3015968460,
     "estimated": false,
     "verdict": "解鎖量 ≥流通5%：潛在賣壓高，解鎖前後不追多、多單留意減倉"
    }
   ],
-  "truncated": false,
+  "truncated": true,
   "droppedInvalid": 0,
-  "note": "解鎖排程為第三方整理、可能估計（未來30天窗）；解鎖≠立即賣出，只作賣壓風險提醒"
+  "note": "解鎖排程為第三方整理、可能估計（未來30天窗）；解鎖≠立即賣出，只作賣壓風險提醒；僅顯示最近30筆（共32筆）"
  },
  "holders": {
   "source": "Routescan 公開 API（免金鑰，Ethereum 主網 ERC20）",
@@ -338,39 +386,39 @@
     "symbol": "LINK",
     "address": "0x514910771AF9Ca656af840dff83E8264EcF986CA",
     "top10Pct": 28.564946,
-    "top50Pct": 50.196345,
+    "top50Pct": 50.128407,
     "holdersSampled": 50,
     "verdict": "前10持幣 <50%：分布相對分散，中性觀察"
    },
    {
     "symbol": "UNI",
     "address": "0x1f9840a85d5aF5bf1D1762f925BDADdC4201F984",
-    "top10Pct": 51.863531,
-    "top50Pct": 70.332715,
+    "top10Pct": 51.875569,
+    "top50Pct": 70.344754,
     "holdersSampled": 50,
     "verdict": "前10持幣 50-80%：集中度高，大戶動向主導，不追高"
    },
    {
     "symbol": "AAVE",
     "address": "0x7Fc66500c84A76ad7e9c93437bFc5Ac33E2DDaE9",
-    "top10Pct": 43.929628,
-    "top50Pct": 70.476762,
+    "top10Pct": 43.944221,
+    "top50Pct": 70.525493,
     "holdersSampled": 50,
     "verdict": "前10持幣 <50%：分布相對分散，中性觀察"
    },
    {
     "symbol": "PEPE",
     "address": "0x6982508145454Ce325dDbE47a25d4ec3d2311933",
-    "top10Pct": 38.185111,
-    "top50Pct": 66.060555,
+    "top10Pct": 38.225465,
+    "top50Pct": 66.066724,
     "holdersSampled": 50,
     "verdict": "前10持幣 <50%：分布相對分散，中性觀察"
    },
    {
     "symbol": "USDC",
     "address": "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48",
-    "top10Pct": 25.691415,
-    "top50Pct": 44.333809,
+    "top10Pct": 26.182995,
+    "top50Pct": 44.732062,
     "holdersSampled": 50,
     "verdict": "前10持幣 <50%：分布相對分散，中性觀察"
    }
@@ -415,14 +463,14 @@
     "label": "OKX Hot Wallet 5",
     "address": "0x559432E18b281731c054cD703D4B49872BE4ed53",
     "source": "Etherscan 標籤 OKX: Hot Wallet 5",
-    "inUsd4h": 53370892.13380542,
-    "outUsd4h": 26260495.77177298,
-    "netUsd4h": 27110396.362032436,
-    "txCount": 5659,
+    "inUsd4h": 91726055.48588154,
+    "outUsd4h": 86768098.45547678,
+    "netUsd4h": 4957957.030404761,
+    "txCount": 6870,
     "scanOk": true
    }
   ],
-  "totalNetUsd4h": 27110396.362032436,
+  "totalNetUsd4h": 4957957.030404761,
   "verdict": "標籤錢包淨流入出未達 $50M 警示門檻（僅4個公開標籤錢包、非全市場），中性觀察",
   "note": "僅 Ethereum 主網 4 個公開標籤交易所錢包穩定幣淨額，非全市場交易所淨流入（CryptoQuant/Glassnode 為付費）"
  },
@@ -431,14 +479,14 @@
   "symbols": [
    {
     "symbol": "SPY",
-    "date": "2026-12-28",
-    "ivCurrent": 0.1258,
-    "ivWeekAgo": 0.1364,
-    "hvCurrent": 0.2598,
-    "callAvgIv45d": 0.2178,
-    "putAvgIv45d": 0.21496173,
-    "contracts45d": 162,
-    "verdict": "IV 較上週 -7.77126%：波動預期平穩；Put/Call 平均 IV 接近：未見明顯偏斜（全履約價平均口徑，非避險需求實測）"
+    "date": "2026-12-29",
+    "ivCurrent": 0.1265,
+    "ivWeekAgo": 0.1398,
+    "hvCurrent": 0.2597,
+    "callAvgIv45d": 0.23671,
+    "putAvgIv45d": 0.25373125,
+    "contracts45d": 160,
+    "verdict": "IV 較上週 -9.51359%：波動預期平穩；Put/Call 平均 IV 接近：未見明顯偏斜（全履約價平均口徑，非避險需求實測）"
    },
    {
     "symbol": "QQQ",
