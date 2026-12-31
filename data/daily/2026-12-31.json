@@ -1,0 +1,17 @@
+{
+  "date": "2026-12-31",
+  "generated_at": "2026-12-31T07:02:00.663932+00:00",
+  "fear_greed": 19,
+  "signal_count": 0,
+  "signals": [],
+  "paper_trading": {
+    "enabled": false,
+    "reason": "automated virtual positions are disabled"
+  },
+  "learning": {
+    "rules": {},
+    "hard_examples": 0,
+    "history_len": 0
+  },
+  "errors": []
+}
