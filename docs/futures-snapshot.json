@@ -1,6 +1,6 @@
 {
  "version": 1,
- "generatedAt": 1798708440599,
+ "generatedAt": 1798722875347,
  "freshness": {
   "staleAfterMs": 21600000,
   "note": "台指期/選擇權為期交所日資料、美股期貨 Yahoo 可能延遲；快照逾6小時未更新標偏舊（4小時排程漏跑）"
@@ -67,7 +67,7 @@
   {
    "id": "ES",
    "name": "S&P500 期貨 ES",
-   "price": 7362.75,
+   "price": 7357.5,
    "changePct": null,
    "score": 10,
    "direction": "多空分歧",
@@ -85,7 +85,7 @@
     "RSI 55.4979 多方動能"
    ],
    "longPlan": {
-    "trigger": "拉回 EMA20 7,325.53 守住，或收盤站上 7,429.05",
+    "trigger": "拉回 EMA20 7,325.53 守住，或收盤站上 7,423.8",
     "entryZone": [
      7285.74,
      7365.31
@@ -95,7 +95,7 @@
     "invalid": "收盤跌破 7,166.4 做多失效"
    },
    "shortPlan": {
-    "trigger": "反彈 EMA20 7,325.53 受阻，或收盤跌破 7,296.45",
+    "trigger": "反彈 EMA20 7,325.53 受阻，或收盤跌破 7,291.2",
     "entryZone": [
      7285.74,
      7365.31
@@ -105,13 +105,13 @@
     "invalid": "收盤站上 7,484.65 做空失效"
    },
    "extra": {
-    "marketTime": 1798704299
+    "marketTime": 1798718691
    }
   },
   {
    "id": "NQ",
    "name": "Nasdaq100 期貨 NQ",
-   "price": 27709.25,
+   "price": 27662.5,
    "changePct": null,
    "score": 10,
    "direction": "多空分歧",
@@ -129,7 +129,7 @@
     "RSI 58.5246 多方動能"
    ],
    "longPlan": {
-    "trigger": "拉回 EMA20 27,465.79 守住，或收盤站上 28,054.8",
+    "trigger": "拉回 EMA20 27,465.79 守住，或收盤站上 28,008.05",
     "entryZone": [
      27258.46,
      27673.12
@@ -139,7 +139,7 @@
     "invalid": "收盤跌破 26,636.48 做多失效"
    },
    "shortPlan": {
-    "trigger": "反彈 EMA20 27,465.79 受阻，或收盤跌破 27,363.7",
+    "trigger": "反彈 EMA20 27,465.79 受阻，或收盤跌破 27,316.95",
     "entryZone": [
      27258.46,
      27673.12
@@ -149,13 +149,13 @@
     "invalid": "收盤站上 28,295.1 做空失效"
    },
    "extra": {
-    "marketTime": 1798704296
+    "marketTime": 1798718696
    }
   },
   {
    "id": "YM",
    "name": "道瓊期貨 YM",
-   "price": 50106,
+   "price": 50057,
    "changePct": null,
    "score": -45,
    "direction": "偏空",
@@ -172,7 +172,7 @@
     "EMA20 低於 EMA50，趨勢偏空"
    ],
    "longPlan": {
-    "trigger": "拉回 EMA20 50,184.5 守住，或收盤站上 50,486.11",
+    "trigger": "拉回 EMA20 50,184.5 守住，或收盤站上 50,437.11",
     "entryZone": [
      49956.44,
      50412.57
@@ -182,7 +182,7 @@
     "invalid": "收盤跌破 49,272.25 做多失效"
    },
    "shortPlan": {
-    "trigger": "反彈 EMA20 50,184.5 受阻，或收盤跌破 49,725.89",
+    "trigger": "反彈 EMA20 50,184.5 受阻，或收盤跌破 49,676.89",
     "entryZone": [
      49956.44,
      50412.57
@@ -192,7 +192,7 @@
     "invalid": "收盤站上 51,096.76 做空失效"
    },
    "extra": {
-    "marketTime": 1798704299
+    "marketTime": 1798718668
    }
   }
  ],
@@ -224,8 +224,8 @@
   "putCallOiRatioPct": 45.84
  },
  "usOptionsBias": {
-  "vix": 17.8,
-  "vixAt": 1798707526,
+  "vix": 17.98,
+  "vixAt": 1798721971,
   "bias": "VIX 中性：Call/Put 方向跟 ES/NQ 多空結論，不單獨下單",
   "gap": "美股選擇權鏈 OI/MaxPain 無免費源，未提供、不造假"
  },
