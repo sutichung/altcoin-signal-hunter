@@ -1,7 +1,7 @@
 {
  "version": 1,
- "generatedAt": "2027-01-01T04:03:27.658Z",
- "generatedAtMs": 1798776207658,
+ "generatedAt": "2027-01-01T05:14:01.325Z",
+ "generatedAtMs": 1798780441325,
  "disclaimer": "研究/紙上驗證用途，非投資建議、不下真單、不保證獲利或勝率；資料可能延遲或缺失（缺口見 status/errors），決策前看即時資料。",
  "freshness": {
   "staleAfterMs": 21600000
@@ -386,7 +386,7 @@
     "symbol": "LINK",
     "address": "0x514910771AF9Ca656af840dff83E8264EcF986CA",
     "top10Pct": 28.564946,
-    "top50Pct": 49.799022,
+    "top50Pct": 49.800544,
     "holdersSampled": 50,
     "verdict": "前10持幣 <50%：分布相對分散，中性觀察"
    },
@@ -401,8 +401,8 @@
    {
     "symbol": "AAVE",
     "address": "0x7Fc66500c84A76ad7e9c93437bFc5Ac33E2DDaE9",
-    "top10Pct": 43.924225,
-    "top50Pct": 70.38124,
+    "top10Pct": 43.924286,
+    "top50Pct": 70.390609,
     "holdersSampled": 50,
     "verdict": "前10持幣 <50%：分布相對分散，中性觀察"
    },
@@ -410,15 +410,15 @@
     "symbol": "PEPE",
     "address": "0x6982508145454Ce325dDbE47a25d4ec3d2311933",
     "top10Pct": 38.263645,
-    "top50Pct": 66.030569,
+    "top50Pct": 66.049204,
     "holdersSampled": 50,
     "verdict": "前10持幣 <50%：分布相對分散，中性觀察"
    },
    {
     "symbol": "USDC",
     "address": "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48",
-    "top10Pct": 26.672313,
-    "top50Pct": 44.634133,
+    "top10Pct": 26.799847,
+    "top50Pct": 44.823177,
     "holdersSampled": 50,
     "verdict": "前10持幣 <50%：分布相對分散，中性觀察"
    }
@@ -463,14 +463,14 @@
     "label": "OKX Hot Wallet 5",
     "address": "0x559432E18b281731c054cD703D4B49872BE4ed53",
     "source": "Etherscan 標籤 OKX: Hot Wallet 5",
-    "inUsd4h": 85044718.85257275,
-    "outUsd4h": 110859883.63170382,
-    "netUsd4h": -25815164.77913107,
-    "txCount": 4559,
+    "inUsd4h": 70316617.61629091,
+    "outUsd4h": 51669137.264369026,
+    "netUsd4h": 18647480.351921886,
+    "txCount": 4887,
     "scanOk": true
    }
   ],
-  "totalNetUsd4h": -25815164.77913107,
+  "totalNetUsd4h": 18647480.351921886,
   "verdict": "標籤錢包淨流入出未達 $50M 警示門檻（僅4個公開標籤錢包、非全市場），中性觀察",
   "note": "僅 Ethereum 主網 4 個公開標籤交易所錢包穩定幣淨額，非全市場交易所淨流入（CryptoQuant/Glassnode 為付費）"
  },

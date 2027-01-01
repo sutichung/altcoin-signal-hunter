@@ -1,11 +1,11 @@
 {
  "version": 1,
  "shadow_only": true,
- "refreshed_at_ms": 1798772426887,
+ "refreshed_at_ms": 1798780353145,
  "generated_at_ms": 1798766377790,
  "generated_at_taipei": "2027-01-01T09:19:37+08:00",
  "model_generated_at_ms": 1798766177916,
- "model_age_hours": 3.007,
+ "model_age_hours": 5.209,
  "freshness_window_hours": 12,
  "ensemble_status": "degraded",
  "ensemble_errors": [
@@ -21,7 +21,7 @@
    "available": true,
    "as_of_ms": 1798761600000,
    "generated_at_ms": 1798766177916,
-   "age_hours": 3.007,
+   "age_hours": 5.209,
    "reason": null
   },
   "tirex": {
@@ -29,7 +29,7 @@
    "available": true,
    "as_of_ms": 1798761600000,
    "generated_at_ms": 1798766238277,
-   "age_hours": 3.007,
+   "age_hours": 5.209,
    "reason": null
   },
   "chronos": {
@@ -37,7 +37,7 @@
    "available": true,
    "as_of_ms": 1798761600000,
    "generated_at_ms": 1798766285319,
-   "age_hours": 3.007,
+   "age_hours": 5.209,
    "reason": null
   },
   "timesfm": {
@@ -45,7 +45,7 @@
    "available": true,
    "as_of_ms": 1798761600000,
    "generated_at_ms": 1798766355715,
-   "age_hours": 3.007,
+   "age_hours": 5.209,
    "reason": null
   },
   "kronos": {
@@ -53,7 +53,7 @@
    "available": false,
    "as_of_ms": 1798030800000,
    "generated_at_ms": 1798035214000,
-   "age_hours": 206.007,
+   "age_hours": 208.209,
    "reason": "預測 as-of 已 204.3 小時、產生已 203.1 小時，超過 12h 窗，未投票"
   }
  },
@@ -255,7 +255,7 @@
      "reason": "快照缺此模型，棄權",
      "model_generated_at_ms": 1798035214000,
      "model_as_of_ms": 1798030800000,
-     "model_age_hours": 206.007,
+     "model_age_hours": 208.209,
      "freshness_status": "stale"
     },
     {
@@ -270,7 +270,7 @@
      "reason": "24h 預測 -0.34%（影子，不是勝率）",
      "model_generated_at_ms": 1798766177916,
      "model_as_of_ms": 1798761600000,
-     "model_age_hours": 3.007,
+     "model_age_hours": 5.209,
      "freshness_status": "ok"
     },
     {
@@ -285,7 +285,7 @@
      "reason": "24h 預測 -0.12%（影子，不是勝率）",
      "model_generated_at_ms": 1798766238277,
      "model_as_of_ms": 1798761600000,
-     "model_age_hours": 3.007,
+     "model_age_hours": 5.209,
      "freshness_status": "ok"
     },
     {
@@ -300,7 +300,7 @@
      "reason": "24h 預測 -0.24%（影子，不是勝率）",
      "model_generated_at_ms": 1798766285319,
      "model_as_of_ms": 1798761600000,
-     "model_age_hours": 3.007,
+     "model_age_hours": 5.209,
      "freshness_status": "ok"
     },
     {
@@ -315,7 +315,7 @@
      "reason": "24h 預測 -0.23%（影子，不是勝率）",
      "model_generated_at_ms": 1798766355715,
      "model_as_of_ms": 1798761600000,
-     "model_age_hours": 3.007,
+     "model_age_hours": 5.209,
      "freshness_status": "ok"
     }
    ],
@@ -344,7 +344,7 @@
      "reason": "快照缺此模型，棄權",
      "model_generated_at_ms": 1798035214000,
      "model_as_of_ms": 1798030800000,
-     "model_age_hours": 206.007,
+     "model_age_hours": 208.209,
      "freshness_status": "stale"
     },
     {
@@ -359,7 +359,7 @@
      "reason": "24h 預測 -0.56%（影子，不是勝率）",
      "model_generated_at_ms": 1798766177916,
      "model_as_of_ms": 1798761600000,
-     "model_age_hours": 3.007,
+     "model_age_hours": 5.209,
      "freshness_status": "ok"
     },
     {
@@ -374,7 +374,7 @@
      "reason": "24h 預測 -0.37%（影子，不是勝率）",
      "model_generated_at_ms": 1798766238277,
      "model_as_of_ms": 1798761600000,
-     "model_age_hours": 3.007,
+     "model_age_hours": 5.209,
      "freshness_status": "ok"
     },
     {
@@ -389,7 +389,7 @@
      "reason": "24h 預測 -0.14%（影子，不是勝率）",
      "model_generated_at_ms": 1798766285319,
      "model_as_of_ms": 1798761600000,
-     "model_age_hours": 3.007,
+     "model_age_hours": 5.209,
      "freshness_status": "ok"
     },
     {
@@ -404,7 +404,7 @@
      "reason": "24h 預測 -0.56%（影子，不是勝率）",
      "model_generated_at_ms": 1798766355715,
      "model_as_of_ms": 1798761600000,
-     "model_age_hours": 3.007,
+     "model_age_hours": 5.209,
      "freshness_status": "ok"
     }
    ],
@@ -433,7 +433,7 @@
    "reason": "新聞情緒正 15%／負 32%，只作背景",
    "model_generated_at_ms": 1798766376495,
    "model_as_of_ms": 1798766240035,
-   "model_age_hours": 1.719,
+   "model_age_hours": 3.92,
    "freshness_status": "ok"
   }
  ]
