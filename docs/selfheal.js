@@ -417,7 +417,7 @@
     } catch (e) { /* 診斷顯示壞掉不影響主系統與修復本身 */ }
   }
   window.__dhSelfHeal = { check: check, log: readLog, health: health,
-    _renderDiag: renderDiag, version: "v1230-0010" };
+    _renderDiag: renderDiag, version: "v0101-1539" };
   var diagBtn = document.getElementById("diagBtn");
   if (diagBtn && diagBtn.addEventListener)
     diagBtn.addEventListener("click", function () { setTimeout(renderDiag, 0); });

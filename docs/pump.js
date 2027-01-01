@@ -66,6 +66,63 @@
         + '<p class="pool-info">爆拉快照讀不到（抓取失敗或格式異常），fail-closed 不顯示假候選、不作方向依據；背景自動重試，稍後切回或重開頁面也會重抓。觀察名單非合格訊號，不保證獲利。</p>'
         + "</div></details>" }).firstChild);
   }
+
+  /* OKX 手機直連複核（2027-01-01 使用者指定）：候選名單/分級仍以後端
+     快照為準（全池日線掃描不搬手機），但列出的完整符合/接近候選的
+     現價、今日實體、24h 交易額改手機直連 OKX 官方網域即時複核；
+     直連失敗退回快照值並標示。觀察名單非合格訊號，不判合格。 */
+  function apiNum(v) {
+    if (typeof v === "number") return Number.isFinite(v) ? v : null;
+    if (typeof v !== "string" || !/^-?\d+(\.\d+)?([eE][+-]?\d+)?$/.test(v.trim())) return null;
+    var n = Number(v); return Number.isFinite(n) ? n : null;
+  }
+  function okxDirect(path) {
+    var hosts = ["https://www.okx.com", "https://openapi.okx.com"], i = 0;
+    function go() {
+      if (i >= hosts.length) return Promise.reject(new Error("OKX unreachable"));
+      var ctrl = new AbortController(), t = setTimeout(function () { ctrl.abort(); }, 12000);
+      return fetch(hosts[i++] + path, { signal: ctrl.signal, headers: { accept: "application/json" } })
+        .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+        .then(function (j) {
+          if (!j || j.code !== "0" || !Array.isArray(j.data)) throw new Error("OKX code " + (j && j.code));
+          return j.data;
+        })
+        .catch(function (e) { if (i < hosts.length) return go(); throw e; })
+        .finally(function () { clearTimeout(t); });
+    }
+    return go();
+  }
+  function overlayDirect(d) {
+    var list = (Array.isArray(d.candidates) ? d.candidates : [])
+      .filter(function (c) { return c && (c.tier === "full_match" || c.tier === "near")
+        && typeof c.symbol === "string" && /^[A-Z0-9]{1,20}$/.test(c.symbol); })
+      .slice(0, 15);
+    if (!list.length) { d._directAt = null; return Promise.resolve(d); }
+    return okxDirect("/api/v5/market/tickers?instType=SWAP").then(function (rows) {
+      var byInst = {};
+      rows.forEach(function (t) { if (t && t.instId) byInst[t.instId] = t; });
+      return Promise.all(list.map(function (c) {
+        var t = byInst[c.symbol + "-USDT-SWAP"];
+        var last = t ? apiNum(t.last) : null;
+        var ts = t ? apiNum(t.ts) : null;
+        var fresh = ts != null && ts > 0 && ts <= Date.now() + 60000
+          && Date.now() - ts <= 15 * 60000;
+        if (last != null && last > 0 && fresh) {
+          c._directPrice = last;
+          var vol = apiNum(t.volCcy24h);
+          if (vol != null && vol >= 0) c._directNotional = vol * last;
+        }
+        return okxDirect("/api/v5/market/candles?instId=" + c.symbol + "-USDT-SWAP&bar=1D&limit=2")
+          .then(function (candles) {
+            var r = candles && candles[0];
+            var o = r ? apiNum(r[1]) : null, cl = r ? apiNum(r[4]) : null;
+            if (o != null && o > 0 && cl != null && cl > 0)
+              c._directBodyPct = (cl - o) / o;
+          })
+          .catch(function () { /* 單幣 K 線失敗保留快照實體，標示以 _directPrice 為準 */ });
+      })).then(function () { d._directAt = Date.now(); return d; });
+    }).catch(function () { d._directAt = null; return d; });
+  }
   function render(d) {
     var view = document.getElementById("quantView");
     if (!view) return;
@@ -90,23 +147,29 @@
       + "完整符合 " + full.length + " · 接近 " + near.length
       + " · 橫盤觀察 " + base.length
       + (ageH == null ? "" : " · 快照 " + (ageH<1?"不到 1 小時前" : ageH + " 小時前"))
-      + (stale ? " · ⚠偏舊，只作背景" : "") + "</span></summary><div>"
+      + (stale ? " · ⚠偏舊，只作背景" : "")
+      + (d._directAt ? " · 價位 OKX 手機直連複核" : " · 直連失敗顯示快照價")
+      + "</span></summary><div>"
       + '<div class="observe-note">觀察名單、不是合格訊號：等回測守住'
       + "＋主引擎合格才做，現在不追價。</div>";
     full.concat(near).slice(0, 15).forEach(function (c) {
-      var price = typeof c.price === "number" && Number.isFinite(c.price) && c.price > 0 && c.price <= 1e12
-        ? fmtSig(c.price) : "缺失";
-      var body = typeof c.today_body_pct === "number" && Number.isFinite(c.today_body_pct)
-        && c.today_body_pct >= -1 && c.today_body_pct <= 10
-        ? (Number((c.today_body_pct * 100).toFixed(1)) === 0 ? "0.0" : (c.today_body_pct >= 0 ? "+" : "") + (c.today_body_pct * 100).toFixed(1)) + "%" : "缺失";
+      var direct = typeof c._directPrice === "number" && Number.isFinite(c._directPrice) && c._directPrice > 0;
+      var effPrice = direct ? c._directPrice : c.price;
+      var price = typeof effPrice === "number" && Number.isFinite(effPrice) && effPrice > 0 && effPrice <= 1e12
+        ? fmtSig(effPrice) : "缺失";
+      var effBody = typeof c._directBodyPct === "number" && Number.isFinite(c._directBodyPct)
+        ? c._directBodyPct : c.today_body_pct;
+      var body = typeof effBody === "number" && Number.isFinite(effBody)
+        && effBody >= -1 && effBody <= 10
+        ? (Number((effBody * 100).toFixed(1)) === 0 ? "0.0" : (effBody >= 0 ? "+" : "") + (effBody * 100).toFixed(1)) + "%" : "缺失";
       var width = typeof c.base_width_pct === "number" && Number.isFinite(c.base_width_pct)
         && c.base_width_pct >= 0 && c.base_width_pct <= 5 ? Math.round(c.base_width_pct * 100) + "%" : "缺失";
       html += '<p class="pool-info"><b>' + esc(c.symbol) + "</b> ["
-        + tierZh(c.tier) + "] " + (stale ? "快照價 " : "現價 ") + esc(price)
-        + (stale ? " 快照日實體 " : " 今日實體 ") + body + " 橫盤寬度 " + width + " "
+        + tierZh(c.tier) + "] " + (direct ? "OKX手機直連價 " : stale ? "快照價 " : "現價 ") + esc(price)
+        + (direct ? " 直連今日實體 " : stale ? " 快照日實體 " : " 今日實體 ") + body + " 橫盤寬度 " + width + " "
         + (c.pumped_before === true ? "拉過又橫"
            : c.pumped_before === false ? "沒拉過底部橫" : "歷史不足，拉過與否未知")
-        + " 24h 交易額（USDT）" + usd(c.notional_24h_usdt)
+        + " 24h 交易額（USDT）" + usd(typeof c._directNotional === "number" && Number.isFinite(c._directNotional) ? c._directNotional : c.notional_24h_usdt)
         + "<br>" + esc(c.conclusion || "等回測守住＋主引擎合格才做，現在不追價。") + "</p>";
     });
     if (full.length + near.length > 15)
@@ -136,7 +199,7 @@
     loading = true; lastLoadAt = Date.now();
     fetch("pump-snapshot.json?t=" + Date.now(), { cache: "no-store" })
       .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
-      .then(function (d) { if (!d || !Array.isArray(d.candidates) || (d.version !== undefined && d.version !== 1)) throw new Error("pump contract"); tries = 0; render(d); })
+      .then(function (d) { if (!d || !Array.isArray(d.candidates) || (d.version !== undefined && d.version !== 1)) throw new Error("pump contract"); tries = 0; return overlayDirect(d).then(render); })
       .catch(function () { renderFail(); if (++tries <= 10) (function(){var t=setTimeout(load,60000);if(t&&t.unref)t.unref();})(); })
       .finally(function () { loading = false; });
   }
@@ -150,7 +213,7 @@
   if (typeof setInterval === "function")
     setInterval(function () { if (!document.hidden && Date.now() - lastLoadAt >= 15 * 60000) load(); }, 15 * 60000);
   document.addEventListener("dh-snapshot-changed",function(e){if(e.detail.file==="pump-snapshot.json"){load();}});
-  window.DHPump = { _render: render };
+  window.DHPump = { _render: render, _overlayDirect: overlayDirect };
   if (typeof window !== "undefined") {
     if (document.readyState === "loading")
       document.addEventListener("DOMContentLoaded", function(){idle(load);}); else idle(load);

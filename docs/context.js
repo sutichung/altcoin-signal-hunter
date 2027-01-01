@@ -160,6 +160,134 @@
     return label + "單均 " + fmtUsd(tape.avgOrderUsd) + "（最近" + (Number.isInteger(tape.trades) ? tape.trades : "缺失") + "筆/" + (typeof tape.spanSec === "number" && Number.isFinite(tape.spanSec) ? fmtNum(tape.spanSec, 0) : "缺失") + "秒抽樣，最大單 "
       + fmtUsd(tape.largestUsd) + "）：" + parts.join(" · ");
   }
+
+  /* OKX 手機直連（2027-01-01 使用者指定）：流量面板優先手機直連
+     www/openapi.okx.com 官方公開端點同口徑重算（近24完整小時 taker +
+     最近500筆分桶，與後端 publish_flow 同驗證）；直連失敗才退回後端
+     快照並標示。只供診斷顯示，不判合格、不加分。 */
+  function apiNum(v) {
+    if (typeof v === "number") return Number.isFinite(v) ? v : null;
+    if (typeof v !== "string" || !/^-?\d+(\.\d+)?([eE][+-]?\d+)?$/.test(v.trim())) return null;
+    var n = Number(v); return Number.isFinite(n) ? n : null;
+  }
+  function okxDirect(path) {
+    var hosts = ["https://www.okx.com", "https://openapi.okx.com"], i = 0;
+    function go() {
+      if (i >= hosts.length) return Promise.reject(new Error("OKX unreachable"));
+      var ctrl = new AbortController(), t = setTimeout(function () { ctrl.abort(); }, 12000);
+      return fetch(hosts[i++] + path, { signal: ctrl.signal, headers: { accept: "application/json" } })
+        .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+        .then(function (j) {
+          if (!j || j.code !== "0" || !Array.isArray(j.data)) throw new Error("OKX code " + (j && j.code));
+          return j.data;
+        })
+        .catch(function (e) { if (i < hosts.length) return go(); throw e; })
+        .finally(function () { clearTimeout(t); });
+    }
+    return go();
+  }
+  function summariseTakerDirect(rows, now) {
+    if (!Array.isArray(rows)) throw new Error("taker 非陣列");
+    var complete = rows.slice(1, 25); /* 跳過未完的當前小時，與後端同口徑 */
+    if (complete.length < 24) throw new Error("taker 不足24小時");
+    var buy = 0, sell = 0;
+    for (var idx = 0; idx < complete.length; idx++) {
+      var r = complete[idx];
+      /* OKX taker-volume 列=[ts,sellVol,buyVol]，sell 在前 */
+      var sv = apiNum(r && r[1]), bv = apiNum(r && r[2]), ts = apiNum(r && r[0]);
+      var prevTs = idx ? apiNum(complete[idx - 1] && complete[idx - 1][0]) : null;
+      if (bv == null || sv == null || bv < 0 || sv < 0 || bv > 1e13 || sv > 1e13
+          || ts == null || (idx && prevTs - ts !== 3600e3))
+        throw new Error("taker 含異常值");
+      buy += bv; sell += sv;
+    }
+    var fromMs = apiNum(complete[complete.length - 1][0]);
+    var toMs = apiNum(complete[0][0]) + 3600e3;
+    if (!(toMs > 0 && toMs <= now + 5 * 60000 && now - toMs <= 2 * 3600e3)
+        || !(toMs - fromMs >= 23 * 3600e3 && toMs - fromMs <= 25 * 3600e3))
+      throw new Error("taker 時間窗異常");
+    if (!Number.isFinite(buy) || !Number.isFinite(sell)) throw new Error("taker 溢位");
+    return { buy: buy, sell: sell,
+      ratio: sell > 0 ? buy / sell : null,
+      imbalancePct: buy + sell > 0 ? 100 * (buy - sell) / (buy + sell) : null,
+      fromMs: fromMs, toMs: toMs };
+  }
+  function summariseTapeDirect(rows, ctVal, now) {
+    if (!(typeof ctVal === "number" && Number.isFinite(ctVal) && ctVal > 0))
+      throw new Error("ctVal 異常");
+    if (!Array.isArray(rows) || !rows.length) throw new Error("無成交資料");
+    var buckets = {
+      retail: { label: "小額成交 <$1k", n: 0, buyUsd: 0, sellUsd: 0 },
+      mid: { label: "中額成交 $1–10k", n: 0, buyUsd: 0, sellUsd: 0 },
+      large: { label: "大額成交 $10–100k", n: 0, buyUsd: 0, sellUsd: 0 },
+      whale: { label: "超大額成交 ≥$100k", n: 0, buyUsd: 0, sellUsd: 0 }
+    };
+    var totalUsd = 0, largest = 0, dropped = 0, tsList = [], seen = {};
+    rows.forEach(function (r) {
+      var px = apiNum(r && r.px), sz = apiNum(r && r.sz), t = apiNum(r && r.ts);
+      var tid = r && (typeof r.tradeId === "string" || typeof r.tradeId === "number")
+        ? String(r.tradeId) : null;
+      if (tid != null && seen[tid]) { dropped++; return; }
+      if (tid != null) seen[tid] = 1;
+      if (px == null || sz == null || px <= 0 || sz <= 0
+          || t == null || t <= 0 || t > now + 5 * 60000 || now - t > 15 * 60000
+          || (r.side !== "buy" && r.side !== "sell")) { dropped++; return; }
+      var usd = px * sz * ctVal;
+      if (!Number.isFinite(usd) || usd <= 0 || usd > 1e12) { dropped++; return; }
+      totalUsd += usd; largest = Math.max(largest, usd); tsList.push(t);
+      var b = usd < 1000 ? buckets.retail : usd < 10000 ? buckets.mid
+        : usd < 100000 ? buckets.large : buckets.whale;
+      b.n++; if (r.side === "buy") b.buyUsd += usd; else b.sellUsd += usd;
+    });
+    if (tsList.length < 20 || dropped > tsList.length || !(totalUsd > 0))
+      throw new Error("有效成交樣本不足");
+    Object.keys(buckets).forEach(function (k) {
+      var b = buckets[k], t = b.buyUsd + b.sellUsd;
+      b.imbalancePct = t > 0 ? 100 * (b.buyUsd - b.sellUsd) / t : null;
+      b.sharePct = 100 * t / totalUsd;
+    });
+    return { trades: tsList.length, droppedRows: dropped,
+      spanSec: Math.round((Math.max.apply(null, tsList) - Math.min.apply(null, tsList)) / 100) / 10,
+      avgOrderUsd: Math.round(totalUsd / tsList.length),
+      largestUsd: Math.round(largest), buckets: buckets };
+  }
+  function tapeDirect(instId, now) {
+    var ctP = instId.endsWith("-SWAP")
+      ? okxDirect("/api/v5/public/instruments?instType=SWAP&instId=" + instId)
+          .then(function (rows) {
+            var r = rows[0] || {};
+            var cv = apiNum(r.ctVal), cm = apiNum(r.ctMult);
+            if (r.instId !== instId || r.state !== "live" || !(cv > 0) || !(cm > 0))
+              throw new Error("ctVal 查證失敗");
+            return cv * cm;
+          })
+      : Promise.resolve(1);
+    return ctP.then(function (ctVal) {
+      return okxDirect("/api/v5/market/trades?instId=" + instId + "&limit=500")
+        .then(function (rows) { return summariseTapeDirect(rows, ctVal, now); });
+    });
+  }
+  function flowDirect() {
+    var now = Date.now();
+    return Promise.all(["BTC", "ETH"].map(function (ccy) {
+      return Promise.all([
+        okxDirect("/api/v5/rubik/stat/taker-volume?ccy=" + ccy + "&instType=SPOT&period=1H"),
+        okxDirect("/api/v5/rubik/stat/taker-volume?ccy=" + ccy + "&instType=CONTRACTS&period=1H"),
+        tapeDirect(ccy + "-USDT", now).catch(function () { return null; }),
+        tapeDirect(ccy + "-USDT-SWAP", now).catch(function () { return null; })
+      ]).then(function (r) {
+        return { ccy: ccy,
+          spotTaker24h: summariseTakerDirect(r[0], now),
+          swapTaker24h: summariseTakerDirect(r[1], now),
+          spotTape: r[2], swapTape: r[3] };
+      });
+    })).then(function (assets) {
+      return { version: 2, status: "ok", generatedAt: now, _direct: true,
+        source: "OKX 手機直連官方公開資料（www/openapi.okx.com）",
+        note: "近24完整小時主動買賣比＋最近500筆分桶，手機直連即時重算；分桶依單筆成交額、非帳戶身分。",
+        assets: assets };
+    });
+  }
   function renderFlow(d) {
     var anchor = document.getElementById("optionsDetails") || document.getElementById("liqDetails");
     if (!anchor && !document.getElementById("flowDetails")) return;
@@ -173,7 +301,7 @@
     var staleMs = d.freshness && typeof d.freshness.staleAfterMs==="number"&&d.freshness.staleAfterMs>0&&d.freshness.staleAfterMs<=24*3600e3 ? d.freshness.staleAfterMs : 6*3600e3 /* 上限24h，壞值不讓快照永遠新鮮 */;
     var stale = !genOk || Date.now() - d.generatedAt > staleMs;
     var html = '<details class="panel liq-panel count" id="flowDetails">'
-      + '<summary>主動買賣流量（OKX 代理，非全市場主力/散戶）· 現貨 vs 合約 <span class="liq-sum">快照 ' + (genOk ? snapTime(d.generatedAt) : "時間不明")
+      + '<summary>主動買賣流量（OKX 代理，非全市場主力/散戶）· 現貨 vs 合約 <span class="liq-sum">' + (d._direct ? "OKX 手機直連 " : "快照（直連失敗退回）") + (genOk ? snapTime(d.generatedAt) : "時間不明")
       + "（" + (ageH == null ? "時間不明" : (ageH<1?"不到 1 小時前" : ageH + " 小時前")) + "）" + (stale ? " · ⚠偏舊只作背景" : "") + "</span></summary><div>"
       + '<p class="pool-info">' + esc(d.source || "來源缺失") + "。" + esc(d.note || "缺失") + "</p>";
     var flowAssets = (Array.isArray(d.assets) ? d.assets : []).filter(function (a) { return a && typeof a === "object"; });
@@ -190,7 +318,7 @@
     html += '<p class="pool-info">流量僅供診斷：不加分、不放寬門檻、不保證獲利。</p></div></details>';
     placePanel("flowDetails", html, anchor);
   }
-  window.DHContext = { _optionsConclusion: optionsConclusion, _flowConclusion: flowConclusion, _renderOptions: renderOptions, _renderFlow: renderFlow };
+  window.DHContext = { _optionsConclusion: optionsConclusion, _flowConclusion: flowConclusion, _renderOptions: renderOptions, _renderFlow: renderFlow, _summariseTakerDirect: summariseTakerDirect, _summariseTapeDirect: summariseTapeDirect };
   var optTries = 0, flowTries = 0, optAt = 0, flowAt = 0, optLoading = false, flowLoading = false;
   function loadOptions() {
     if (optLoading) return; optLoading = true; optAt = Date.now();
@@ -206,7 +334,13 @@
   }
   function loadFlow() {
     if (flowLoading) return; flowLoading = true; flowAt = Date.now();
-    fetch("flow-snapshot.json?t=" + Date.now(), { cache: "no-store" })
+    flowDirect()
+      .then(function (d) { flowTries = 0; renderFlow(d); })
+      .catch(function () { return loadFlowSnapshot(); })
+      .finally(function () { flowLoading = false; });
+  }
+  function loadFlowSnapshot() {
+    return fetch("flow-snapshot.json?t=" + Date.now(), { cache: "no-store" })
       .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
       .then(function (d) { if (!d || d.version !== 2 || (d.status !== "ok" && d.status !== "partial")) throw new Error("flow contract"); flowTries = 0; renderFlow(d); })
       .catch(function () {
@@ -214,8 +348,7 @@
           document.getElementById("optionsDetails") ? "optionsDetails" : "liqDetails",
           "流量僅供診斷：不加分、不放寬門檻、不保證獲利。");
         if (++flowTries <= 10) (function(){var t=setTimeout(loadFlow,60000);if(t&&t.unref)t.unref();})();
-      })
-      .finally(function () { flowLoading = false; });
+      });
   }
   loadOptions(); loadFlow();
   /* 成功後也要更新（同其他快照面板）：回前景逾15分鐘/失敗即重抓，前景定期檢查 */

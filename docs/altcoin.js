@@ -57,7 +57,7 @@
       + ((d.market && d.market.eventConclusion) ? '<p class="pool-info">' + esc(d.market && d.market.eventConclusion) + '</p>' : '')
       + ((d.unlockNote) ? '<p class="pool-info">' + esc(d.unlockNote) + '</p>' : '')
       + ((d.aggNote) ? '<p class="pool-info">' + esc(d.aggNote) + '</p>' : '')
-      + '<p class="pool-info">可交易四家 OKX／Binance／Bitget／Bybit：後端快照缺失或過期欄位（Bybit/Binance 後端地區封鎖為常態缺失）由手機直連官方公開網域補抓，標示來源與時間；直連失敗誠實標缺失 fail-closed，不用舊快照冒充即時。</p>'
+      + '<p class="pool-info">OKX 費率手機直連官方網域為主（不讀後端快照值）；其餘三家後端快照缺失或過期欄位（Bybit/Binance 後端地區封鎖為常態缺失）由手機直連官方公開網域補抓，標示來源與時間；直連失敗誠實標缺失 fail-closed，不用舊快照冒充即時。</p>'
       + '<div id="altcoinPhoneSupplement"><p class="pool-info">手機直連補抓中…</p></div>';
     bad.slice(0, 20).forEach(function (s) {
       var c = coins[s];
@@ -124,7 +124,7 @@
     if (!box) return;
     if (!syms.length) syms = ["BTC"];
     var src = d.sources || {};
-    var needOkx = (ageMs == null || ageMs > 180 * 60000) || src.okx_funding !== "ok";
+    var needOkx = true; /* OKX 改手機直連為主（2027-01-01 使用者指定）：不論快照新舊，OKX 費率一律手機直連官方網域抓即時值，快照只作背景 */
     var needBitget = (ageMs == null || ageMs > 180 * 60000) || src.bitget_tickers !== "ok";
     var jobs = [
       fetchFirst(["https://api.bybit.com", "https://api.bytick.com"], "/v5/market/tickers?category=linear")

@@ -54,7 +54,7 @@
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <title>cheng 數據獵手</title>
 <meta name="description" content="cheng 數據獵手：即時掃描訊號面板。非投資建議，不保證獲利。">
-<link rel="stylesheet" href="app.css?v=12300010">
+<link rel="stylesheet" href="app.css?v=01011539">
 <script>
 /* 跟隨 iPhone 系統外觀（Safari＋主畫面）：matchMedia 即時監聽，
    舊 iOS 用 addListener；回前景/pageshow 再核對，無手動模式。 */
@@ -98,10 +98,10 @@ addEventListener("pageshow",apply);addEventListener("focus",apply)})();
   if(window.visualViewport)window.visualViewport.addEventListener("resize",schedule,{passive:true});
 })();
 </script>
-<link rel="stylesheet" href="terminal.css?v=12300010"></head>
+<link rel="stylesheet" href="terminal.css?v=01011539"></head>
 <body>
 <a class="skip-link" href="#mainContent">跳到主要內容</a>
-<header class="topbar"><div class="wrap"><img class="logo" src="logo.svg" alt="" aria-hidden="true" width="24" height="24" decoding="async" fetchpriority="high"><h1>數據獵手</h1><span class="clock mono" id="twClock" title="台灣時間 UTC+8">UTC+8 --:--:--</span><span class="ver mono">v1230-0010</span><span class="top-actions"><button type="button" class="icon-btn" id="diagBtn" aria-label="系統診斷" aria-haspopup="dialog" aria-expanded="false"><span aria-hidden="true">?</span></button><button type="button" class="icon-btn" id="settingsBtn" aria-label="設定與推播" aria-haspopup="dialog" aria-expanded="false"><span aria-hidden="true">⚙️</span></button></span></div></header>
+<header class="topbar"><div class="wrap"><img class="logo" src="logo.svg" alt="" aria-hidden="true" width="24" height="24" decoding="async" fetchpriority="high"><h1>數據獵手</h1><span class="clock mono" id="twClock" title="台灣時間 UTC+8">UTC+8 --:--:--</span><span class="ver mono">v0101-1539</span><span class="top-actions"><button type="button" class="icon-btn" id="diagBtn" aria-label="系統診斷" aria-haspopup="dialog" aria-expanded="false"><span aria-hidden="true">?</span></button><button type="button" class="icon-btn" id="settingsBtn" aria-label="設定與推播" aria-haspopup="dialog" aria-expanded="false"><span aria-hidden="true">⚙️</span></button></span></div></header>
 <div class="statusbar">
 <div class="wrap status-row">
 <span class="dot" id="dot" aria-hidden="true"></span>
@@ -133,7 +133,7 @@ addEventListener("pageshow",apply);addEventListener("focus",apply)})();
 <section class="panel scan-progress" aria-label="掃描進度" hidden style="display:none">
 <div class="row"><b style="color:var(--ink);font-size:15px">全自動掃描</b><span id="boardTime"></span><span id="btcRegime"></span></div>
 <div id="progressLines"></div>
-<div class="pool-info" id="exchangeLine">交易所來源：抓取中…（可交易四家 OKX／Binance／Bitget／Bybit；後端抓不到時手機直連官方網域補抓，檔數顯示在這裡）</div>
+<div class="pool-info" id="exchangeLine">交易所來源：抓取中…（可交易四家 OKX／Binance／Bitget／Bybit；OKX 即時價/K線/費率手機直連官方網域為主，後端快照只作判定與背景，檔數顯示在這裡）</div>
 <details class="settings"><summary>掃描診斷（大戶／廣度／閘門漏斗）</summary>
 <div class="whale-line" id="whaleMajors"></div>
 <div class="pool-info" id="breadthLine"></div>
@@ -5136,30 +5136,30 @@ priceLoop().catch(function(){});cryptoLoop().catch(function(){});
 })();
 setTimeout(function(){buildTwUniverse(false).catch(function(){});},9000);
 </script>
-<script src="push-config.js?v=12300010" defer></script>
-<script src="push.js?v=12300010" defer></script>
-<script src="liq.js?v=12300010" defer></script>
-<script src="us-cfd.js?v=12300010" defer></script>
-<script src="news.js?v=12300010" defer></script>
-<script src="altcoin.js?v=12300010" defer></script>
-<script src="quant.js?v=12300010" defer></script>
-<script src="traders.js?v=12300010" defer></script>
-<script src="calibration.js?v=12300010" defer></script>
-<script src="knowledge.js?v=12300010" defer></script>
-<script src="agents.js?v=12300010" defer></script>
-<script src="congress.js?v=12300010" defer></script>
-<script src="context.js?v=12300010" defer></script>
-<script src="research.js?v=12300010" defer></script>
-<script src="forums.js?v=12300010" defer></script>
-<script src="models.js?v=12300010" defer></script>
-<script src="risk.js?v=12300010" defer></script>
-<script src="pump.js?v=12300010" defer></script>
-<script src="selfheal.js?v=12300010" defer></script>
-<script src="insights.js?v=12300010" defer></script>
-<script src="futures.js?v=12300010" defer></script>
-<script src="gaps.js?v=12300010" defer></script><script src="tw-layer.js?v=12300010" defer></script>
-<script src="alert-history.js?v=12300010" defer></script>
-<script src="refresh10s.js?v=12300010" defer></script>
+<script src="push-config.js?v=01011539" defer></script>
+<script src="push.js?v=01011539" defer></script>
+<script src="liq.js?v=01011539" defer></script>
+<script src="us-cfd.js?v=01011539" defer></script>
+<script src="news.js?v=01011539" defer></script>
+<script src="altcoin.js?v=01011539" defer></script>
+<script src="quant.js?v=01011539" defer></script>
+<script src="traders.js?v=01011539" defer></script>
+<script src="calibration.js?v=01011539" defer></script>
+<script src="knowledge.js?v=01011539" defer></script>
+<script src="agents.js?v=01011539" defer></script>
+<script src="congress.js?v=01011539" defer></script>
+<script src="context.js?v=01011539" defer></script>
+<script src="research.js?v=01011539" defer></script>
+<script src="forums.js?v=01011539" defer></script>
+<script src="models.js?v=01011539" defer></script>
+<script src="risk.js?v=01011539" defer></script>
+<script src="pump.js?v=01011539" defer></script>
+<script src="selfheal.js?v=01011539" defer></script>
+<script src="insights.js?v=01011539" defer></script>
+<script src="futures.js?v=01011539" defer></script>
+<script src="gaps.js?v=01011539" defer></script><script src="tw-layer.js?v=01011539" defer></script>
+<script src="alert-history.js?v=01011539" defer></script>
+<script src="refresh10s.js?v=01011539" defer></script>
 <script>
 (function(){
  function detect(){
@@ -5176,7 +5176,7 @@ setTimeout(function(){buildTwUniverse(false).catch(function(){});},9000);
 </script>
 <script>
 (function(){
- var APP_VERSION="v1230-0010";
+ var APP_VERSION="v0101-1539";
  function verMin(v){var m=/^v(\d{2})(\d{2})-(\d{2})(\d{2})$/.exec(v);if(!m)return -1;var mo=+m[1],d=+m[2],h=+m[3],mi=+m[4];if(mo<1||mo>12||d<1||d>31||h>23||mi>59)return -1;var md=[31,29,31,30,31,30,31,31,30,31,30,31],days=d-1;for(var i=0;i<mo-1;i++)days+=md[i];return days*1440+h*60+mi;}
  function isNewer(v){var a=verMin(APP_VERSION),b=verMin(v);if(a<0||b<0||a===b)return false;var fwd=(b-a+527040)%527040;return fwd>0&&fwd<180*1440;}
  function tryUpdate(newV){
