@@ -1,13 +1,5 @@
 "use strict";
-/* 即時新聞多查證 + 市場論壇情緒（加密/山寨、股票、外匯、台股）
-   新聞：後台 publish_news.mjs 彙整 44 個公開 RSS feed 做多源聚類查證快照
-        （同出版商多 feed 如 CNBC/Investing 查證只算一源，實際成功/失敗源數以快照 sourcesOk/sourcesFail 為準）
-        （瀏覽器直連 RSS 多被 CORS 擋），本檔抓 news-snapshot.json。
-   論壇即時：Lemmy（cryptocurrency/wallstreetbets/stocks/economics）+
-        Hacker News + 恐懼貪婪指數 + CoinGecko 熱門幣，瀏覽器直連。
-   用於思考預測：只給方向結論與風險提醒，不加分、不放寬門檻；
-   單源消息=未查證不追，論壇極端亢奮/恐慌=反向風險提醒。
-   情緒為標題關鍵字估計，不是事實查核、不保證漲跌。 */
+/* 新聞多查證+論壇情緒：後台彙整 44 個公開 RSS feed 快照（同出版商只算一源）；只給方向/風險，不加分不放寬門檻；單源未查證不追，情緒為標題估計非事實查核，不保證漲跌。 */
 (function () {
   var BULL = ["surge","soar","rally","jump","gain","rise","bullish","breakout","record high","all-time high","approval","approved","inflow","adoption","beat","strong","growth","rebound","recover","higher","climb","moon","buy the dip","上漲","大漲","創新高","利多","買超","突破","流入","反彈","走強"];
   var BEAR = ["crash","plunge","drop","fall","decline","bearish","selloff","hack","exploit","lawsuit","ban","liquidation","outflow","downgrade","miss","weak","recession","default","fraud","scam","lower","slide","slump","tumble","warn","theft","breach","fear","tariff","下跌","大跌","利空","賣超","跌破","駭客","訴訟","流出","衰退","走弱"];
@@ -141,7 +133,7 @@
       ? "⚠ 與本方向衝突，逆新聞面操作降倉等確認" : "中性，不支持也不反對";
     var nn = c.news, cnt = function (x) { return Number.isInteger(x) && x >= 0 ? x : "缺失"; };
     var v = nn ? "多方查證事件 " + cnt(nn.verified) + "/" + cnt(nn.clusters) + "（" + cnt(nn.sources) + " 源、" + cnt(nn.count) + " 則）" : "新聞快照缺失";
-    return MARKETS[market] + "新聞面" + c.label + "（" + c.score + "，" + c.basis + "；" + v + "）。" + align + "。" + c.action + "。";
+    return (MARKETS[market] || "市場") + "新聞面" + c.label + "（" + c.score + "，" + c.basis + "；" + v + "）。" + align + "。" + c.action + "。";
   }
 
   function render() {

@@ -108,7 +108,7 @@
       + '<p class="pool-info"><b>缺口補源（免費公開源）</b>：代幣解鎖日曆（Token Command Center）、持幣集中度（Routescan 前 50 持有人）、'
       + "交易所淨流入代理（公開標籤錢包 RPC 自算，明標非全市場）、美股 IV（DoltHub EOD，無 OI 不算 Max Pain）、"
       + "論壇新增 Bluesky/Lemmy/Mastodon/4chan、新聞來源家數以新聞面板即時成功/失敗源數為準（含 Fed/ECB/SEC 官方陣營）、OKX 選擇權跨所對照、多所多空帳戶比。"
-      + "仍無免費源的誠實標缺口不造假：全市場交易所淨流入、美股選擇權 OI/Max Pain、Reddit/PTT/Dcard/Binance Square 讀取、CoinGlass/CryptoQuant 付費資料。</p>"
+      + "仍無免費源的誠實標缺口不造假：全市場交易所淨流入、美股選擇權 OI/Max Pain、Reddit/Dcard/Binance Square 讀取、CoinGlass/CryptoQuant 付費資料（PTT Atom 已接線，後端 403 標缺口）。</p>"
       + '<p class="pool-info"><b>影子實驗結論（預註冊、跑前寫死判定）</b>：進場過濾四變體樣本外全變差不採用——'
       + "H（RS 相對強弱）-0.232R、I（布林壓縮）-0.528R、J（不追價，距 EMA26≤1ATR）-0.162R、K（RSI 非極端帶）-0.113R，"
       + "型態一致：盤整段少虧、趨勢段把贏家濾掉，不再加進場濾網、不調參重跑。"

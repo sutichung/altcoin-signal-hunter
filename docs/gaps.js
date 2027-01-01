@@ -117,26 +117,26 @@
       + '<span class="reco-badge">免費源自建 · 僅供診斷</span></div>'
       + '<div class="observe-note">' + verdict
       + (ageH == null ? "" : "（快照 " + (ageH<1?"不到 1 小時前" : ageH + " 小時前") + "）") + "</div>";
-    html += '<p class="pool-info"><b>解鎖日曆</b>（' + esc(d.unlocks && d.unlocks.source) + "）<br>"
+    html += '<p class="pool-info"><b>解鎖日曆</b>（' + esc((d.unlocks && d.unlocks.source) || "來源缺失") + "）<br>"
       + (soon.length ? soon.slice(0, 8).map(function (e) {
           return esc(e.symbol) + " " + esc(e.date) + "（" + unlockDays(e) + "天"
             + (fin(e.pctCirc) == null || e.pctCirc < 0 || e.pctCirc > 100 ? "，量未明" : "，" + num(e.pctCirc) + "%流通") + "）";
         }).join("、") : unlocks.length ? "7天內無事件" : "解鎖事件資料缺失，不造假")
-      + "<br>" + esc(d.unlocks && d.unlocks.note) + "</p>";
-    html += '<p class="pool-info"><b>持幣集中</b>（' + esc(d.holders && d.holders.source) + "）<br>"
+      + "<br>" + esc((d.unlocks && d.unlocks.note) || "缺失") + "</p>";
+    html += '<p class="pool-info"><b>持幣集中</b>（' + esc((d.holders && d.holders.source) || "來源缺失") + "）<br>"
       + (holders.length ? holders.map(function (t) {
           return esc(t.symbol) + " 前 10 " + (fin(t.top10Pct) == null || t.top10Pct < 0 || t.top10Pct > 100 ? "缺失" : num(t.top10Pct) + "%");
         }).join("、") : "持幣資料缺失，不造假")
-      + "<br>" + esc(d.holders && d.holders.note) + "</p>";
-    html += '<p class="pool-info"><b>交易所淨流入代理</b>（' + esc(nf.source) + "）<br>"
+      + "<br>" + esc((d.holders && d.holders.note) || "缺失") + "</p>";
+    html += '<p class="pool-info"><b>交易所淨流入代理</b>（' + esc(nf.source || "來源缺失") + "）<br>"
       + esc(nf.verdict || "缺失") + "，合計 " + usd(nf.totalNetUsd4h) + "/"
-      + esc(nf.windowHours || 4) + "h<br>" + esc(nf.note) + "</p>";
-    html += '<p class="pool-info"><b>美股選擇權 IV</b>（' + esc(d.usOptions && d.usOptions.source) + "）<br>"
+      + esc(nf.windowHours || 4) + "h<br>" + esc(nf.note || "缺失") + "</p>";
+    html += '<p class="pool-info"><b>美股選擇權 IV</b>（' + esc((d.usOptions && d.usOptions.source) || "來源缺失") + "）<br>"
       + (us.length ? us.map(function (s) {
           return esc(s.symbol) + " IV " + num(fin(s.ivCurrent) == null || s.ivCurrent < 0 || s.ivCurrent > 5 ? null : s.ivCurrent * 100)
-            + "%（" + esc(s.date) + "）" + (s.verdict ? "：" + esc(s.verdict) : "");
+            + "%（" + esc(s.date || "缺失") + "）" + (s.verdict ? "：" + esc(s.verdict) : "");
         }).join("<br>") : "缺失")
-      + "<br>" + esc(d.usOptions && d.usOptions.note) + "</p>";
+      + "<br>" + esc((d.usOptions && d.usOptions.note) || "缺失") + "</p>";
     if (Array.isArray(d.errors) && d.errors.length) {
       html += '<p class="pool-info">⚠ 本輪部分來源失敗：'
         + d.errors.map(function (e) { return esc(typeof e === "string" ? e : (e && (e.source || e.message) || "未知")); }).join("、")

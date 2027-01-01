@@ -180,7 +180,25 @@ window.__dhA11y=(function(){
   }
 
   function fin(v){return typeof v==="number"&&Number.isFinite(v)?v:null;}
+  /* 單一判定 verdict：存在時以 verdict 為準（validUntilMs 效期，不再
+     analyzedAt 10 分鐘重判）；價位/方向/costR/blockers 由下方既有嚴格
+     檢查把關，任一異常嚴者勝。回傳 true/false，null=無 verdict。 */
+  function verdictQualifiedOk(i){
+    if(!i||i.verdict==null)return null;
+    var v=i.verdict,now=Date.now();
+    return typeof v==="object"&&!Array.isArray(v)&&v.state==="qualified"
+      &&(i.status==="long"||i.status==="short")&&v.direction===i.status
+      &&Array.isArray(v.blockers)&&!v.blockers.length
+      &&fin(v.validUntilMs)!=null&&v.validUntilMs>now&&v.validUntilMs<=now+3600000
+      &&fin(v.decidedAtMs)!=null&&v.decidedAtMs>0&&v.decidedAtMs<=now+60000
+      &&v.validUntilMs>=v.decidedAtMs&&v.validUntilMs-v.decidedAtMs<=1800000
+      &&fin(v.score)!=null&&Math.abs(v.score)<=100&&fin(v.threshold)!=null
+      &&v.threshold>=35&&v.threshold<=100
+      &&(i.status==="long"?v.score>=v.threshold:v.score<=-v.threshold)
+      &&fin(i.price)!=null&&i.price>0&&fin(i.threshold)!=null&&fin(i.costR)!=null;
+  }
   function qualifiedOk(i){
+    var vq=verdictQualifiedOk(i);if(vq===false)return false;
     /* 與 index isCryptoQualified 同判準：缺門檻/costR、價位已衝出進場區
        都不推「合格」，不拿主畫面已降觀察的單吵使用者。 */
     if(!i||typeof i!=="object"||(i.status!=="long"&&i.status!=="short"))return false;
@@ -208,8 +226,8 @@ window.__dhA11y=(function(){
                           :(i.sl>i.entryHigh&&i.tp1<i.entryLow&&i.tp2<i.tp1))
       &&fin(i.costR)!=null&&i.costR>0&&i.costR<=0.15
       &&risk>0&&i.price>=i.entryLow-0.5*risk&&i.price<=i.entryHigh+0.5*risk
-      &&fin(i.analyzedAt)!=null&&i.analyzedAt>0&&i.analyzedAt<=Date.now()+60000
-      &&Date.now()-i.analyzedAt<=600000;
+      &&(vq===true||(fin(i.analyzedAt)!=null&&i.analyzedAt>0
+        &&i.analyzedAt<=Date.now()+60000&&Date.now()-i.analyzedAt<=600000));
   }
   function dndOn() { if (window.__dhDnd === true) return true; try { return localStorage.getItem("dh_dnd") === "1"; } catch (e) { return false; } }
   function localNotify(title, body, tag) {

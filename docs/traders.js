@@ -321,6 +321,8 @@ function bind(){
   if(v&&!v.hidden&&!document.hidden)scanTraders(true);
  },90000);
 }
+document.addEventListener("dh-snapshot-changed",function(e){
+ if(e.detail&&e.detail.file==="traders-snapshot.json"&&!document.hidden)scanTraders(true);});
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",bind);else bind();
 window.scanTraders=scanTraders;
 window.DHTraders={consensus:consensus,ratioToLongPct:ratioToLongPct,coinCard:coinCard,store:store};

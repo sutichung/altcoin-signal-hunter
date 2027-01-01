@@ -1,8 +1,8 @@
 "use strict";
-/* 論壇情緒面板：StockTwits / Hacker News / CoinGecko trending /
-   Telegram 公開頻道 / Bluesky / Lemmy / Mastodon / 4chan /biz/
+/* 論壇情緒面板：StockTwits / Hacker News / CoinGecko / Telegram /
+   Bluesky / Lemmy / Mastodon / 4chan / PTT Atom（已接線，後端 403 標缺口）
    （免費公開來源，實際成功/失敗以快照 sources 為準）。
-   Reddit/PTT/Dcard/TradingView ideas/Binance Square 無免費讀取源，
+   Reddit/Dcard/TradingView/Binance Square 無免費讀取源，
    快照以 ok:false 探測列誠實標缺口；Binance Square 官方 API 只有
    發文、無讀取端點，不逆向未公開端點。
    硬規則：論壇熱度與情緒永不單獨產生合格訊號、不加分、不放寬
@@ -89,16 +89,16 @@
       + (ageH == null ? "" : "（" + (ageH<1?"不到 1 小時前" : ageH + " 小時前") + "）")
       + (stale ? " · ⚠偏舊只作背景" : "") + "</span></summary><div>"
       + '<div class="observe-note">' + esc((stale ? "⚠偏舊只作背景：" : "") + topConclusion(d)) + "</div>"
-      + '<p class="pool-info">' + esc(d.note || "") + "</p>";
+      + '<p class="pool-info">' + esc(d.note || "缺失") + "</p>";
     if (!arr(d.coin_heat).length)
       html += '<p class="pool-info">幣種熱度資料缺失，fail-closed 不給結論。</p>';
     arr(d.coin_heat).slice(0, 10).forEach(function (c) {
-      html += '<p class="pool-info"><b>' + esc(c.symbol) + "</b> 提及 "
+      html += '<p class="pool-info"><b>' + esc(c.symbol || "缺失") + "</b> 提及 "
         + count(c.mentions) + " 次（多" + count(c.bullish) + "/空"
         + count(c.bearish) + "/中" + count(c.neutral)
         + (Number.isInteger(c.shill_flagged) && c.shill_flagged > 0
           ? " · 疑似喊單" + c.shill_flagged + "已降權" : "")
-        + "）<br>" + esc(c.conclusion && c.conclusion.text) + "</p>";
+        + "）<br>" + esc((c.conclusion && c.conclusion.text) || "缺失") + "</p>";
     });
     var trend = arr(d.trending_coins_coingecko).slice(0, 8)
       .map(function (t) { return t.symbol; })
@@ -110,7 +110,7 @@
     if (!arr(d.hot_posts).length)
       html += '<p class="pool-info">目前無熱門討論資料（來源缺失或無貼文），不造假。</p>';
     arr(d.hot_posts).slice(0, 12).forEach(function (p) {
-      html += '<li class="pool-info" style="margin:0">[' + esc(p.source) + "] "
+      html += '<li class="pool-info" style="margin:0">[' + esc(p.source || "來源缺失") + "] "
         + (p.url && !p.shill ? '<a href="' + esc(/^https:\/\//i.test(p.url||'')?p.url:'#') + '" target="_blank" rel="noopener noreferrer" aria-label="' + esc(p.title) + '（新視窗開啟）">'
           + esc(p.title) + '<span aria-hidden="true">（新視窗）</span></a>' : esc(p.title)) /* 疑似喊單不給可點連結，避免把詐騙連結推給使用者 */
         + (p.shill ? " ⚠疑似喊單已降權" : "") + "</li>";

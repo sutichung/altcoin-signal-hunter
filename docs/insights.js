@@ -100,7 +100,7 @@
       if (!fresh(c,7*86400e3)) throw new Error("stale");
       var s = c.sources || {}, comb = c.combined || {};
       var sh = s.shadow_forward || {}, paper = s.paper || {}, oos = s.backtest_oos || {};
-      var cnt = function (v) { return Number.isInteger(v) && v>=0 ? v : 0; };
+      var cnt = function (v) { return Number.isInteger(v) && v>=0 ? v : "—"; }; /* 缺失不回 0 冒充零樣本 */
       var txt = "<b>多來源校準</b>：紙上 n=" + cnt(paper.n)
         + " · 影子前向結算 n=" + cnt(sh.n) + "、追蹤中 " + cnt(sh.open) + " 筆"
         + " · 回測樣本外 n=" + cnt(oos.n)

@@ -33,21 +33,21 @@
   function cardHtml(r) {
     var buy = isBuy(r.type), sell = isSell(r.type);
     return '<details class="card sig-row count"><summary class="sig-head">'
-      + '<span class="sig-l1"><h3 class="sym">' + esc(r.ticker) + '</h3>'
+      + '<span class="sig-l1"><h3 class="sym">' + esc(r.ticker || "缺失") + '</h3>'
       + '<span class="sig-status badge ' + (buy ? "long up" : sell ? "short down" : "watch muted-txt") + '">' + esc(typeZh(r.type)) + '</span>'
       + '<span class="price mono">' + esc(r.amountRange || "未揭露") + '</span>'
       + '<span class="chg mono">' + (Number.isInteger(r.lagDays) && r.lagDays >= 0 ? r.lagDays + " 天" : "—") + '</span></span>'
-      + '<span class="sig-l2">' + esc(r.member) + ' · 交易日 ' + esc(r.tradeDate) + ' · ' + esc(conclusion(r)) + '</span></summary>'
-      + '<div class="sig-detail"><div class="sig-src">' + esc(r.asset) + (r.ticker === "ANT" ? "（美股代號）" : "") + '</div>'
-      + '<p class="pool-info"><b>' + esc(r.member) + '</b> ' + esc(chamberZh(r.chamber))
+      + '<span class="sig-l2">' + esc(r.member || "缺失") + ' · 交易日 ' + esc(r.tradeDate || "缺失") + ' · ' + esc(conclusion(r)) + '</span></summary>'
+      + '<div class="sig-detail"><div class="sig-src">' + esc(r.asset || "缺失") + (r.ticker === "ANT" ? "（美股代號）" : "") + '</div>'
+      + '<p class="pool-info"><b>' + esc(r.member || "缺失") + '</b> ' + esc(chamberZh(r.chamber))
       + (r.state ? " · " + esc(r.state) : "") + (r.party ? " · " + esc(r.party) : "")
       + (r.owner ? " · 帳戶 " + esc(r.owner) : "") + '</p>'
       + '<p class="pool-info">金額區間 <b>' + esc(r.amountRange || "未揭露") + '</b>（不是 exact 金額）'
-      + ' · 交易日 ' + esc(r.tradeDate) + ' · 申報日 ' + esc(r.filingDate)
+      + ' · 交易日 ' + esc(r.tradeDate || "缺失") + ' · 申報日 ' + esc(r.filingDate || "缺失")
       + (Number.isInteger(r.lagDays) && r.lagDays >= 0 ? ' · 延遲 <b>' + r.lagDays + ' 天</b>' : "")
       + (r.late === true ? ' · <b>逾期申報</b>' : "") + '</p>'
       + '<div class="observe-note">' + esc(conclusion(r)) + '</div>'
-      + (officialDoc(r.docUrl) ? '<p class="pool-info"><a href="' + esc(r.docUrl) + '" target="_blank" rel="noopener noreferrer" aria-label="官方申報文件：' + esc(r.ticker) + '（' + esc(r.member) + '，回查來源，新視窗開啟）">官方申報文件（回查來源）<span aria-hidden="true">（新視窗）</span></a></p>' : "")
+      + (officialDoc(r.docUrl) ? '<p class="pool-info"><a href="' + esc(r.docUrl) + '" target="_blank" rel="noopener noreferrer" aria-label="官方申報文件：' + esc(r.ticker || "缺失") + '（' + esc(r.member || "缺失") + '，回查來源，新視窗開啟）">官方申報文件（回查來源）<span aria-hidden="true">（新視窗）</span></a></p>' : "")
       + '</div></details>';
   }
   var countTimer = null;
@@ -99,7 +99,7 @@
           ? s.medianLagDays + " 天" : "缺失") + "</b>（依法可至約45天，不是秒知道）<br>"
       + "近 30 天最多議員買進：" + esc(top(s.topBuys)) + "<br>"
       + "近 30 天最多議員賣出：" + esc(top(s.topSells)) + "<br>"
-      + esc(snap.note || "") + "<br>來源：" + esc(snap.source || "") + "</div>";
+      + esc(snap.note || "缺失") + "<br>來源：" + esc(snap.source || "來源缺失") + "</div>";
     var items = (Array.isArray(snap.items) ? snap.items : []).filter(function (r) {
       if (!r || typeof r !== "object") return false;
       if (state.filter === "buy" && !isBuy(r.type)) return false;

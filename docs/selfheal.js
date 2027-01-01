@@ -141,7 +141,9 @@
     ["DHPump", "pump.js"], ["DHGaps", "gaps.js"], ["DHContext", "context.js"],
     ["DHForums", "forums.js"], ["DHRisk", "risk.js"], ["DHAltcoin", "altcoin.js"],
     ["DHModels", "models.js"], ["DHCongress", "congress.js"], ["DHResearch", "research.js"],
-    ["DHFutures", "futures.js"], ["DHInsights", "insights.js"], ["DHAgents", "agents.js"]
+    ["DHFutures", "futures.js"], ["DHInsights", "insights.js"], ["DHAgents", "agents.js"],
+    ["DHSnap10s", "refresh10s.js"], ["DHTwLayer", "tw-layer.js"],
+    ["__dhAlertHistory", "alert-history.js"]
   ];
   var CORE_MODULES = { DHNews: 1, scanUs: 1, scanCfd: 1, scanQuant: 1, scanTraders: 1,
     DHCalib: 1, DHKnowledge: 1, __dhOnFundingScan: 1, __dhNotifyQualified: 1 };
@@ -180,6 +182,16 @@
   function finiteNum(v) { return typeof v === "number" && Number.isFinite(v); }
   function downgrade(i, why) {
     i.status = "watch"; i.trendStart = false; i.grade = null;
+    if (i.verdict != null) { /* 降級清 verdict：改寫非 qualified，不留假合格 */
+      if (typeof i.verdict === "object" && !Array.isArray(i.verdict)) {
+        i.verdict.state = "no"; i.verdict.direction = null; i.verdict.validUntilMs = null;
+        if (!Array.isArray(i.verdict.blockers)) i.verdict.blockers = [];
+        if (i.verdict.blockers.indexOf("frontend_downgrade") < 0)
+          i.verdict.blockers = i.verdict.blockers.concat(["frontend_downgrade"]).slice(0, 30);
+      } else i.verdict = { state: "no", direction: null, candidateDirection: null,
+        score: null, threshold: null, blockers: ["frontend_downgrade"],
+        validUntilMs: null, decidedAtMs: null, layer: "frontend-downgrade" };
+    }
     i.entryLow = i.entryHigh = i.sl = i.tp1 = i.tp2 = null; i.invalidation = null;
     i.watchReason = "自我偵測修復：訊號資料異常（" + why + "），已降觀察不用異常價位，等即時重掃達門檻才給新價位。";
     i.missing = ["等背景重掃 " + (i.sym || "") + " 完成"];
@@ -195,6 +207,22 @@
         if (!i || i.status === "watch") return;
         var why = null;
         if (["long", "short"].indexOf(i.status) < 0) why = "未知或非加密狀態 " + i.status;
+        /* 單一判定 verdict：存在時以 verdict 為準（validUntilMs 效期，
+           不再 analyzedAt 10 分鐘重判）；其餘價位/costR 檢查照跑嚴者勝 */
+        else if (i.verdict != null && (typeof i.verdict !== "object" || Array.isArray(i.verdict)
+                 || i.verdict.state !== "qualified" || i.verdict.direction !== i.status
+                 || !Array.isArray(i.verdict.blockers) || i.verdict.blockers.length
+                 || !finiteNum(i.verdict.validUntilMs) || i.verdict.validUntilMs <= now()
+                 || i.verdict.validUntilMs > now() + 3600000
+                 || !finiteNum(i.verdict.decidedAtMs) || i.verdict.decidedAtMs <= 0
+                 || i.verdict.decidedAtMs > now() + 60000
+                 || i.verdict.validUntilMs - i.verdict.decidedAtMs > 1800000
+                 || !finiteNum(i.verdict.score) || Math.abs(i.verdict.score) > 100
+                 || !finiteNum(i.verdict.threshold) || i.verdict.threshold < 35
+                 || i.verdict.threshold > 100
+                 || (i.status === "long" && i.verdict.score < i.verdict.threshold)
+                 || (i.status === "short" && i.verdict.score > -i.verdict.threshold)))
+          why = "單一判定 verdict 非合格/過效期/方向或 blockers 不一致";
         else if (!finitePos(i.price)) why = "現價缺失或非有限數";
         else if (!finitePos(i.entryLow) || !finitePos(i.entryHigh) || !finitePos(i.sl) ||
                  !finitePos(i.tp1) || !finitePos(i.tp2)) why = "價位缺失或非有限數";
@@ -219,8 +247,8 @@
                  !(i.sl < i.entryLow && i.tp1 > i.entryHigh && i.tp2 > i.tp1)) why = "多方止損/止盈順序錯誤";
         else if (i.status === "short" &&
                  !(i.sl > i.entryHigh && i.tp1 < i.entryLow && i.tp2 < i.tp1)) why = "空方止損/止盈順序錯誤";
-        else if (!finitePos(i.analyzedAt) || i.analyzedAt > now() + 60000 ||
-                 now() - i.analyzedAt > 10 * 60 * 1000)
+        else if (i.verdict == null && (!finitePos(i.analyzedAt) || i.analyzedAt > now() + 60000 ||
+                 now() - i.analyzedAt > 10 * 60 * 1000))
           why = "分析時間異常或逾 10 分鐘未更新";
         else if ((i.status === "long" && (i.mmPhaseCode === "suspected_distribution" || i.mmPhaseCode === "suspected_long_squeeze_distribution")) || (i.status === "short" && (i.mmPhaseCode === "suspected_accumulation" || i.mmPhaseCode === "suspected_short_squeeze"))) why = "莊家否決階段仍顯示合格（跨面板不一致）";
         else if (i.altcoinGuard || i.backendGuard || i.tradeGate) why = "守衛已降級仍顯示合格（跨面板不一致）";
@@ -389,7 +417,7 @@
     } catch (e) { /* 診斷顯示壞掉不影響主系統與修復本身 */ }
   }
   window.__dhSelfHeal = { check: check, log: readLog, health: health,
-    _renderDiag: renderDiag, version: "v1220-0835" };
+    _renderDiag: renderDiag, version: "v1230-0010" };
   var diagBtn = document.getElementById("diagBtn");
   if (diagBtn && diagBtn.addEventListener)
     diagBtn.addEventListener("click", function () { setTimeout(renderDiag, 0); });

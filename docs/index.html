@@ -54,7 +54,7 @@
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <title>cheng 數據獵手</title>
 <meta name="description" content="cheng 數據獵手：即時掃描訊號面板。非投資建議，不保證獲利。">
-<link rel="stylesheet" href="app.css?v=12270010">
+<link rel="stylesheet" href="app.css?v=12300010">
 <script>
 /* 跟隨 iPhone 系統外觀（Safari＋主畫面）：matchMedia 即時監聽，
    舊 iOS 用 addListener；回前景/pageshow 再核對，無手動模式。 */
@@ -98,10 +98,10 @@ addEventListener("pageshow",apply);addEventListener("focus",apply)})();
   if(window.visualViewport)window.visualViewport.addEventListener("resize",schedule,{passive:true});
 })();
 </script>
-<link rel="stylesheet" href="terminal.css?v=12270010"></head>
+<link rel="stylesheet" href="terminal.css?v=12300010"></head>
 <body>
 <a class="skip-link" href="#mainContent">跳到主要內容</a>
-<header class="topbar"><div class="wrap"><img class="logo" src="logo.svg" alt="" aria-hidden="true" width="24" height="24" decoding="async" fetchpriority="high"><h1>數據獵手</h1><span class="clock mono" id="twClock" title="台灣時間 UTC+8">UTC+8 --:--:--</span><span class="ver mono">v1227-0010</span><span class="top-actions"><button type="button" class="icon-btn" id="diagBtn" aria-label="系統診斷" aria-haspopup="dialog" aria-expanded="false"><span aria-hidden="true">?</span></button><button type="button" class="icon-btn" id="settingsBtn" aria-label="設定與推播" aria-haspopup="dialog" aria-expanded="false"><span aria-hidden="true">⚙️</span></button></span></div></header>
+<header class="topbar"><div class="wrap"><img class="logo" src="logo.svg" alt="" aria-hidden="true" width="24" height="24" decoding="async" fetchpriority="high"><h1>數據獵手</h1><span class="clock mono" id="twClock" title="台灣時間 UTC+8">UTC+8 --:--:--</span><span class="ver mono">v1230-0010</span><span class="top-actions"><button type="button" class="icon-btn" id="diagBtn" aria-label="系統診斷" aria-haspopup="dialog" aria-expanded="false"><span aria-hidden="true">?</span></button><button type="button" class="icon-btn" id="settingsBtn" aria-label="設定與推播" aria-haspopup="dialog" aria-expanded="false"><span aria-hidden="true">⚙️</span></button></span></div></header>
 <div class="statusbar">
 <div class="wrap status-row">
 <span class="dot" id="dot" aria-hidden="true"></span>
@@ -113,7 +113,7 @@ addEventListener("pageshow",apply);addEventListener("focus",apply)})();
 </div>
 </div>
 <nav class="bottomnav" aria-label="App 導覽">
-<button type="button" data-tab="reco" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1" fill="currentColor"/></svg>總覽<span class="sr-only">合格</span><span class="nav-badge" id="navBadge" hidden>0</span><span class="sr-only">檔</span></button>
+<button type="button" data-tab="reco" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1" fill="currentColor"/></svg>總覽<span class="sr-only">合格</span><span class="nav-badge" id="navBadge" hidden>–</span><span class="sr-only">檔</span></button>
 <button type="button" data-tab="signals" aria-current="false" aria-haspopup="dialog" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 12 8 12 11 5 14 19 17 12 21 12"/></svg>加密<span class="sr-only">共</span><span class="count mono" id="navSignalCount">–</span><span class="sr-only">檔</span></button>
 <button type="button" data-tab="stocks" aria-current="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 17 8 11 12 14 21 5"/><polyline points="15 5 21 5 21 11"/></svg>股市</button>
 <button type="button" data-tab="quant" aria-current="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><polyline points="4 20 4 10"/><polyline points="10 20 10 4"/><polyline points="16 20 16 13"/><polyline points="22 20 22 7"/></svg>量化</button>
@@ -634,7 +634,7 @@ function analyze(sym, candlesIn, ticker, cat, tf, feePct, ctx = {}) {
   if (breakout !== 0)
     trendParts.push({
       v: breakout * (volRatio != null && volRatio >= 1.5 ? 12 : volRatio != null && volRatio >= 1.2 ? 9 : 5),
-      label: (breakout > 0 ? "突破前 20 根高點 " + fmt(priorHigh) : "跌破前 20 根低點 " + fmt(priorLow)) + "（量能 " + (volRatio ?? 0).toFixed(3) + " 倍" + (volRatio != null && volRatio >= 1.5 ? "，放量突破" : volRatio != null && volRatio >= 1.2 ? "，量能配合" : "，量能未明顯放大") + "）"
+      label: (breakout > 0 ? "突破前 20 根高點 " + fmt(priorHigh) : "跌破前 20 根低點 " + fmt(priorLow)) + "（量能 " + (volRatio == null ? "缺失" : volRatio.toFixed(3) + " 倍") + (volRatio != null && volRatio >= 1.5 ? "，放量突破" : volRatio != null && volRatio >= 1.2 ? "，量能配合" : volRatio == null ? "，量能缺失未確認" : "，量能未明顯放大") + "）"
     });
   if (align !== 0)
     trendParts.push({
@@ -663,8 +663,8 @@ function analyze(sym, candlesIn, ticker, cat, tf, feePct, ctx = {}) {
   const fakeBreakout = dir > 0 && fakeUp ? "假突破（衝破前高 " + fmt(fbHigh) + " 後收回區間內，UT），降觀察不給價位"
     : dir < 0 && fakeDown ? "假跌破（跌破前低 " + fmt(fbLow) + " 後收回區間內，Spring），降觀察不給價位"
     : volRatio == null || volRatio < 1.2 ? (breakout === dir
-        ? "突破未確認：已" + (dir > 0 ? "突破前高" : "跌破前低") + "但量能僅 " + (volRatio ?? 0).toFixed(3) + " 倍（需 ≥1.20 倍），假突破風險未排除，降觀察"
-        : "量能未確認：量能僅 " + (volRatio ?? 0).toFixed(3) + " 倍（合格需 ≥1.20 倍），參與度不足，降觀察")
+        ? "突破未確認：已" + (dir > 0 ? "突破前高" : "跌破前低") + "但量能" + (volRatio == null ? "缺失" : "僅 " + volRatio.toFixed(3) + " 倍") + "（需 ≥1.20 倍），假突破風險未排除，降觀察"
+        : "量能未確認：量能" + (volRatio == null ? "缺失" : "僅 " + volRatio.toFixed(3) + " 倍") + "（合格需 ≥1.20 倍），參與度不足，降觀察")
     : null;
   const rsiArr = rsiSeries(closes, 14);
   let divergence = null;
@@ -820,7 +820,7 @@ function analyze(sym, candlesIn, ticker, cat, tf, feePct, ctx = {}) {
         ? "逆勢雙確認待深檢：需主動買賣流與訂單簿失衡雙雙同向 ≥0.10，接近門檻才深檢確認"
         : "逆勢雙確認未過：需主動買賣流與訂單簿失衡雙雙同向 ≥0.10（目前買賣流 " + (flowImbalance == null ? "缺失" : (flowImbalance >= 0 ? "+" : "") + flowImbalance.toFixed(3)) + "、訂單簿 " + (bookImbalance == null ? "缺失" : (bookImbalance >= 0 ? "+" : "") + bookImbalance.toFixed(3)) + "，缺失視為未確認）");
     if (volRatio == null || volRatio < 1.2)
-      regimeFailures.push("逆勢量能未確認：量能 " + (volRatio ?? 0).toFixed(3) + " 倍，需 ≥1.20 倍");
+      regimeFailures.push("逆勢量能未確認：量能 " + (volRatio == null ? "缺失" : volRatio.toFixed(3) + " 倍") + "，需 ≥1.20 倍");
   }
   const adjTotal = mtfAdj + derivAdj + divAdj + xAdj + whaleAdj;
   const score = dir * clamp(Math.round(Math.abs(rawScore) + adjTotal), 0, 100);
@@ -834,11 +834,11 @@ function analyze(sym, candlesIn, ticker, cat, tf, feePct, ctx = {}) {
   if (rsi != null)
     pushEvidence(dir > 0 === rsi >= 50, "RSI(14) = " + rsi.toFixed(1) + (rsi >= 70 ? "，偏熱" : rsi <= 30 ? "，偏冷" : ""));
   pushEvidence(dir > 0 === hist >= 0, "MACD 柱狀" + (hist >= 0 ? "為正" : "為負") + (Math.abs(hist) > Math.abs(histPrev) ? "且擴大" : "且收斂"));
-  pushEvidence(dir > 0 === rangePos >= 0.5, "價格位於 20 根 K 線區間 " + Math.round((rangePos ?? 0) * 100) + "% 位置");
+  pushEvidence(rangePos != null && (dir > 0) === (rangePos >= 0.5), rangePos == null ? "20 根 K 線區間位置缺失（區間異常，fail-closed）" : "價格位於 20 根 K 線區間 " + Math.round(rangePos * 100) + "% 位置");
   if (volRatio != null && volRatio >= 1.2)
-    ev.push("量能放大至 20 期均量 " + (volRatio ?? 0).toFixed(3) + " 倍");
+    ev.push("量能放大至 20 期均量 " + volRatio.toFixed(3) + " 倍");
   else if (volRatio != null && volRatio < 0.6)
-    counter.push("量能僅 20 期均量 " + (volRatio ?? 0).toFixed(3) + " 倍，參與度低");
+    counter.push("量能僅 20 期均量 " + volRatio.toFixed(3) + " 倍，參與度低");
   trendParts.forEach((x) => pushEvidence(Math.sign(x.v) === dir, x.label));
   if (adx != null && adx < 20)
     counter.push("ADX(14) = " + fmtAdx(adx) + "，趨勢強度弱（<20），偏盤整");
@@ -925,7 +925,7 @@ function analyze(sym, candlesIn, ticker, cat, tf, feePct, ctx = {}) {
      區間極端側（多 ≥92%／空 ≤8%）且量比 <1.5＝追價，降觀察清價位 */
   const extensionChase = (dir > 0 && rangePos >= 0.92 || dir < 0 && rangePos <= 0.08) && volRatio < 1.5;
   if (extensionChase)
-    conflicts.push("追價末端 extension_chase：價格在 20 根區間 " + Math.round((rangePos ?? 0) * 100) + "% 位置且量比 " + (volRatio ?? 0).toFixed(3) + " <1.5，量能未確認不追價，降觀察");
+    conflicts.push("追價末端 extension_chase：價格在 20 根區間 " + Math.round(rangePos * 100) + "% 位置且量比 " + (volRatio == null ? "缺失" : volRatio.toFixed(3) + " <1.5") + "，量能未確認不追價，降觀察");
   if (divergence && divAdj <= -8)
     conflicts.push(divergence);
   if (mtfAdj <= -12)
@@ -972,7 +972,7 @@ function analyze(sym, candlesIn, ticker, cat, tf, feePct, ctx = {}) {
   const volatileFailures = [];
   if (volatileStrict) {
     if (!(volRatio != null && volRatio >= 1.2))
-      volatileFailures.push("量比 " + (volRatio ?? 0).toFixed(3) + " <1.2");
+      volatileFailures.push("量比 " + (volRatio == null ? "缺失" : volRatio.toFixed(3)) + " <1.2");
     if (!(flowImbalance != null && bookImbalance != null && flowImbalance * dir >= 0.10 && bookImbalance * dir >= 0.10))
       volatileFailures.push("微結構未雙確認（主動流 " + (flowImbalance == null ? "缺失" : flowImbalance.toFixed(3)) + "、訂單簿 " + (bookImbalance == null ? "缺失" : bookImbalance.toFixed(3)) + "，需雙雙同向 ≥0.10）");
     if (!(adx >= 25))
@@ -1112,7 +1112,7 @@ function analyze(sym, candlesIn, ticker, cat, tf, feePct, ctx = {}) {
   if (breakout !== dir)
     missing.push("尚未" + (dir > 0 ? "突破前 20 根高點 " + fmt(priorHigh) : "跌破前 20 根低點 " + fmt(priorLow)));
   else if (volRatio == null || volRatio < 1.2)
-    missing.push("已突破但量能未放大（" + (volRatio ?? 0).toFixed(3) + " 倍，需 ≥1.20 倍確認）");
+    missing.push("已突破但量能未放大（" + (volRatio == null ? "量能缺失" : volRatio.toFixed(3) + " 倍") + "，需 ≥1.20 倍確認）");
   if (adx == null || adx < 25)
     missing.push("ADX " + (adx == null ? "—" : fmtAdx(adx)) + " 未達 25，趨勢強度還不夠");
   if (Math.sign(align) !== dir || Math.abs(align) < 2)
@@ -1302,7 +1302,7 @@ function applyTradeVenueGate(i, info) {
   i.tradableFour = venues.length > 0;
   if (i.tradableFour) return i;
   const wasQualified = i.status !== "watch" || i.trendStart;
-  i.status = "watch"; i.trendStart = false; i.grade = null;
+  i.status = "watch"; i.trendStart = false; i.grade = null; clearVerdict(i);
   i.entryLow = i.entryHigh = i.sl = i.tp1 = i.tp2 = null; i.invalidation = null;
   i.maxLev = null; i.liqPrice = null; i.liqDistPct = null; i.levNote = null;
   const reason = "非四家可交易：OKX/Binance/Bitget/Bybit 無過流動性門檻（24h量≥$30k、價差≤0.5%）行情"
@@ -2781,10 +2781,10 @@ async function deepCheckTw(item, ctx) {
   if (volRatio != null) {
     if (volRatio != null && volRatio >= 1.5 && item.chgPct > 0) {
       score += 6;
-      ev.push(`量能 ${(volRatio ?? 0).toFixed(3)} 倍 20 日均量，上漲放量`);
+      ev.push(`量能 ${volRatio.toFixed(3)} 倍 20 日均量，上漲放量`);
     } else if (volRatio != null && volRatio < 0.6) {
       score -= 4;
-      counter.push(`量能僅 ${(volRatio ?? 0).toFixed(3)} 倍均量，參與度低`);
+      counter.push(`量能僅 ${volRatio.toFixed(3)} 倍均量，參與度低`);
     }
   }
   if (Number.isFinite(item.instNet) && item.volume > 0) {
@@ -2967,6 +2967,37 @@ async function deepCheckTw(item, ctx) {
 /* ================= 公開版 UI + 全自動掃描（瀏覽器直連公開 API） ================= */
 function $(id){return document.getElementById(id);}
 function esc(s){return (typeof s==="string"?s:typeof s==="number"&&Number.isFinite(s)?String(s):"").replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+/* 單一判定 verdict 共用檢查（fail-closed、嚴者勝）：verdict 存在時以它為準，
+   但價位有限性/順序、方向一致、costR、blockers、效期任一異常都不合格，
+   不因 verdict 寫 qualified 就放行壞價位。無 verdict 走原引擎判準。 */
+function clearVerdict(i){
+  if(!i||i.verdict==null)return i;
+  if(typeof i.verdict==="object"&&!Array.isArray(i.verdict)){
+    i.verdict.state="no";i.verdict.direction=null;i.verdict.validUntilMs=null;
+    if(!Array.isArray(i.verdict.blockers))i.verdict.blockers=[];
+    if(i.verdict.blockers.indexOf("frontend_downgrade")<0)
+      i.verdict.blockers=i.verdict.blockers.concat(["frontend_downgrade"]).slice(0,30);
+  }else i.verdict={state:"no",direction:null,candidateDirection:null,score:null,
+    threshold:null,blockers:["frontend_downgrade"],validUntilMs:null,
+    decidedAtMs:null,layer:"frontend-downgrade"};
+  return i;
+}
+function verdictQualifiedOk(i,now){
+  now=now||Date.now();
+  if(!i||i.verdict==null)return null; /* 無 verdict：呼叫端走原判準 */
+  var v=i.verdict,fin=function(x){return typeof x==="number"&&Number.isFinite(x);};
+  /* 只驗 verdict 本身；價位有限性/順序、方向、costR、否決標記由
+     isCryptoQualified 既有嚴格檢查把關（嚴者勝），效期以 validUntilMs 為準 */
+  return typeof v==="object"&&!Array.isArray(v)&&v.state==="qualified"
+    &&(i.status==="long"||i.status==="short")&&v.direction===i.status
+    &&Array.isArray(v.blockers)&&!v.blockers.length
+    &&fin(v.validUntilMs)&&v.validUntilMs>now&&v.validUntilMs<=now+3600000
+    &&fin(v.decidedAtMs)&&v.decidedAtMs>0&&v.decidedAtMs<=now+60000
+    &&v.validUntilMs>=v.decidedAtMs&&v.validUntilMs-v.decidedAtMs<=1800000
+    &&fin(v.score)&&Math.abs(v.score)<=100&&fin(v.threshold)
+    &&v.threshold>=35&&v.threshold<=100
+    &&(i.status==="long"?v.score>=v.threshold:v.score<=-v.threshold);
+}
 function fmtPct(n){if(typeof n!=="number"||!Number.isFinite(n))return "—";var s=n.toFixed(2);if(Number(s)===0)return "0.00%";return (n>=0?"+":"")+s+"%";}
 function fmtVol(v){if(typeof v!=="number"||!Number.isFinite(v)||v<0)return "—";
   var u=[[1e12,"T",2],[1e9,"B",2],[1e6,"M",2],[1e3,"K",0]];
@@ -3080,8 +3111,23 @@ function sanitizeCachedItem(i){
     i.whale.sources=Array.isArray(i.whale.sources)?i.whale.sources.map(String).slice(0,20):[];
     i.whale.depthBands=Array.isArray(i.whale.depthBands)?i.whale.depthBands.map(fin):null;
   }else i.whale=null;
+  /* verdict 本身驗形狀：畸形不刪除放行，改寫非 qualified（嚴者勝） */
+  if(i.verdict!=null){
+    if(typeof i.verdict!=="object"||Array.isArray(i.verdict))clearVerdict(i);
+    else{
+      var v=i.verdict;
+      if(["qualified","wait","no"].indexOf(v.state)<0)v.state="no";
+      if(["long","short"].indexOf(v.direction)<0)v.direction=null;
+      if(["long","short"].indexOf(v.candidateDirection)<0)v.candidateDirection=null;
+      v.score=fin(v.score);v.threshold=fin(v.threshold);
+      v.validUntilMs=fin(v.validUntilMs);v.decidedAtMs=fin(v.decidedAtMs);
+      v.blockers=Array.isArray(v.blockers)?v.blockers.map(String).slice(0,30):null;
+      if(typeof v.layer!=="string")v.layer=null;
+      if(v.state!=="qualified"){v.direction=null;v.validUntilMs=null;}
+    }
+  }
   var downgrade=function(reason){
-    i.status="watch";i.trendStart=false;i.grade=null;
+    i.status="watch";i.trendStart=false;i.grade=null;clearVerdict(i);
     i.entryLow=i.entryHigh=i.sl=i.tp1=i.tp2=null;i.invalidation=null;
     i.watchReason=reason;i.missing=["等即時重掃重新合格"];
   };
@@ -3114,10 +3160,16 @@ function sanitizeCachedItem(i){
     downgrade("非四家可交易（快取還原檢查）：OKX/Binance/Bitget/Bybit 未確認可交易，降觀察清價位，等即時重掃確認四家行情。");
   if(i.status!=="watch"&&(mmAdverse||i.altcoinGuard||i.backendGuard))
     downgrade(mmAdverse?"莊家邏輯硬否決（快取還原檢查）：疑似出貨/吸籌階段不得合格，降觀察清價位。":"守衛已降級（山寨脈絡/後台不一致，快取還原檢查），不得還原為合格，降觀察清價位。");
-  if(i.status!=="watch"&&(!i.analyzedAt||i.analyzedAt>Date.now()+60000||Date.now()-i.analyzedAt>600000
+  if(i.status!=="watch"&&i.verdict!=null&&verdictQualifiedOk(i)!==true)
+    downgrade("單一判定 verdict 非合格/已過效期/與價位方向不一致（快取還原檢查），降觀察清價位，等即時重掃。");
+  else if(i.status!=="watch"&&i.verdict==null&&(!i.analyzedAt||i.analyzedAt>Date.now()+60000||Date.now()-i.analyzedAt>600000
       ||(i.priceAt!=null&&(i.priceAt>Date.now()+60000||Math.abs(i.analyzedAt-i.priceAt)>900000))))
     downgrade("快取訊號已超過 10 分鐘或價格時間異常，自動降觀察不用舊價位；背景即時重掃中，達門檻才給新價位。");
+  else if(i.status!=="watch"&&i.priceAt!=null&&(i.priceAt>Date.now()+60000
+      ||(i.analyzedAt&&Math.abs(i.analyzedAt-i.priceAt)>900000)))
+    downgrade("價格時間異常，自動降觀察不用舊價位；背景即時重掃中。");
   if(i.status==="watch"){
+    if(i.verdict&&i.verdict.state==="qualified")clearVerdict(i);
     i.trendStart=!!i.trendStart&&i.score!=null;
     i.grade=null;
     i.entryLow=i.entryHigh=i.sl=i.tp1=i.tp2=null;i.invalidation=null;
@@ -3135,7 +3187,7 @@ function restoreBoardsPayload(payload,source){
     var prevK={};if(state.boards[m]&&state.boards[m].items)state.boards[m].items.forEach(function(x){if(x&&(x.ohlc&&x.ohlc.length>=2||x.closes&&x.closes.length>=2))prevK[x.sym]=x;});
     b.items=b.items.map(sanitizeCachedItem).filter(Boolean);
     b.items.forEach(function(i){var o=prevK[i.sym];if(o){if((!i.ohlc||i.ohlc.length<2)&&o.ohlc)i.ohlc=o.ohlc;if((!i.closes||i.closes.length<2)&&o.closes)i.closes=o.closes;}});
-    if(payload.tf&&payload.tf!==state.tf)b.items.forEach(function(i){if(i.status!=="watch"){i.status="watch";i.entryLow=i.entryHigh=i.sl=i.tp1=i.tp2=null;i.watchReason="快取週期與目前不同，降觀察等重掃。";}});
+    if(payload.tf&&payload.tf!==state.tf)b.items.forEach(function(i){if(i.status!=="watch"){i.status="watch";clearVerdict(i);i.entryLow=i.entryHigh=i.sl=i.tp1=i.tp2=null;i.watchReason="快取週期與目前不同，降觀察等重掃。";}});
     b.fromCache=source;
     state.boards[m]=b;applied=true;
     if(b.scannedAt>restoredCacheAt)restoredCacheAt=b.scannedAt;
@@ -3245,7 +3297,7 @@ function applyBackendMismatchGuardItems(items,backendItems,backendScannedAt,now)
       i.backendChecked=true;i.backendGuardAging=aging;return;}
     i.backendChecked=true;i.backendGuardAging=aging;
     var reason="網站與後台判定不一致（後台："+b.status+"），依硬規則降觀察清價位，不給假合格。";
-    i.status="watch";i.grade=null;i.trendStart=false;
+    i.status="watch";i.grade=null;i.trendStart=false;clearVerdict(i);
     i.entryLow=i.entryHigh=i.sl=i.tp1=i.tp2=null;i.invalidation=null;
     i.maxLev=null;i.liqPrice=null;i.liqDistPct=null;i.levNote=null;
     i.watchReason=reason;
@@ -3282,7 +3334,7 @@ function applyAltcoinGuardItems(items,coins,generatedAt,now){
     var c=coins[i.sym];
     if(!c||c.level!=="downgrade")return;
     var reason="山寨脈絡降級否決做多合格（快照 "+taipeiTime(generatedAt)+"，"+Math.max(0,Math.round((now-generatedAt)/60000))+" 分鐘前，5 小時窗內）："+(c.conclusion||"山寨脈絡判降級")+"（"+((c.reasons||[]).slice(0,3).join("；"))+"）。跨面板一致性：脈絡判不做、主訊號不得同時合格做多，降觀察清價位。";
-    i.status="watch";i.grade=null;i.trendStart=false;
+    i.status="watch";i.grade=null;i.trendStart=false;clearVerdict(i);
     i.entryLow=i.entryHigh=i.sl=i.tp1=i.tp2=null;i.invalidation=null;
     i.maxLev=null;i.liqPrice=null;i.liqDistPct=null;i.levNote=null;
     i.watchReason=reason;
@@ -3317,6 +3369,9 @@ async function refreshBackendGuard(){
 function marketLabel(m){return m==="perp"?"合約":"現貨";}
 function gradeRank(i){return i.grade==="S++"?0:i.grade==="S+"?1:i.grade==="S"?2:i.grade==="A"?3:4;}
 function isCryptoQualified(i){
+  /* 單一判定層：有 verdict 以 verdict 為準（validUntilMs 效期，不再用
+     analyzedAt 10 分鐘重判），但價位/方向/costR/blockers 異常嚴者勝擋下 */
+  var vq=verdictQualifiedOk(i);if(vq===false)return false;
   if(!i||(i.status!=="long"&&i.status!=="short"))return false;
   var fin=function(v){return typeof v==="number"&&Number.isFinite(v);};
   var pos=function(v){return fin(v)&&v>0;};
@@ -3341,8 +3396,8 @@ function isCryptoQualified(i){
     &&fin(i.costR)&&i.costR>0&&i.costR<=0.15
     &&i.price>=i.entryLow-0.5*Math.abs((i.entryLow+i.entryHigh)/2-i.sl)
     &&i.price<=i.entryHigh+0.5*Math.abs((i.entryLow+i.entryHigh)/2-i.sl)
-    &&pos(i.analyzedAt)&&i.analyzedAt<=Date.now()+60000
-    &&Date.now()-i.analyzedAt<=600000;
+    &&(vq===true||(pos(i.analyzedAt)&&i.analyzedAt<=Date.now()+60000
+      &&Date.now()-i.analyzedAt<=600000));
 }
 /* 篩選與計數共用同一判準：做多/做空只算真合格（過期/欄位異常不算），
    趨勢啟動排除已合格，觀察排除趨勢——避免計數與列表對不上。 */
@@ -3408,7 +3463,7 @@ function applyDirectionLock(i){
     if((i.status==="long"&&i.dir!==1)||(i.status==="short"&&i.dir!==-1)
         ||typeof i.score!=="number"||!Number.isFinite(i.score)
         ||typeof i.threshold!=="number"||!Number.isFinite(i.threshold)){
-      i.status="watch";i.trendStart=false;i.grade=null;i.entryLow=i.entryHigh=i.sl=i.tp1=i.tp2=null;
+      i.status="watch";i.trendStart=false;i.grade=null;clearVerdict(i);i.entryLow=i.entryHigh=i.sl=i.tp1=i.tp2=null;
       i.watchReason="方向/分數/門檻異常，fail-closed 降觀察。";
       return i;
     }
@@ -3461,7 +3516,7 @@ function applyDirectionLock(i){
   return i;
 }
 function downgradeForLock(i,lock,decision,reason,missing){
-  i.status="watch";i.trendStart=false;i.grade=null;
+  i.status="watch";i.trendStart=false;i.grade=null;clearVerdict(i);
   i.entryLow=i.entryHigh=i.sl=i.tp1=i.tp2=null;i.invalidation=null;
   i.maxLev=null;i.liqPrice=null;i.liqDistPct=null;i.levNote=null;
   i.watchReason=reason;
@@ -3499,8 +3554,9 @@ function downgradePortfolio(i,decision,reason,missing){
     entryLow:i.entryLow,entryHigh:i.entryHigh,sl:i.sl,tp1:i.tp1,tp2:i.tp2,
     invalidation:i.invalidation,maxLev:i.maxLev,liqPrice:i.liqPrice,
     liqDistPct:i.liqDistPct,levNote:i.levNote,watchReason:i.watchReason,missing:i.missing,
-    counterLen:(i.counter||[]).length};
-  i.status="watch";i.trendStart=false;i.grade=null;
+    counterLen:(i.counter||[]).length,
+    verdict:i.verdict?JSON.parse(JSON.stringify(i.verdict)):null};
+  i.status="watch";i.trendStart=false;i.grade=null;clearVerdict(i);
   i.entryLow=i.entryHigh=i.sl=i.tp1=i.tp2=null;i.invalidation=null;
   i.maxLev=null;i.liqPrice=null;i.liqDistPct=null;i.levNote=null;
   i.watchReason=reason;
@@ -3517,13 +3573,16 @@ function restorePortfolio(i){
   if(i.counter&&pre.counterLen!=null)i.counter=i.counter.slice(0,pre.counterLen);
   var preLevelsOk=[pre.entryLow,pre.entryHigh,pre.sl,pre.tp1,pre.tp2]
       .every(function(v){return typeof v==="number"&&Number.isFinite(v)&&v>0;});
-  if(typeof i.analyzedAt!=="number"||!Number.isFinite(i.analyzedAt)
-      ||i.analyzedAt>Date.now()+60000||Date.now()-i.analyzedAt>600000
+  if((pre.verdict!=null
+        ?!(pre.verdict.state==="qualified"&&typeof pre.verdict.validUntilMs==="number"
+          &&Number.isFinite(pre.verdict.validUntilMs)&&Date.now()<=pre.verdict.validUntilMs)
+        :(typeof i.analyzedAt!=="number"||!Number.isFinite(i.analyzedAt)
+          ||i.analyzedAt>Date.now()+60000||Date.now()-i.analyzedAt>600000))
       ||((pre.status==="long"||pre.status==="short")&&!preLevelsOk)
       ||(pre.status!=="watch"&&pre.status!=="long"&&pre.status!=="short")){
-    i.status="watch";i.trendStart=false;i.grade=null;
+    i.status="watch";i.trendStart=false;i.grade=null;clearVerdict(i);
     i.entryLow=i.entryHigh=i.sl=i.tp1=i.tp2=null;i.invalidation=null;
-    i.watchReason="組合閘門降級期間分析已超過 10 分鐘，舊訊號自動失效，不用舊價位開單；等下一輪即時重掃。";
+    i.watchReason="組合閘門降級期間分析已超過效期，舊訊號自動失效，不用舊價位開單；等下一輪即時重掃。";
     i.missing=["等即時重掃 "+i.sym+" 達門檻才給新價位"];
     i.liveInvalidated=true;i.invalidatedAt=Date.now();
     return;
@@ -3533,6 +3592,7 @@ function restorePortfolio(i){
   i.invalidation=pre.invalidation;i.maxLev=pre.maxLev;i.liqPrice=pre.liqPrice;
   i.liqDistPct=pre.liqDistPct;i.levNote=pre.levNote;
   i.watchReason=pre.watchReason;i.missing=pre.missing;
+  if(pre.verdict!=null)i.verdict=pre.verdict;
 }
 function applyPortfolioGates(market){
   var board=state.boards[market];
@@ -3549,7 +3609,7 @@ function applyPortfolioGates(market){
     :frac>=BREADTH_LONG_MIN?"long":frac<=BREADTH_SHORT_MAX?"short":"neutral";
   board.items.forEach(function(i){
     if(i.status!=="watch"&&i.status!=="long"&&i.status!=="short"){
-      i.status="watch";i.trendStart=false;i.grade=null;i.entryLow=i.entryHigh=i.sl=i.tp1=i.tp2=null;
+      i.status="watch";i.trendStart=false;i.grade=null;clearVerdict(i);i.entryLow=i.entryHigh=i.sl=i.tp1=i.tp2=null;
       i.watchReason="未知合格狀態，fail-closed 降觀察。";
     }
   });
@@ -3788,16 +3848,16 @@ async function analyzeOne(item,marketType,marketData,btcRegime){
       derivMeta:{funding:jobs[1],oi:jobs[2],whaleAt:jobs[3]&&jobs[3].at,whaleSources:jobs[3]&&jobs[3].sources,whaleMissing:jobs[3]&&jobs[3].missing}});
     return applyTradeVenueGate(analyze(item.sym,candles,ticker,item.cat,state.tf,state.fee,ctx),tradeInfo);
   }catch(e){
-    return applyTradeVenueGate({sym:item.sym,cat:item.cat,status:"watch",trendStart:false,dir:1,score:0,threshold:55,regime:"—",
-      price:ticker?ticker.last:0,chg24:null,rsi:null,atrPct:0,volRatio:0,vol24:ticker?ticker.vol24:null,adx:null,
+    return applyTradeVenueGate({sym:item.sym,cat:item.cat,status:"watch",trendStart:false,dir:0,score:null,threshold:null,regime:"—",
+      price:ticker&&typeof ticker.last==="number"&&Number.isFinite(ticker.last)&&ticker.last>0?ticker.last:null,chg24:null,rsi:null,atrPct:null,volRatio:null,vol24:ticker&&typeof ticker.vol24==="number"&&Number.isFinite(ticker.vol24)&&ticker.vol24>=0?ticker.vol24:null,adx:null,
       evidence:[],counter:[],conflicts:[],missing:[],watchReason:source+" K 線抓取失敗，fail-closed 不給訊號。",
-      entryLow:null,entryHigh:null,sl:null,tp1:null,tp2:null,costR:null,invalidation:null,closes:[],candleTs:0,
-      grade:null,mtfLabel:null,mtfScore:0,fundingRate:null,oiChangePct:null,divergence:null,srSpaceR:null,
-      btcPenalty:0,marketRegime:btcRegime,counterRegime:false,regimeAligned:false,baseThreshold:55,
+      entryLow:null,entryHigh:null,sl:null,tp1:null,tp2:null,costR:null,invalidation:null,closes:[],candleTs:null,
+      grade:null,mtfLabel:null,mtfScore:null,fundingRate:null,oiChangePct:null,divergence:null,srSpaceR:null,
+      btcPenalty:0,marketRegime:btcRegime,counterRegime:false,regimeAligned:false,baseThreshold:null,
       calibN:0,calibWinRate:null,source:source,xSources:cross.sources,xSpreadPct:cross.spreadPct,
       market:marketType,maxLev:null,liqPrice:null,liqDistPct:null,levNote:null,
       whaleScore:null,whaleLabel:null,whaleAdj:0,whale:null,oiPriceLabel:null,ema12:null,ema50:null,logRets:null,
-      analyzedAt:Date.now(),priceAt:Date.now(),atr:0,open24h:ticker?ticker.open24h:null,tradeExchanges:tradeInfo.venues,derivMeta:null},tradeInfo);
+      analyzedAt:Date.now(),priceAt:ticker&&typeof ticker.last==="number"&&Number.isFinite(ticker.last)&&ticker.last>0?Date.now():null,atr:null,open24h:ticker&&typeof ticker.open24h==="number"&&Number.isFinite(ticker.open24h)&&ticker.open24h>0?ticker.open24h:null,tradeExchanges:tradeInfo.venues,derivMeta:null},tradeInfo);
   }
 }
 function checkNewQualified(market,items){
@@ -3852,7 +3912,7 @@ function updateLiveLine(){
 }
 /* ---------- 即時價格每秒：更新數字＋逐幣失效檢查（每個掃描幣都一樣） ---------- */
 function invalidateLive(i,live,reason){
-  i.status="watch";i.trendStart=false;i.grade=null;
+  i.status="watch";i.trendStart=false;i.grade=null;clearVerdict(i);
   i.watchReason="即時價 "+fmt(live)+" "+reason+"，舊訊號自動失效，不用舊價位；等即時重掃。";
   i.missing=["等即時重掃 "+i.sym+" 達門檻才給新價位"];
   i.entryLow=i.entryHigh=i.sl=i.tp1=i.tp2=null;i.invalidation=null;
@@ -3949,7 +4009,7 @@ function applyLivePrices(){
   document.querySelectorAll("[data-chg-key]").forEach(function(el){
     var it=byKey[el.getAttribute("data-chg-key")];
     if(!it)return;
-    var ct=fmtPct(it.chg24)+"（24h）",cc="chg mono "+(it.chg24>=0?"up":"down");
+    var ct=fmtPct(it.chg24)+"（24h）",cc="chg mono "+(it.chg24==null||!Number.isFinite(it.chg24)?"":it.chg24>=0?"up":"down");
     if(el.textContent!==ct)el.textContent=ct;
     if(el.className!==cc)el.className=cc;
   });
@@ -4058,7 +4118,7 @@ function kAxisHTML(i,hi,lo,cur,y,H){
   var mid=(hi+lo)/2;
   var pct=function(v){return Math.max(4,Math.min(96,y(v)/H*100)).toFixed(1);};
   var up=cur>=mid;
-  var key=(i.market&&i.sym)?' data-price-key="'+esc(i.market+":"+i.sym)+'" data-price-val="'+cur+'"':"";
+  var key=(i.market&&i.sym)?' data-price-key="'+esc(i.market+":"+i.sym)+'" data-price-val="'+(typeof cur==="number"&&Number.isFinite(cur)?cur:"")+'"':"";
   return '<div class="kaxis mono" aria-hidden="true">'
     +'<span style="top:'+pct(hi)+'%">'+fmt(hi)+'</span>'
     +'<span style="top:'+pct(mid)+'%">'+fmt(mid)+'</span>'
@@ -4368,7 +4428,7 @@ function thinkingHTML(i){
     if(i.dirLock)regimeTxt+=" · 方向鎖定"+dirName(i.dirLock.dir)+"至 "+taipeiTime(i.dirLock.lockedUntil);
     steps.push(["1 市場環境",regimeTxt+" · "+(typeof i.regime==="string"&&i.regime?i.regime:"—")]);
     steps.push(["2 多週期與趨勢",(typeof i.mtfLabel==="string"&&i.mtfLabel?i.mtfLabel:"多週期資料缺失")+(fin(i.adx)&&i.adx>=0&&i.adx<=100?" · ADX "+i.adx.toFixed(0):"")+(fin(i.rsi)&&i.rsi>=0&&i.rsi<=100?" · RSI "+i.rsi.toFixed(0):"")]);
-    var deriv="量能 "+(fin(i.volRatio)&&i.volRatio>=0&&i.volRatio<=1000?i.volRatio.toFixed(2)+"x":"—");
+    var deriv="量能 "+(fin(i.volRatio)&&i.volRatio>=0&&i.volRatio<=1000?i.volRatio.toFixed(3)+"x":"—");
     if(fin(i.fundingRate)&&Math.abs(i.fundingRate)<=1)deriv+=" · 資金費率 "+(i.fundingRate*100).toFixed(4)+"%/8h";
     if(fin(i.oiChangePct)&&Math.abs(i.oiChangePct)<=10000)deriv+=" · OI 6h "+fmtPct(i.oiChangePct);
     deriv+=" · 大戶 "+(typeof i.whaleLabel==="string"&&i.whaleLabel?i.whaleLabel+"（指標 "+(fin(i.whaleScore)?(i.whaleScore>=0?"+":"")+i.whaleScore:"—")+"，推估非真實倉位）":"資料缺失，不補假");
@@ -4471,13 +4531,13 @@ function cardHTML(i){
   var stCls=qualified?(i.status==="long"?"up":"down"):i.trendStart?"watch-txt":"muted-txt";
   return '<details class="'+cls+'"><summary class="sig-head">'
     +'<span class="sig-l1"><h3 class="sym">'+esc(i.sym)+'</h3><span class="sig-status '+stCls+'">'+esc(st)+(qualified&&i.grade?" "+esc(i.grade):"")+'</span>'
-    +'<span class="price mono" data-price-key="'+esc(i.market+":"+i.sym)+'" data-price-val="'+price+'">'+fmt(price)+'</span>'
+    +'<span class="price mono" data-price-key="'+esc(i.market+":"+i.sym)+'" data-price-val="'+(price==null?"":price)+'">'+fmt(price)+'</span>'
     +'<span class="chg mono '+(i.chg24==null||!isFinite(i.chg24)?"":i.chg24>=0?"up":"down")+'" data-chg-key="'+esc(i.market+":"+i.sym)+'">'+fmtPct(i.chg24)+'</span></span>'
     +'<span class="sig-l2 mono">'+esc(sigSub(i,qualified))+'</span></summary>'
     +(qualified?'<div class="sig-detail">'+sparkSVG(i)+levelsHTML(i)
       +(qualified&&i.invalidation?'<div class="invalidate"><b>失效條件：</b>'+esc(i.invalidation)+'</div>':"")+xQuoteHTML(i)+'</div>'
       :'<div class="sig-detail">'+sparkSVG(i)+'<div class="observe-note"><b>總結：</b>'+esc(sigSub(i,false))
-      +'<br><span class="mono">分數 '+(Number.isFinite(i.score)?i.score:"—")+' · RSI '+(Number.isFinite(i.rsi)?Math.round(i.rsi):"—")+' · ADX '+(Number.isFinite(i.adx)?Math.round(i.adx):"—")+' · 量比 '+(Number.isFinite(i.volRatio)?i.volRatio.toFixed(2)+"x":"—")+' · 24h量 '+(Number.isFinite(i.vol24)?fmt(i.vol24):"缺失")+' · 費率 '+(Number.isFinite(i.fundingRate)&&Math.abs(i.fundingRate)<=1?(i.fundingRate*100).toFixed(4)+"%/8h":"缺失")+' · OI '+(Number.isFinite(i.oiChangePct)?fmtPct(i.oiChangePct):"缺失")+'</span></div>'
+      +'<br><span class="mono">分數 '+(Number.isFinite(i.score)?i.score:"—")+' · RSI '+(Number.isFinite(i.rsi)?Math.round(i.rsi):"—")+' · ADX '+(Number.isFinite(i.adx)?Math.round(i.adx):"—")+' · 量比 '+(Number.isFinite(i.volRatio)?i.volRatio.toFixed(3)+"x":"—")+' · 24h量 '+(Number.isFinite(i.vol24)?fmt(i.vol24):"缺失")+' · 費率 '+(Number.isFinite(i.fundingRate)&&Math.abs(i.fundingRate)<=1?(i.fundingRate*100).toFixed(4)+"%/8h":"缺失")+' · OI '+(Number.isFinite(i.oiChangePct)?fmtPct(i.oiChangePct):"缺失")+'</span></div>'
       +reasoningHTML(i,true)+xQuoteHTML(i)+'</div>')
     +'</details>';
 }
@@ -4489,8 +4549,8 @@ function featuredHTML(i){
   var nearZone=!inZone&&zlo!=null&&i.atr>0&&price>=zlo-0.6*i.atr&&price<=zhi+0.6*i.atr;
   return '<div class="featured '+(i.status==="long"?"long":"short")+'">'
     +'<div class="card-head"><div><h3 class="sym">'+esc(i.sym)+'<small>'+(i.market==="perp"?"合約 USDT 永續":"現貨")+' · '+esc(i.source)+' K線 · '+state.tf+'</small></h3></div></div>'
-    +'<div class="pricebox"><div class="price mono" data-price-key="'+esc(i.market+":"+i.sym)+'" data-price-val="'+price+'">'+fmt(price)+'</div>'
-    +'<div class="chg mono '+(i.chg24>=0?"up":"down")+'" data-chg-key="'+esc(i.market+":"+i.sym)+'">'+fmtPct(i.chg24)+'（24h）</div></div></div>'
+    +'<div class="pricebox"><div class="price mono" data-price-key="'+esc(i.market+":"+i.sym)+'" data-price-val="'+(price==null?"":price)+'">'+fmt(price)+'</div>'
+    +'<div class="chg mono '+(i.chg24==null||!Number.isFinite(i.chg24)?"":i.chg24>=0?"up":"down")+'" data-chg-key="'+esc(i.market+":"+i.sym)+'">'+fmtPct(i.chg24)+'（24h）</div></div></div>'
     +'<div class="observe-note">'+(inZone?"總結：可做單，即時價在進場區間":nearZone?"總結：可做單，即時價接近進場區間":"總結：可做單但即時價離開進場區間，不追價")+'</div>'
     +sparkSVG(i)+levelsHTML(i)
     +(i.invalidation?'<div class="invalidate"><b>失效條件：</b>'+esc(i.invalidation)+'</div>':"")
@@ -4533,8 +4593,8 @@ function renderCrypto(){
   $("stTrend").textContent=all.length?counts.trend:"–";
   $("stWatch").textContent=all.length?counts.watch:"–";
   var qOf=function(m){return all.filter(function(i){return isCryptoQualified(i)&&(m==="all"||i.market===m);}).length;};
-  $("forkSpotCount").textContent="買點 "+qOf("spot");
-  $("forkPerpCount").textContent="多空 "+qOf("perp");
+  $("forkSpotCount").textContent="買點 "+(all.length?qOf("spot"):"–");
+  $("forkPerpCount").textContent="多空 "+(all.length?qOf("perp"):"–");
   var _nb=$("navBadge");var _q=qOf("all");if(_nb){_nb.textContent=_q;_nb.hidden=!_q;}
   $("navSignalCount").textContent=all.length||"–";
   var scannedAt=Math.max(state.boards.spot?state.boards.spot.scannedAt:0,state.boards.perp?state.boards.perp.scannedAt:0);
@@ -4621,7 +4681,7 @@ function renderReco(items,qualified){
     return;
   }
   var featured=qualified.find(function(i){return i.market+":"+i.sym===state.featuredKey;})||qualified[0];
-  var gradeCnt={};qualified.forEach(function(i){gradeCnt[i.grade||"B"]=(gradeCnt[i.grade||"B"]||0)+1;});
+  var gradeCnt={};qualified.forEach(function(i){if(["S++","S+","S","A","B"].indexOf(i.grade)>=0)gradeCnt[i.grade]=(gradeCnt[i.grade]||0)+1;}); /* grade 缺失不冒充 B */
   var summary='<div class="reco-summary">'
     +["S++","S+","S","A","B"].filter(function(g){return gradeCnt[g];}).map(function(g){return "<span>"+g+" <b>"+gradeCnt[g]+"</b></span>";}).join("")
     +"<span>做多／買點 <b>"+qualified.filter(function(i){return i.status==="long";}).length+"</b></span>"
@@ -4632,7 +4692,7 @@ function renderReco(items,qualified){
     +qualified.map(function(i){
       var key=i.market+":"+i.sym;
       return '<button type="button" class="reco-row" data-reco="'+key+'" aria-pressed="'+(featured===i)+'">'
-        +'<span><span class="rsym">'+esc(i.sym)+'</span> '+gradeBadge(i)+'<span class="rmeta" style="display:block">'+marketLabel(i.market)+' · '+(i.status==="long"?(i.market==="spot"?"買點":"做多"):"做空")+(i.regimeAligned?" · 順勢":i.counterRegime?" · 逆勢已過雙確認":"")+(i.dirLock?" · 方向鎖定"+dirName(i.dir):"")+' · <span class="mono" data-price-key="'+esc(i.market+":"+i.sym)+'" data-price-val="'+livePrice(i)+'">'+fmt(livePrice(i))+'</span></span>'
+        +'<span><span class="rsym">'+esc(i.sym)+'</span> '+gradeBadge(i)+'<span class="rmeta" style="display:block">'+marketLabel(i.market)+' · '+(i.status==="long"?(i.market==="spot"?"買點":"做多"):"做空")+(i.regimeAligned?" · 順勢":i.counterRegime?" · 逆勢已過雙確認":"")+(i.dirLock?" · 方向鎖定"+dirName(i.dir):"")+' · <span class="mono" data-price-key="'+esc(i.market+":"+i.sym)+'" data-price-val="'+(livePrice(i)==null?"":livePrice(i))+'">'+fmt(livePrice(i))+'</span></span>'
         +'<span class="rlevels mono">進場 '+fmt(i.entryLow)+' – '+fmt(i.entryHigh)+' · 止損 '+fmt(i.sl)+' · TP1 '+fmt(i.tp1)+' · TP2 '+fmt(i.tp2)+backendCheckLabel(i)+'</span></span>'
         +'</button>';
     }).join("")+"</div>";
@@ -4654,8 +4714,8 @@ function renderCards(items){
   }else{
     box.innerHTML=list.slice(state.page*state.limit,(state.page+1)*state.limit).map(cardHTML).join("");
   }
-  $("signalCount").textContent=list.length+" 檔";
-  $("pageInfo").textContent="第 "+(state.page+1)+" / "+pages+" 頁";
+  $("signalCount").textContent=allCryptoItems().length?list.length+" 檔":"–";
+  $("pageInfo").textContent=allCryptoItems().length?"第 "+(state.page+1)+" / "+pages+" 頁":"–";
   $("pagePrev").disabled=state.page<=0;
   $("pageNext").disabled=state.page>=pages-1;
 }
@@ -5076,30 +5136,30 @@ priceLoop().catch(function(){});cryptoLoop().catch(function(){});
 })();
 setTimeout(function(){buildTwUniverse(false).catch(function(){});},9000);
 </script>
-<script src="push-config.js?v=12270010" defer></script>
-<script src="push.js?v=12270010" defer></script>
-<script src="liq.js?v=12270010" defer></script>
-<script src="us-cfd.js?v=12270010" defer></script>
-<script src="news.js?v=12270010" defer></script>
-<script src="altcoin.js?v=12270010" defer></script>
-<script src="quant.js?v=12270010" defer></script>
-<script src="traders.js?v=12270010" defer></script>
-<script src="calibration.js?v=12270010" defer></script>
-<script src="knowledge.js?v=12270010" defer></script>
-<script src="agents.js?v=12270010" defer></script>
-<script src="congress.js?v=12270010" defer></script>
-<script src="context.js?v=12270010" defer></script>
-<script src="research.js?v=12270010" defer></script>
-<script src="forums.js?v=12270010" defer></script>
-<script src="models.js?v=12270010" defer></script>
-<script src="risk.js?v=12270010" defer></script>
-<script src="pump.js?v=12270010" defer></script>
-<script src="selfheal.js?v=12270010" defer></script>
-<script src="insights.js?v=12270010" defer></script>
-<script src="futures.js?v=12270010" defer></script>
-<script src="gaps.js?v=12270010" defer></script><script src="tw-layer.js?v=12270010" defer></script>
-<script src="alert-history.js?v=12270010" defer></script>
-<script src="refresh10s.js?v=12270010" defer></script>
+<script src="push-config.js?v=12300010" defer></script>
+<script src="push.js?v=12300010" defer></script>
+<script src="liq.js?v=12300010" defer></script>
+<script src="us-cfd.js?v=12300010" defer></script>
+<script src="news.js?v=12300010" defer></script>
+<script src="altcoin.js?v=12300010" defer></script>
+<script src="quant.js?v=12300010" defer></script>
+<script src="traders.js?v=12300010" defer></script>
+<script src="calibration.js?v=12300010" defer></script>
+<script src="knowledge.js?v=12300010" defer></script>
+<script src="agents.js?v=12300010" defer></script>
+<script src="congress.js?v=12300010" defer></script>
+<script src="context.js?v=12300010" defer></script>
+<script src="research.js?v=12300010" defer></script>
+<script src="forums.js?v=12300010" defer></script>
+<script src="models.js?v=12300010" defer></script>
+<script src="risk.js?v=12300010" defer></script>
+<script src="pump.js?v=12300010" defer></script>
+<script src="selfheal.js?v=12300010" defer></script>
+<script src="insights.js?v=12300010" defer></script>
+<script src="futures.js?v=12300010" defer></script>
+<script src="gaps.js?v=12300010" defer></script><script src="tw-layer.js?v=12300010" defer></script>
+<script src="alert-history.js?v=12300010" defer></script>
+<script src="refresh10s.js?v=12300010" defer></script>
 <script>
 (function(){
  function detect(){
@@ -5116,7 +5176,7 @@ setTimeout(function(){buildTwUniverse(false).catch(function(){});},9000);
 </script>
 <script>
 (function(){
- var APP_VERSION="v1227-0010";
+ var APP_VERSION="v1230-0010";
  function verMin(v){var m=/^v(\d{2})(\d{2})-(\d{2})(\d{2})$/.exec(v);if(!m)return -1;var mo=+m[1],d=+m[2],h=+m[3],mi=+m[4];if(mo<1||mo>12||d<1||d>31||h>23||mi>59)return -1;var md=[31,29,31,30,31,30,31,31,30,31,30,31],days=d-1;for(var i=0;i<mo-1;i++)days+=md[i];return days*1440+h*60+mi;}
  function isNewer(v){var a=verMin(APP_VERSION),b=verMin(v);if(a<0||b<0||a===b)return false;var fwd=(b-a+527040)%527040;return fwd>0&&fwd<180*1440;}
  function tryUpdate(newV){

@@ -23,7 +23,25 @@
     if (fin(i.fundingRate)!=null&&Math.abs(i.fundingRate)>=0.0005) blocks.push("資金費擁擠");
     return blocks;
   }
+  /* 單一判定 verdict：存在時以 verdict 為準（validUntilMs 效期，不再
+     analyzedAt 10 分鐘重判）；價位/方向/costR/blockers 由下方既有嚴格
+     檢查把關，任一異常嚴者勝。回傳 true/false，null=無 verdict。 */
+  function verdictQualifiedOk(i){
+    if(!i||i.verdict==null)return null;
+    var v=i.verdict,now=Date.now();
+    return typeof v==="object"&&!Array.isArray(v)&&v.state==="qualified"
+      &&(i.status==="long"||i.status==="short")&&v.direction===i.status
+      &&Array.isArray(v.blockers)&&!v.blockers.length
+      &&fin(v.validUntilMs)!=null&&v.validUntilMs>now&&v.validUntilMs<=now+3600000
+      &&fin(v.decidedAtMs)!=null&&v.decidedAtMs>0&&v.decidedAtMs<=now+60000
+      &&v.validUntilMs>=v.decidedAtMs&&v.validUntilMs-v.decidedAtMs<=1800000
+      &&fin(v.score)!=null&&Math.abs(v.score)<=100&&fin(v.threshold)!=null
+      &&v.threshold>=35&&v.threshold<=100
+      &&(i.status==="long"?v.score>=v.threshold:v.score<=-v.threshold)
+      &&fin(i.price)!=null&&i.price>0&&fin(i.threshold)!=null&&fin(i.costR)!=null;
+  }
   function qualifiedOkOf(i){
+    var vq=verdictQualifiedOk(i);if(vq===false)return false;
     // qualified status coexisting with veto evidence is corrupt:
     // never claim all hard gates passed
     if (Array.isArray(i.conflicts)&&i.conflicts.length) return false;
@@ -42,8 +60,8 @@
     if (fin(i.threshold)!=null&&(i.threshold<35||i.threshold>100
         ||!scoreOk(i.score)||Math.abs(i.score)<i.threshold)) return false;
     if (i.watchReason) return false;
-    if (fin(i.analyzedAt)==null||i.analyzedAt<=0||i.analyzedAt>Date.now()+60000
-        ||Date.now()-i.analyzedAt>600000) return false;
+    if (vq!==true&&(fin(i.analyzedAt)==null||i.analyzedAt<=0||i.analyzedAt>Date.now()+60000
+        ||Date.now()-i.analyzedAt>600000)) return false;
     var lv=[i.entryLow,i.entryHigh,i.sl,i.tp1,i.tp2];
     if (!lv.every(function(v){return fin(v)!=null&&v>0;})) return false;
     /* 現價欄位存在但已離開進場區逾 0.5R＝追價，不稱可做單（缺欄位信任引擎） */

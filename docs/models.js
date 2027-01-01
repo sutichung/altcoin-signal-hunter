@@ -118,10 +118,10 @@
     });
     var ev = d.ensemble_vote_walkforward && d.ensemble_vote_walkforward.metrics;
     if (ev && count(ev.hits) != null && count(ev.n) != null && ev.n > 0
-        && ev.hits <= ev.n && fin(ev.cost_rule_avg_net_pct) != null)
-      html += '<p class="pool-info">5 模型投票驗證：命中 ' + ev.hits
+        && ev.hits <= ev.n && fin(ev.cost_rule_avg_net_pct) != null) {
+      var _mi=d.ensemble_vote_walkforward&&d.ensemble_vote_walkforward.models_included; html += '<p class="pool-info">'+(Array.isArray(_mi)&&_mi.length?_mi.length+' 模型':'模型')+'投票驗證：命中 ' + ev.hits
         + "/" + ev.n + "（n=" + ev.n + "）、成本後平均 "
-        + (Number(ev.cost_rule_avg_net_pct.toFixed(3)) === 0 ? "0.000" : ev.cost_rule_avg_net_pct.toFixed(3)) + "%/筆 — 不是勝率、不是 edge 證明。</p>";
+        + (Number(ev.cost_rule_avg_net_pct.toFixed(3)) === 0 ? "0.000" : ev.cost_rule_avg_net_pct.toFixed(3)) + "%/筆 — 不是勝率、不是 edge 證明。</p>"; }
     var s = d.sentiment && d.sentiment.all;
     var ratio = function (v) { return fin(v) != null && v >= 0 && v <= 1 ? v : null; };
     if (s && count(s.n) != null && ratio(s.positive) != null

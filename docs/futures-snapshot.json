@@ -1,6 +1,6 @@
 {
  "version": 1,
- "generatedAt": 1798722875347,
+ "generatedAt": 1798776206401,
  "freshness": {
   "staleAfterMs": 21600000,
   "note": "台指期/選擇權為期交所日資料、美股期貨 Yahoo 可能延遲；快照逾6小時未更新標偏舊（4小時排程漏跑）"
@@ -9,70 +9,22 @@
  "gaps": [
   "美股選擇權鏈免費源不可用（Yahoo 需 crumb、CBOE 被擋）：只用 VIX+ES/NQ 方向作 Call/Put 偏向代理，無 OI/MaxPain，不造假"
  ],
- "status": "ok",
- "errors": [],
+ "status": "partial",
+ "errors": [
+  "TX: HTTP 403 region_blocked_or_forbidden（地區封鎖/拒絕） https://openapi.taifex.com.tw/v1/DailyMarketReportFut",
+  "TXO: HTTP 403 region_blocked_or_forbidden（地區封鎖/拒絕） https://openapi.taifex.com.tw/v1/DailyMarketReportOpt",
+  "PutCallRatio: HTTP 403 region_blocked_or_forbidden（地區封鎖/拒絕） https://openapi.taifex.com.tw/v1/PutCallRatio"
+ ],
  "instruments": [
-  {
-   "id": "TX",
-   "name": "台指期 TX 202701",
-   "price": 39205,
-   "changePct": 0.32,
-   "score": 10,
-   "direction": "多空分歧",
-   "longSharePct": 55,
-   "shortSharePct": 45,
-   "ema20": 38737.11912144773,
-   "ema50": 41379.12529051406,
-   "rsi": 51.964622,
-   "atr": 1243.7179129464287,
-   "verdict": "等觸發現在不做",
-   "side": "無方向",
-   "reasons": [
-    "價在 EMA20 上",
-    "EMA20 低於 EMA50，趨勢偏空",
-    "5日動能 +1.05624%",
-    "期交所日資料（20261230）延遲非即時，不給可做單機會"
-   ],
-   "longPlan": {
-    "trigger": "拉回 EMA20 38,866.21 守住，或收盤站上 39,826.86",
-    "entryZone": [
-     38493.09,
-     39239.32
-    ],
-    "stop": 37373.75,
-    "target": 41851.13,
-    "invalid": "收盤跌破 37,373.75 做多失效"
-   },
-   "shortPlan": {
-    "trigger": "反彈 EMA20 38,866.21 受阻，或收盤跌破 38,583.14",
-    "entryZone": [
-     38493.09,
-     39239.32
-    ],
-    "stop": 40358.67,
-    "target": 35881.29,
-    "invalid": "收盤站上 40,358.67 做空失效"
-   },
-   "extra": {
-    "basisVsTwii": 129.08984375,
-    "openInterest": 123182,
-    "volume": 43102,
-    "nightLast": 38709,
-    "nightChangePct": -0.95,
-    "nightDate": "20261230",
-    "date": "20261230",
-    "basisNote": "基差中性"
-   }
-  },
   {
    "id": "ES",
    "name": "S&P500 期貨 ES",
-   "price": 7357.5,
+   "price": 7306,
    "changePct": null,
-   "score": 10,
+   "score": -30,
    "direction": "多空分歧",
-   "longSharePct": 55,
-   "shortSharePct": 45,
+   "longSharePct": 35,
+   "shortSharePct": 65,
    "ema20": 7325.525681493703,
    "ema50": 7440.801579938015,
    "rsi": 55.497948,
@@ -80,12 +32,12 @@
    "verdict": "不做",
    "side": "無方向",
    "reasons": [
-    "價在 EMA20 上",
+    "價在 EMA20 下",
     "EMA20 低於 EMA50，趨勢偏空",
     "RSI 55.4979 多方動能"
    ],
    "longPlan": {
-    "trigger": "拉回 EMA20 7,325.53 守住，或收盤站上 7,423.8",
+    "trigger": "拉回 EMA20 7,325.53 守住，或收盤站上 7,372.3",
     "entryZone": [
      7285.74,
      7365.31
@@ -95,7 +47,7 @@
     "invalid": "收盤跌破 7,166.4 做多失效"
    },
    "shortPlan": {
-    "trigger": "反彈 EMA20 7,325.53 受阻，或收盤跌破 7,291.2",
+    "trigger": "反彈 EMA20 7,325.53 受阻，或收盤跌破 7,239.7",
     "entryZone": [
      7285.74,
      7365.31
@@ -105,13 +57,13 @@
     "invalid": "收盤站上 7,484.65 做空失效"
    },
    "extra": {
-    "marketTime": 1798718691
+    "marketTime": 1798754398
    }
   },
   {
    "id": "NQ",
    "name": "Nasdaq100 期貨 NQ",
-   "price": 27662.5,
+   "price": 27471,
    "changePct": null,
    "score": 10,
    "direction": "多空分歧",
@@ -129,7 +81,7 @@
     "RSI 58.5246 多方動能"
    ],
    "longPlan": {
-    "trigger": "拉回 EMA20 27,465.79 守住，或收盤站上 28,008.05",
+    "trigger": "拉回 EMA20 27,465.79 守住，或收盤站上 27,816.55",
     "entryZone": [
      27258.46,
      27673.12
@@ -139,7 +91,7 @@
     "invalid": "收盤跌破 26,636.48 做多失效"
    },
    "shortPlan": {
-    "trigger": "反彈 EMA20 27,465.79 受阻，或收盤跌破 27,316.95",
+    "trigger": "反彈 EMA20 27,465.79 受阻，或收盤跌破 27,125.45",
     "entryZone": [
      27258.46,
      27673.12
@@ -149,13 +101,13 @@
     "invalid": "收盤站上 28,295.1 做空失效"
    },
    "extra": {
-    "marketTime": 1798718696
+    "marketTime": 1798754397
    }
   },
   {
    "id": "YM",
    "name": "道瓊期貨 YM",
-   "price": 50057,
+   "price": 49730,
    "changePct": null,
    "score": -45,
    "direction": "偏空",
@@ -172,7 +124,7 @@
     "EMA20 低於 EMA50，趨勢偏空"
    ],
    "longPlan": {
-    "trigger": "拉回 EMA20 50,184.5 守住，或收盤站上 50,437.11",
+    "trigger": "拉回 EMA20 50,184.5 守住，或收盤站上 50,110.11",
     "entryZone": [
      49956.44,
      50412.57
@@ -182,7 +134,7 @@
     "invalid": "收盤跌破 49,272.25 做多失效"
    },
    "shortPlan": {
-    "trigger": "反彈 EMA20 50,184.5 受阻，或收盤跌破 49,676.89",
+    "trigger": "反彈 EMA20 50,184.5 受阻，或收盤跌破 49,349.89",
     "entryZone": [
      49956.44,
      50412.57
@@ -192,43 +144,18 @@
     "invalid": "收盤站上 51,096.76 做空失效"
    },
    "extra": {
-    "marketTime": 1798718668
+    "marketTime": 1798754398
    }
   }
  ],
- "txo": {
-  "contract": "TXO",
-  "month": "202701",
-  "date": "20261230",
-  "spot": 39075.91015625,
-  "callOi": 20827,
-  "putOi": 13541,
-  "putCallOiRatio": 0.650166,
-  "maxPain": 38400,
-  "maxPainDistPct": -1.729736,
-  "callWall": {
-   "strike": 42000,
-   "oi": 1679
-  },
-  "putWall": {
-   "strike": 30600,
-   "oi": 1475
-  },
-  "callPutBias": "Call OI 偏重：偏多佈局但留意 Call 擁擠，Put 只作避險",
-  "verdict": "等觸發現在不做",
-  "note": "選擇權 OI 為期交所日資料（20261230）、月選合約（週選近到期另計），MaxPain 非價格預測；買 Call/Put 前先看 TX 期貨方向與進場區，裸買選擇權有時間價值耗損。"
- },
- "putCallRatio": {
-  "date": "20261230",
-  "putCallVolumeRatioPct": 73.16,
-  "putCallOiRatioPct": 45.84
- },
+ "txo": null,
+ "putCallRatio": null,
  "usOptionsBias": {
-  "vix": 17.98,
-  "vixAt": 1798721971,
+  "vix": 17.69,
+  "vixAt": 1798751701,
   "bias": "VIX 中性：Call/Put 方向跟 ES/NQ 多空結論，不單獨下單",
   "gap": "美股選擇權鏈 OI/MaxPain 無免費源，未提供、不造假"
  },
  "disclaimer": "研究/紙上驗證用途，非投資建議、不下真單、不保證獲利或勝率；資料可能延遲或缺失（缺口見 status/errors），決策前看即時資料。",
- "verdict": "期貨多空：最強方向 道瓊期貨 YM 偏空（分數換算傾向 多 27.5% / 空 72.5%，非實際持倉佔比），結論「等觸發現在不做」；台指選擇權 Call OI 偏重：偏多佈局但留意 Call 擁擠，Put 只作避險。"
+ "verdict": "期貨多空：最強方向 道瓊期貨 YM 偏空（分數換算傾向 多 27.5% / 空 72.5%，非實際持倉佔比），結論「等觸發現在不做」；台指選擇權 資料缺失。（部分來源缺失/異常，見 errors，結論只涵蓋已取得資料。）"
 }

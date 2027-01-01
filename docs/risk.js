@@ -105,12 +105,12 @@
       + (stale ? " · ⚠偏舊，只作背景" : "")
       + (fg ? " · 恐懼貪婪 " + fg.value : "") + "</span></summary><div>"
       + '<div class="observe-note">' + esc((stale ? "⚠偏舊只作背景：" : "") + topConclusion(d)) + "</div>"
-      + '<p class="pool-info">' + esc(d.note || "") + "</p>";
+      + '<p class="pool-info">' + esc(d.note || "缺失") + "</p>";
     if (fg) {
       html += '<p class="pool-info"><b>恐懼貪婪指數 ' + esc(fg.value)
-        + "（" + esc(fg.label) + "）</b> 昨日 " + val(fg.yesterday)
+        + "（" + esc(fg.label || "缺失") + "）</b> 昨日 " + val(fg.yesterday)
         + " · 一週前 " + val(fg.weekAgo) + " · 一月前 " + val(fg.monthAgo)
-        + "<br>" + esc(fg.conclusion) + "</p>";
+        + "<br>" + esc(fg.conclusion || "缺失") + "</p>";
     } else {
       html += '<p class="pool-info">恐懼貪婪指數來源缺失，不造假。</p>';
     }
@@ -124,37 +124,37 @@
     if (Array.isArray(d.hacks_7d) && !hacks.length)
       html += '<p class="pool-info">近7天無被盜事件紀錄（來源正常回傳空清單）。</p>';
     hacks.slice(0, 10).forEach(function (h) {
-      html += '<p class="pool-info">' + snapTime(h.ts) + " <b>" + esc(h.name)
+      html += '<p class="pool-info">' + snapTime(h.ts) + " <b>" + esc(h.name || "缺失")
         + "</b>（" + esc((Array.isArray(h.chains)
             ? h.chains.filter(function (s) { return typeof s === "string" && s; }).join("/") : "") || "鏈不明") + "）"
         + usd(h.amountUsd) + (h.classification ? " · " + esc(h.classification) : "")
-        + "<br>" + esc(h.conclusion) + "</p>";
+        + "<br>" + esc(h.conclusion || "缺失") + "</p>";
     });
     hackNews.slice(0, 5).forEach(function (n) {
       html += '<p class="pool-info">[新聞 ' + esc(n.verified === "multi" ? "多方查證" : n.verified === "samecamp" ? "單面多源未算查證" : n.verified === "dual" ? "雙源未達多方查證" : "單源未查證") + " "
-        + esc(n.sourceCount) + "源] " + esc(n.title)
-        + "<br>" + esc(n.conclusion) + "</p>";
+        + esc(n.sourceCount) + "源] " + esc(n.title || "缺失")
+        + "<br>" + esc(n.conclusion || "缺失") + "</p>";
     });
     html += '<p class="pool-info"><b>各鏈 TVL 流出掃描（前 15 大鏈）</b></p>';
     if (!chainFlows.length)
       html += '<p class="pool-info">鏈流出資料缺失，fail-closed 不能宣稱無流出異常。</p>';
     chainFlows.slice(0, 8).forEach(function (c) {
       html += '<p class="pool-info">' + (c.alert ? "⚠ " : "") + "<b>"
-        + esc(c.chain) + "</b> TVL " + usd(c.tvlUsd)
+        + esc(c.chain || "缺失") + "</b> TVL " + usd(c.tvlUsd)
         + " · 1日 " + pctVal(c.chg1dPct) + " · 7日 " + pctVal(c.chg7dPct)
-        + "<br>" + esc(c.conclusion) + "</p>";
+        + "<br>" + esc(c.conclusion || "缺失") + "</p>";
     });
     if (!d.stablecoins) html += '<p class="pool-info">穩定幣供應資料缺失，不造假。</p>';
     if (d.stablecoins) html += '<p class="pool-info"><b>穩定幣供應（USD 錨定）</b> '
       + usd(d.stablecoins.supplyUsd) + " · 1日 " + pctVal(d.stablecoins.chg1dPct)
       + " · 7日 " + pctVal(d.stablecoins.chg7dPct) + "<br>"
-      + esc(d.stablecoins.conclusion) + "</p>";
+      + esc(d.stablecoins.conclusion || "缺失") + "</p>";
     if (!d.dex) html += '<p class="pool-info">DEX 量資料缺失，不造假。</p>';
     if (d.dex) html += '<p class="pool-info"><b>DEX 量</b> 24h '
-      + usd(d.dex.volume24hUsd) + " · 1日 " + pctVal(d.dex.change1dPct) + "<br>" + esc(d.dex.conclusion) + "</p>";
+      + usd(d.dex.volume24hUsd) + " · 1日 " + pctVal(d.dex.change1dPct) + "<br>" + esc(d.dex.conclusion || "缺失") + "</p>";
     if (!d.exchange_flow_proxy) html += '<p class="pool-info">交易所流量代理資料缺失（非全市場淨流入），不造假。</p>';
     if (d.exchange_flow_proxy) html += '<p class="pool-info">'
-      + esc(d.exchange_flow_proxy.note) + "<br>"
+      + esc(d.exchange_flow_proxy.note || "缺失") + "<br>"
       + (Array.isArray(d.exchange_flow_proxy.assets)
           ? d.exchange_flow_proxy.assets.filter(function (a) { return a && typeof a === "object"; })
           : []).map(function (a) {
@@ -170,7 +170,7 @@
         + esc(typeof c.level === "string" && c.level ? c.level : "警告") + "："
         + esc((Array.isArray(c.reasons)
             ? c.reasons.filter(function (s) { return typeof s === "string" && s; }) : []).join("；"))
-        + "<br>" + esc(c.conclusion) + "</p>";
+        + "<br>" + esc(c.conclusion || "缺失") + "</p>";
     });
     var failed = Object.entries(d.sources || {})
       .filter(function (e) { return e[1] !== "ok"; });
@@ -219,13 +219,13 @@
         var netOk = typeof w.bigInUsd4h === "number" && Number.isFinite(w.bigInUsd4h) && w.bigInUsd4h >= 0
           && typeof w.bigOutUsd4h === "number" && Number.isFinite(w.bigOutUsd4h) && w.bigOutUsd4h >= 0;
         whtml += '<details class="card sig-row"><summary class="sig-head">'
-          + '<span class="sig-l1"><h3 class="sym">' + esc(w.label) + '</h3>'
+          + '<span class="sig-l1"><h3 class="sym">' + esc(w.label || "缺失") + '</h3>'
           + '<span class="sig-status ' + (w.anomaly ? "watch-txt" : "muted-txt") + '">' + (w.anomaly ? "⚠ 異常" : "平靜") + '</span>'
           + '<span class="price mono">' + usd(w.stableUsd) + '</span>'
           + '<span class="chg mono">' + (w.stableChgPctVsPrev != null ? pctVal(w.stableChgPctVsPrev) : "—") + '</span></span>'
           + '<span class="sig-l2 mono">近 4h 大額淨流 ' + (netOk ? usd(w.bigInUsd4h - w.bigOutUsd4h) : "缺失（掃描未完成）") + ' · ' + esc(w.conclusion) + '</span></summary>'
           + '<div class="sig-detail"><p class="pool-info">' + (w.anomaly ? "⚠ 異常 " : "") + "<b>"
-          + esc(w.label) + "</b> " + (typeof w.address === "string" && w.address.length >= 12
+          + esc(w.label || "缺失") + "</b> " + (typeof w.address === "string" && w.address.length >= 12
               ? esc(w.address.slice(0, 8)) + "…" + esc(w.address.slice(-4)) : "地址缺失")
           + " · 穩定幣 " + usd(w.stableUsd)
           + " · ETH " + (typeof w.ethBalance === "number" && Number.isFinite(w.ethBalance)
@@ -233,7 +233,7 @@
           + (w.stableChgPctVsPrev != null
               ? " · 較上輪 " + pctVal(w.stableChgPctVsPrev) : "")
           + " · 近 4h 大額淨流 " + (netOk ? usd(w.bigInUsd4h - w.bigOutUsd4h) : "缺失（掃描未完成）")
-          + "<br>來源：" + esc(w.source) + "；" + esc(w.conclusion) + "</p></div></details>";
+          + "<br>來源：" + esc(w.source || "來源缺失") + "；" + esc(w.conclusion) + "</p></div></details>";
       });
       whtml += '<p class="pool-info">大戶觀測只警告：標籤為公開資料推估、可能誤判僅供參考，不作方向依據、不保證獲利。</p></div></details>';
       var riskEl = document.getElementById("riskDetails");
