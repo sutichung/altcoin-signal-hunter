@@ -1,6 +1,6 @@
 {
  "version": 1,
- "generatedAt": 1798884164620,
+ "generatedAt": 1798895660425,
  "freshness": {
   "staleAfterMs": 21600000,
   "note": "台指期/選擇權為期交所日資料、美股期貨 Yahoo 可能延遲；快照逾6小時未更新標偏舊（4小時排程漏跑）"
@@ -20,7 +20,7 @@
    "id": "ES",
    "name": "S&P500 期貨 ES",
    "price": 7306,
-   "changePct": null,
+   "changePct": -1.157,
    "score": -45,
    "direction": "偏空",
    "longSharePct": 27.5,
@@ -65,7 +65,7 @@
    "id": "NQ",
    "name": "Nasdaq100 期貨 NQ",
    "price": 27471,
-   "changePct": null,
+   "changePct": -1.252,
    "score": -5,
    "direction": "多空分歧",
    "longSharePct": 47.5,
@@ -110,7 +110,7 @@
    "id": "YM",
    "name": "道瓊期貨 YM",
    "price": 49730,
-   "changePct": null,
+   "changePct": -1.163,
    "score": -45,
    "direction": "偏空",
    "longSharePct": 27.5,
