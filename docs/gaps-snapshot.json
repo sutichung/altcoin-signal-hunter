@@ -1,7 +1,7 @@
 {
  "version": 1,
- "generatedAt": "2027-01-02T01:17:24.950Z",
- "generatedAtMs": 1798852644950,
+ "generatedAt": "2027-01-02T05:16:43.456Z",
+ "generatedAtMs": 1798867003456,
  "disclaimer": "研究/紙上驗證用途，非投資建議、不下真單、不保證獲利或勝率；資料可能延遲或缺失（缺口見 status/errors），決策前看即時資料。",
  "freshness": {
   "staleAfterMs": 21600000
@@ -386,39 +386,39 @@
     "symbol": "LINK",
     "address": "0x514910771AF9Ca656af840dff83E8264EcF986CA",
     "top10Pct": 28.564946,
-    "top50Pct": 49.807486,
+    "top50Pct": 49.811378,
     "holdersSampled": 50,
     "verdict": "前10持幣 <50%：分布相對分散，中性觀察"
    },
    {
     "symbol": "UNI",
     "address": "0x1f9840a85d5aF5bf1D1762f925BDADdC4201F984",
-    "top10Pct": 51.897126,
-    "top50Pct": 70.297989,
+    "top10Pct": 51.916608,
+    "top50Pct": 70.317471,
     "holdersSampled": 50,
     "verdict": "前10持幣 50-80%：集中度高，大戶動向主導，不追高"
    },
    {
     "symbol": "AAVE",
     "address": "0x7Fc66500c84A76ad7e9c93437bFc5Ac33E2DDaE9",
-    "top10Pct": 43.926629,
-    "top50Pct": 70.531941,
+    "top10Pct": 43.926684,
+    "top50Pct": 70.528678,
     "holdersSampled": 50,
     "verdict": "前10持幣 <50%：分布相對分散，中性觀察"
    },
    {
     "symbol": "PEPE",
     "address": "0x6982508145454Ce325dDbE47a25d4ec3d2311933",
-    "top10Pct": 38.243873,
-    "top50Pct": 66.07689,
+    "top10Pct": 38.2454,
+    "top50Pct": 66.101946,
     "holdersSampled": 50,
     "verdict": "前10持幣 <50%：分布相對分散，中性觀察"
    },
    {
     "symbol": "USDC",
     "address": "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48",
-    "top10Pct": 27.111813,
-    "top50Pct": 44.650663,
+    "top10Pct": 27.266296,
+    "top50Pct": 44.787011,
     "holdersSampled": 50,
     "verdict": "前10持幣 <50%：分布相對分散，中性觀察"
    }
@@ -463,14 +463,14 @@
     "label": "OKX Hot Wallet 5",
     "address": "0x559432E18b281731c054cD703D4B49872BE4ed53",
     "source": "Etherscan 標籤 OKX: Hot Wallet 5",
-    "inUsd4h": 20418738.543550994,
-    "outUsd4h": 40136599.73371105,
-    "netUsd4h": -19717861.190160055,
-    "txCount": 3528,
+    "inUsd4h": 22126040.251295004,
+    "outUsd4h": 34274804.268221036,
+    "netUsd4h": -12148764.016926032,
+    "txCount": 4777,
     "scanOk": true
    }
   ],
-  "totalNetUsd4h": -19717861.190160055,
+  "totalNetUsd4h": -12148764.016926032,
   "verdict": "標籤錢包淨流入出未達 $50M 警示門檻（僅4個公開標籤錢包、非全市場），中性觀察",
   "note": "僅 Ethereum 主網 4 個公開標籤交易所錢包穩定幣淨額，非全市場交易所淨流入（CryptoQuant/Glassnode 為付費）"
  },
